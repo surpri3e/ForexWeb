@@ -6,6 +6,7 @@ import crypto from 'crypto';
 import { createBot } from '../lib/bot.js';
 import { botStore, MAX_IMG } from '../lib/store.js';
 import adminDep from '../lib/botadmin.js';
+import { renderGrammar, renderWords } from '../lib/englishimg.js';
 import { renderNews, renderSessions, renderRates, engineInfo, setBrand } from '../lib/render.js';
 import { getRates, getRatesConfig, ratesStatus } from '../lib/rates.js';
 import { renderCard } from '../lib/render.js';
@@ -147,7 +148,7 @@ export const tgApi = {
     if (o.caption) { f.append('caption', String(o.caption).slice(0, 1000)); f.append('parse_mode', 'HTML'); }
     if (o.title) f.append('title', String(o.title).slice(0, 80));
     if (o.performer) f.append('performer', String(o.performer).slice(0, 80));
-    f.append('audio', new Blob([buf], { type: 'audio/mp4' }), name || 'audio.m4a');
+    f.append('audio', new Blob([buf], { type: o.mime || 'audio/mp4' }), name || 'audio.m4a');
     const r = await fetch(`https://api.telegram.org/bot${token()}/sendAudio`, { method: 'POST', body: f, signal: AbortSignal.timeout(180000) });
     const j = await r.json().catch(() => ({}));
     if (!j.ok) throw new Error('sendAudio: ' + (j.description || r.status));
@@ -179,6 +180,7 @@ const newsDep = {
 // خروجی عکس/متن طبق تنظیم ادمین: اگه عکس خاموش باشه null برمی‌گرده و همه‌جا متن فرستاده می‌شه (سریع‌تر)
 const renderDep = {
   rates: () => Promise.resolve(null), // نرخ‌ها توی ربات و گروه‌ها فقط متنه
+  englishCard: (page, o) => (page === 'w' ? renderWords(o) : renderGrammar(o)),
   ratesCard: (o) => renderRates(Object.assign({ bot: BOT_USER }, o)), // کارت تصویری دلخواه: فقط برای ادمین
   news: (o) => (getRatesConfig().newsImage === false ? Promise.resolve(null) : renderNews(o)),
   sessions: (o) => (getRatesConfig().newsImage === false ? Promise.resolve(null) : renderSessions(o)),
@@ -218,7 +220,10 @@ export async function setupTelegram() {
   setContextProvider(() => buildContext({ getRates: () => getRates(), news: newsDep }));
   reminderSvc.start();
   newsAlert.start({ events: () => newsDep.events(), send: (chat, text) => tgApi.send(chat, text) });
-  english.start({ send: (chat, v) => tgApi.send(chat, v.text, { inline_keyboard: v.kb }) });
+  english.start({
+    send: (chat, v) => (v.photo ? tgApi.sendPhoto(chat, v.photo, v.text, { inline_keyboard: v.kb }) : tgApi.send(chat, v.text, { inline_keyboard: v.kb })),
+    lessonPanel: async (st) => ({ photo: await renderGrammar(english.cardData(st)), text: english.lessonCaption(st, 'g'), kb: english.lessonKb('g') })
+  });
   groupsSvc.start();
   await step('menuButton', () => api('setChatMenuButton', { menu_button: { type: 'web_app', text: 'ژورنال', web_app: { url: baseUrl() } } }));
   await step('commands', () => api('setMyCommands', {
