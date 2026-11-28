@@ -1274,7 +1274,9 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
   }
   function toFile(d,name){try{var p=d.split(','),mm=/data:([^;]+)/.exec(p[0])[1],bin=atob(p[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],name,{type:mm})}catch(e){return null}}
   // اشتراک هر عکس آماده (مثل کارت نرخ‌ها): تلگرام → چت ربات | اپ → لینک موقت | مرورگر → منوی اشتراک یا دانلود
-  window.SFXShare={share:function(d,title){
+  window.SFXShare={save:function(d){
+    if(inTg()||inApp())return post('card-link',{image:d}).then(function(r){openUrl((api()||location.origin)+r.path,'Surpri3eFX-card.png');toast('اگه فایل باز شد، همون‌جا ذخیره‌ش کن')}).catch(function(e){toast(e&&e.code==='no_login'?'برای دانلود، اول وارد حساب بشو':'نشد؛ چند لحظه بعد دوباره امتحان کن')});
+    var a=document.createElement('a');a.href=d;a.download='Surpri3eFX-rates.png';document.body.appendChild(a);a.click();a.remove();toast('کارت ذخیره شد');return Promise.resolve()},share:function(d,title){
     function viaLink(){return post('card-link',{image:d}).then(function(r){openUrl((api()||location.origin)+r.path,'Surpri3eFX-card.png');toast('اگه فایل باز شد، همون‌جا ذخیره‌ش کن')})}
     if(inTg())return post('send-card',{image:d,title:title||'Surpri3eFX',caption:''}).then(function(){toast('کارت تو چت ربات فرستاده شد؛ همون‌جا نگه دار و فوروارد یا ذخیره کن')}).catch(function(e){if(e&&e.code==='no_login'){toast('برای اشتراک، اول وارد حساب بشو');return}return viaLink().catch(function(){toast('نشد؛ چند لحظه بعد دوباره امتحان کن')})});
     if(inApp())return viaLink().catch(function(e){toast(e&&e.code==='no_login'?'برای اشتراک، اول وارد حساب بشو':'نشد؛ چند لحظه بعد دوباره امتحان کن')});
@@ -2564,9 +2566,9 @@ html[data-theme=light] .e-hero:after,html[data-theme=light] .e-snet:after{filter
 /* ---- نرخ ارز ---- */
 .rt-h{font-size:14px;font-weight:700;margin:18px 2px 8px}
 .rt-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rt-t{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:132px;min-width:0}
-.rt-th{display:flex;align-items:center;gap:9px;flex-direction:row-reverse;justify-content:space-between}
-.rt-f{flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.rt-t{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;aspect-ratio:1/1;min-width:0;container-type:inline-size;overflow:hidden}
+.rt-th{display:flex;align-items:flex-start;gap:8px;flex-direction:row-reverse;justify-content:space-between}
+.rt-f{flex:none;width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
 .rt-fb{display:flex;align-items:center;justify-content:center;background:var(--gs);color:var(--ac);font-size:11px;font-weight:800}
 .rt-tn{display:flex;flex-direction:column;align-items:flex-end;min-width:0;line-height:1.45;text-align:right}
 .rt-tn b{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2574,7 +2576,10 @@ html[data-theme=light] .e-hero:after,html[data-theme=light] .e-snet:after{filter
 .rt-tc{display:flex;align-items:center;justify-content:space-between;direction:ltr;gap:6px;min-height:18px}
 .rt-tc i{font-style:normal;font-size:12px;font-weight:700}.rt-tc i.pu{color:var(--ac)}.rt-tc i.pd{color:var(--red)}
 .rt-tc em{font-style:normal;font-size:10.5px;color:var(--muted);margin-left:auto}
-.rt-tp{direction:ltr;text-align:left}.rt-tp b{font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.rt-tp{direction:ltr;text-align:left}.rt-tp b{font-weight:800;letter-spacing:-.3px;white-space:nowrap;font-size:20px;font-size:min(19cqw,calc(132cqw / var(--n,8)))}
+.rt-pv{width:100%;border-radius:16px;display:block;border:1px solid var(--line);margin:4px 0 10px;background:var(--card)}
+.rt-ld{height:220px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:16px;margin:4px 0 10px}
+.rt-two{display:flex;gap:8px;margin-top:6px}.rt-two .v3-btn{flex:1}
 .rt-chips{display:flex;flex-wrap:wrap;gap:7px}
 .rt-chip{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .rt-chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
@@ -3783,9 +3788,9 @@ function rtUsd(n){if(n>=100)return n.toLocaleString('en-US',{minimumFractionDigi
 function rtChg(c){return c==null?'':'<i class="'+(c<0?'pd':'pu')+'" dir="ltr">'+(c>0?'+':c<0?'−':'')+Math.abs(c).toFixed(2)+'%</i>'}
 function rtRow(sym,name,price,unit,chg){return '<div class="rt-r"><span class="rt-s">'+esc(sym)+'</span><span class="rt-n">'+esc(name)+'</span><span class="rt-p"><b dir="ltr">'+price+'</b><small>'+unit+'</small>'+rtChg(chg)+'</span></div>'}
 function rtSec(t,rows){return rows?'<h4 class="rt-h">'+t+'</h4><div class="rt-c">'+rows+'</div>':''}
-function rtTile(kind,code,name,price,unit,chg,coin){var n=String(price).length,fs=n<=7?23:n<=9?20:n<=11?17:15;
-  return '<div class="rt-t'+(coin?' rt-tap':'')+'"'+(coin?' role="button" tabindex="0" data-coin="'+esc(code)+'"':'')+'><div class="rt-th"><img class="rt-f" src="'+esc((S.api||'')+'/api/rates/flag/'+code+'?k='+kind)+'" alt="" width="36" height="36" loading="lazy" data-fb="'+esc(code.slice(0,3))+'"><span class="rt-tn"><b>'+esc(name)+'</b><small dir="ltr">'+esc(code)+'</small></span></div>'+
-   '<div class="rt-tc">'+rtChg(chg)+'<em>'+unit+'</em></div><div class="rt-tp"><b dir="ltr" style="font-size:'+fs+'px">'+price+'</b></div></div>'}
+function rtTile(kind,code,name,price,unit,chg,coin,tag){var n=Math.max(4,String(price).length);
+  return '<div class="rt-t'+(coin?' rt-tap':'')+'"'+(coin?' role="button" tabindex="0" data-coin="'+esc(code)+'"':'')+'><div class="rt-th"><img class="rt-f" src="'+esc((S.api||'')+'/api/rates/flag/'+code+'?k='+kind)+'" alt="" width="34" height="34" loading="lazy" data-fb="'+esc(code.slice(0,3))+'"><span class="rt-tn"><b>'+esc(name)+'</b><small dir="ltr">'+esc(tag||code)+'</small></span></div>'+
+   '<div class="rt-tc">'+rtChg(chg)+'<em>'+unit+'</em></div><div class="rt-tp"><b dir="ltr" style="--n:'+n+'">'+price+'</b></div></div>'}
 function rtGrid(t,tiles){return tiles?'<h4 class="rt-h">'+t+'</h4><div class="rt-g">'+tiles+'</div>':''}
 function rtCoins(d){var rows=(d.crypto||[]).map(function(c){var o={};for(var k in c)o[k]=c[k];return o});
   if(d.usdt){var i=-1;rows.forEach(function(r,j){if(r.sym==='USDT')i=j});if(i>=0){rows[i].toman=d.usdt.price}else rows.unshift({sym:'USDT',name:'تتر',rank:0,usd:null,toman:d.usdt.price,chg:d.usdt.chg})}
@@ -3794,10 +3799,11 @@ function rtBig(n){return n==null?['—','']:n>=1e12?[(n/1e12).toFixed(2),' تر�
 function rtSpark(a,up){if(!a||a.length<4)return '';var mn=Math.min.apply(null,a),mx=Math.max.apply(null,a),w=300,h=84,r=(mx-mn)||1,pts=a.map(function(v,i){return (i*w/(a.length-1)).toFixed(1)+','+(h-6-(v-mn)/r*(h-12)).toFixed(1)}).join(' ');
   return '<svg class="rt-sp" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+(up?'var(--ac)':'var(--red)')+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'}
 var RT_THEMES=[['light','روشن','#E4D6CE','#15171A'],['dark','تیره','#12151B','#F3F4F6'],['ocean','اقیانوسی','#0F4468','#fff'],['emerald','زمردی','#0D3F2F','#F2FFF9'],['violet','بنفش','#2C1A5C','#fff'],['sunset','غروب','#FFC9B0','#3A1F2B']];
+var RT_SIZES=[['auto','خودکار'],['sq','مربع'],['p45','پست ۴:۵'],['st','استوری'],['ls','افقی']];
 function rtSaved(){try{var v=JSON.parse(localStorage.getItem('sfx_rt_share')||'null');return v&&Array.isArray(v.p)&&v.p.length?v:null}catch(e){return null}}
 function openRates(){
-  var view='list',coin='',D=null,pickSel=null,pickTh='light';
-  var o=sheet('نرخ ارز و طلا','<p class="v3-note" id="rtS" style="margin:0 0 6px">در حال دریافت قیمت‌ها…</p><div id="rtB"></div>','<div style="display:flex;gap:8px"><button class="v3-btn" data-v3="rtr" style="flex:1">بروزرسانی</button><button class="v3-btn" data-v3="rts" style="flex:1">اشتراک کارت</button></div>',true);
+  var view='list',coin='',D=null,pickSel=null,pickTh='light',pickSz='auto',shot=null;
+  var o=sheet('نرخ ارز و طلا','<p class="v3-note" id="rtS" style="margin:0 0 6px">در حال دریافت قیمت‌ها…</p><div id="rtB"></div>','<div style="display:flex;gap:8px"><button class="v3-btn" data-v3="rtr" style="flex:1;white-space:nowrap">بروزرسانی</button><button class="v3-btn" data-v3="rts" style="flex:1;white-space:nowrap">اشتراک کارت</button></div>',true);
   function coinView(c){var up=c.spark&&c.spark.length>3?c.spark[c.spark.length-1]>=c.spark[0]:(c.chg||0)>=0,tom=D&&D.usdt&&c.usd!=null&&c.sym!=='USDT'?Math.round(c.usd*D.usdt.price):null;
     var kv=function(l,v,u){return v==null||v===''?'':'<div><small>'+l+'</small><b><bdi dir="ltr">'+v+'</bdi>'+(u||'')+'</b></div>'};
     return '<button class="v3-link" data-rt-back="1" style="margin:0 0 8px">‹ برگشت به لیست</button>'+
@@ -3806,40 +3812,45 @@ function openRates(){
      (tom?'<div class="rt-ct">معادل تومان (با نرخ تتر): <b dir="ltr">'+rtInt(tom)+'</b></div>':'')+(c.sym==='USDT'&&c.usd!=null&&c.toman?'<div class="rt-ct">قیمت تومانی: <b dir="ltr">'+rtInt(c.toman)+'</b></div>':'')+
      rtSpark(c.spark,up)+(c.spark?'<div class="rt-cn">نمودار ۷ روز گذشته</div>':'')+
      '<div class="rt-kv">'+kv('تغییر ۲۴ ساعت',c.chg==null?null:(c.chg>0?'+':'')+c.chg.toFixed(2)+'%')+kv('تغییر ۷ روز',c.chg7==null?null:(c.chg7>0?'+':'')+c.chg7.toFixed(2)+'%')+kv('بالاترین ۲۴ ساعت',c.hi==null?null:'$'+rtUsd(c.hi))+kv('پایین‌ترین ۲۴ ساعت',c.lo==null?null:'$'+rtUsd(c.lo))+kv('ارزش بازار',c.cap?'$'+rtBig(c.cap)[0]:null,c.cap?rtBig(c.cap)[1]:'')+kv('حجم ۲۴ ساعت',c.vol?'$'+rtBig(c.vol)[0]:null,c.vol?rtBig(c.vol)[1]:'')+'</div></div>'}
-  function items(){var f=(D.fiat||[]).map(function(x){return {id:'f:'+x.code,k:'fiat',code:x.code,name:x.name,price:rtInt(x.price),unit:'تومان',chg:x.chg}});
-    var g=(D.gold||[]).map(function(x){var c=x.key==='ons'?'XAU':x.key==='coin'?'COIN':x.key==='silver'?'XAG':'GOLD';return {id:'g:'+x.key,k:'gold',code:c,name:x.name,price:x.unit==='دلار'?rtUsd(x.price):rtInt(x.price),unit:x.unit,chg:x.chg}});
+  function items(){var f=(D.fiat||[]).map(function(x){return {id:'f:'+x.code,k:x.code==='USDT'?'crypto':'fiat',code:x.code,name:x.name,price:rtInt(x.price),unit:'تومان',chg:x.chg}});
+    var g=(D.gold||[]).map(function(x){var c={ons:'XAU',coin:'COIN',silver:'XAG',gram18:'G18',mesghal:'MSG'}[x.key]||'G18',tg={XAU:'XAU',COIN:'Coin',XAG:'XAG',G18:'18K',MSG:'Mesghal'}[c];return {id:'g:'+x.key,k:'gold',code:c,tag:tg,name:x.name,price:x.unit==='دلار'?rtUsd(x.price):rtInt(x.price),unit:x.unit,chg:x.chg}});
     var c=rtCoins(D).map(function(x){var t=x.usd==null||(x.sym==='USDT'&&x.toman);return {id:'c:'+x.sym,k:'crypto',code:x.sym,name:x.name,price:t?rtInt(x.toman):'$'+rtUsd(x.usd),unit:t?'تومان':'دلار',chg:x.chg,coin:1}});
     return f.concat(g,c)}
   function pickView(){var it=items(),ids=it.map(function(x){return x.id});
-    if(!pickSel){var sv=rtSaved();pickSel=sv?sv.p.filter(function(x){return ids.indexOf(x)>-1}):['f:USD','f:EUR','g:coin','c:BTC'].filter(function(x){return ids.indexOf(x)>-1});pickTh=sv&&sv.t?sv.t:'light'}
+    if(!pickSel){var sv=rtSaved();pickSel=sv?sv.p.filter(function(x){return ids.indexOf(x)>-1}):['f:USD','f:EUR','g:coin','c:BTC'].filter(function(x){return ids.indexOf(x)>-1});pickTh=sv&&sv.t?sv.t:'light';pickSz=sv&&sv.z?sv.z:'auto'}
     var grp=function(t,k){var l=it.filter(function(x){return x.k===k});return l.length?'<h4 class="rt-h">'+t+'</h4><div class="rt-chips">'+l.map(function(x){return '<button class="rt-chip'+(pickSel.indexOf(x.id)>-1?' on':'')+'" data-pk="'+esc(x.id)+'">'+esc(x.k==='gold'?x.name:x.code)+'</button>'}).join('')+'</div>':''};
-    return '<button class="v3-link" data-rt-back="1" style="margin:0 0 4px">‹ برگشت به نرخ‌ها</button><p class="v3-note" style="margin:0 0 4px">ارزهایی که می‌خوای توی کارت باشن رو انتخاب کن. این انتخاب ذخیره می‌شه و دفعهٔ بعد مستقیم همین کارت ساخته می‌شه.</p>'+
+    return '<button class="v3-link" data-rt-back="1" style="margin:0 0 4px">‹ برگشت به نرخ‌ها</button><p class="v3-note" style="margin:0 0 4px">ارزهایی که می‌خوای توی کارت باشن رو انتخاب کن (آبی‌ها انتخاب‌شده‌ان). انتخابت برای دفعهٔ بعد ذخیره می‌شه.</p>'+
      grp('ارز','fiat')+grp('طلا و سکه','gold')+grp('ارز دیجیتال','crypto')+
      '<h4 class="rt-h">تم کارت</h4><div class="rt-chips">'+RT_THEMES.map(function(t){return '<button class="rt-chip rt-thm'+(pickTh===t[0]?' on':'')+'" data-rth="'+t[0]+'"><i style="background:'+t[2]+';border-color:'+t[3]+'"></i>'+t[1]+'</button>'}).join('')+'</div>'+
-     '<button class="v3-btn" data-rt-go="1" style="width:100%;margin-top:14px">ساخت و اشتراک کارت ('+pickSel.length+' مورد)</button>'}
+     '<h4 class="rt-h">اندازهٔ کارت</h4><div class="rt-chips">'+RT_SIZES.map(function(z){return '<button class="rt-chip'+(pickSz===z[0]?' on':'')+'" data-rsz="'+z[0]+'">'+z[1]+'</button>'}).join('')+'</div>'+
+     '<button class="v3-btn" data-rt-go="1" style="width:100%;margin-top:14px"'+(pickSel.length?'':' disabled')+'>ساخت کارت ('+pickSel.length+' مورد)</button>'}
+  function resView(){return '<button class="v3-link" data-rt-pick="1" style="margin:0 0 4px">‹ تغییر ارزها و ظاهر کارت</button>'+(shot?'<img class="rt-pv" src="'+shot+'" alt="کارت نرخ‌ها"><div class="rt-two"><button class="v3-btn" data-rt-share="1">اشتراک‌گذاری</button><button class="v3-btn" data-rt-dl="1">دانلود</button></div><p class="v3-note">کارت بدون آیدی تلگرام ساخته شده و فقط اسم Surpri3eFX روشه.</p>':'<div class="rt-ld">در حال ساخت کارت…</div>')}
   function paint(){var B=$('rtB');if(!D){return}
     if(view==='pick'){B.innerHTML=pickView();return}
+    if(view==='res'){B.innerHTML=resView();return}
     if(view==='coin'){var rows=rtCoins(D),c=rows.filter(function(r){return r.sym===coin})[0];if(c){B.innerHTML=coinView(c);return}view='list'}
     var it=items();
-    B.innerHTML=it.length?rtGrid('ارزها',it.map(function(x){return rtTile(x.k,x.code,x.name,x.price,x.unit,x.chg,x.coin)}).join(''))+'<button class="v3-link" data-rt-pick="1" style="margin:12px 0 0">تغییر ارزهای کارت اشتراک</button><p class="v3-note">روی هر ارز دیجیتال بزن تا جزئیاتش رو ببینی.</p>':'<p class="v3-note">نرخ‌ها الان در دسترس نیست.</p>'}
-  function makeShare(sel,th){var sv={p:sel,t:th};try{localStorage.setItem('sfx_rt_share',JSON.stringify(sv))}catch(e){}
+    B.innerHTML=it.length?rtGrid('ارزها',it.map(function(x){return rtTile(x.k,x.code,x.name,x.price,x.unit,x.chg,x.coin,x.tag)}).join(''))+'<p class="v3-note">روی هر ارز دیجیتال بزن تا جزئیاتش رو ببینی.</p>':'<p class="v3-note">نرخ‌ها الان در دسترس نیست.</p>'}
+  function makeCard(sel,th,sz){var sv={p:sel,t:th,z:sz};try{localStorage.setItem('sfx_rt_share',JSON.stringify(sv))}catch(e){}
     var pk={fiat:[],gold:[],crypto:[]};sel.forEach(function(x){var k=x.charAt(0),v=x.slice(2);(k==='f'?pk.fiat:k==='g'?pk.gold:pk.crypto).push(v)});
-    var St=$('rtS');St.textContent='در حال ساخت کارت…';
-    return fetch(S.api+'/api/rates/card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({picks:pk,theme:th})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
-      St.textContent='';return window.SFXShare?window.SFXShare.share(j.image,'Surpri3eFX'):0}).catch(function(){St.textContent='ساخت کارت نشد؛ چند لحظه بعد دوباره امتحان کن.'}).then(function(){if(view==='list')load()})}
+    shot=null;view='res';paint();var St=$('rtS');St.textContent='';
+    fetch(S.api+'/api/rates/card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({picks:pk,theme:th,size:sz})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(view!=='res')return;shot=j.image;paint()}).catch(function(){if(view!=='res')return;view='pick';paint();St.textContent='ساخت کارت نشد؛ چند لحظه بعد دوباره امتحان کن.'})}
   function load(){var St=$('rtS');if(!S.api){St.textContent='اتصال به سرور برقرار نیست.';return}
     St.textContent='در حال دریافت قیمت‌ها…';
     fetch(S.api+'/api/rates',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;paint();
       var st=d.stamp||{};St.innerHTML='<bdi>'+esc(st.date||'')+'</bdi> · <bdi dir="ltr">'+esc(st.time||'')+'</bdi>'+(d.stale?' · چند دقیقه قدیمی':'')}).catch(function(){$('rtB').innerHTML='';St.textContent='الان قیمت‌ها در دسترس نیست؛ چند دقیقه بعد دوباره امتحان کن.'})}
   o.addEventListener('click',function(e){var t;
     if(e.target.closest('[data-v3="rtr"]')){load();return}
-    if(e.target.closest('[data-v3="rts"]')){var sv=rtSaved();if(sv&&D){makeShare(sv.p,sv.t||'light')}else{view='pick';pickSel=null;paint()}return}
-    if(e.target.closest('[data-rt-pick]')){view='pick';pickSel=null;paint();var sb0=o.querySelector('.v3-sb');if(sb0)sb0.scrollTop=0;return}
+    if(e.target.closest('[data-v3="rts"]')){if(!D)return;view='pick';pickSel=null;shot=null;paint();var sb1=o.querySelector('.v3-sb');if(sb1)sb1.scrollTop=0;return}
+    if(e.target.closest('[data-rt-pick]')){view='pick';paint();var sb0=o.querySelector('.v3-sb');if(sb0)sb0.scrollTop=0;return}
+    if(e.target.closest('[data-rt-share]')){if(shot&&window.SFXShare)window.SFXShare.share(shot,'Surpri3eFX');return}
+    if(e.target.closest('[data-rt-dl]')){if(shot&&window.SFXShare)window.SFXShare.save(shot);return}
+    if(t=e.target.closest('[data-rsz]')){pickSz=t.getAttribute('data-rsz');paint();return}
     if(t=e.target.closest('[data-pk]')){var id=t.getAttribute('data-pk'),i=pickSel.indexOf(id);if(i>-1)pickSel.splice(i,1);else pickSel.push(id);paint();return}
     if(t=e.target.closest('[data-rth]')){pickTh=t.getAttribute('data-rth');paint();return}
-    if(e.target.closest('[data-rt-go]')){if(!pickSel.length){return}var sel=pickSel.slice(),th=pickTh;view='list';paint();makeShare(sel,th);return}
+    if(e.target.closest('[data-rt-go]')){if(!pickSel.length){return}makeCard(pickSel.slice(),pickTh,pickSz);return}
     if(t=e.target.closest('[data-coin]')){coin=t.getAttribute('data-coin');view='coin';paint();var sb=o.querySelector('.v3-sb');if(sb)sb.scrollTop=0;return}
-    if(e.target.closest('[data-rt-back]')){view='list';paint()}});
+    if(e.target.closest('[data-rt-back]')){view='list';paint();var sb2=o.querySelector('.v3-sb');if(sb2)sb2.scrollTop=0}});
   o.addEventListener('error',function(e){var im=e.target;if(im&&im.classList&&im.classList.contains('rt-f')){var sp=document.createElement('span');sp.className='rt-f rt-fb';sp.textContent=im.getAttribute('data-fb')||'';im.replaceWith(sp)}},true);
   o.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-coin]')){e.preventDefault();e.target.click()}});
   load();return o}

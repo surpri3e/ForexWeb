@@ -2,7 +2,7 @@ import express from 'express';
 import { rateLimit } from '../lib/limit.js';
 import { getRates, hasAnyRates, faStamp } from '../lib/rates.js';
 import { badgeSvg } from '../lib/flags.js';
-import { renderRates, RATE_THEMES } from '../lib/render.js';
+import { renderRates, RATE_THEMES, RATE_SIZES } from '../lib/render.js';
 
 const router = express.Router();
 // عمومی و فقط‌خواندنی؛ پاسخ از کش سرور می‌آد، پس فشاری روی منبع قیمت نمی‌ره
@@ -32,7 +32,8 @@ router.post('/card', rateLimit({ windowMs: 60 * 1000, max: 8 }), async (req, res
     const d = await getRates();
     if (!hasAnyRates(d)) return res.status(503).json({ error: 'unavailable' });
     const theme = RATE_THEMES[b.theme] ? b.theme : 'light';
-    const png = await renderRates({ data: d, picks, theme, handle: false });
+    const size = RATE_SIZES[b.size] ? b.size : 'auto';
+    const png = await renderRates({ data: d, picks, theme, size, handle: false });
     res.set('Cache-Control', 'no-store');
     res.json({ image: 'data:image/png;base64,' + png.toString('base64') });
   } catch (e) { console.error('rates card:', e && e.message); res.status(503).json({ error: 'unavailable' }); }

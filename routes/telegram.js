@@ -8,7 +8,7 @@ import { botStore, MAX_IMG } from '../lib/store.js';
 import adminDep from '../lib/botadmin.js';
 import { renderGrammar, renderWords } from '../lib/englishimg.js';
 import { renderNews, renderSessions, renderRates, engineInfo, setBrand } from '../lib/render.js';
-import { getRates, getRatesConfig, ratesStatus } from '../lib/rates.js';
+import { getRates, getRatesConfig, ratesStatus, startRatesWarmer } from '../lib/rates.js';
 import { renderCard } from '../lib/render.js';
 import { sql } from '../lib/db.js';
 import { loadDoc } from '../lib/store.js';
@@ -154,6 +154,29 @@ export const tgApi = {
     if (!j.ok) throw new Error('sendAudio: ' + (j.description || r.status));
     return j.result;
   },
+  // پیام صوتی (ویس) تلگرام؛ mp3 هم قبول می‌شه و مثل ویس نمایش داده می‌شه
+  async sendVoice(chat, buf, name, o = {}) {
+    const f = new FormData();
+    f.append('chat_id', String(chat));
+    if (o.caption) { f.append('caption', String(o.caption).slice(0, 1000)); f.append('parse_mode', 'HTML'); }
+    if (o.duration) f.append('duration', String(Math.round(o.duration)));
+    f.append('voice', new Blob([buf], { type: o.mime || 'audio/mpeg' }), name || 'voice.mp3');
+    const r = await fetch(`https://api.telegram.org/bot${token()}/sendVoice`, { method: 'POST', body: f, signal: AbortSignal.timeout(180000) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error('sendVoice: ' + (j.description || r.status));
+    return j.result;
+  },
+  // فایل با کیفیت کامل (مثلاً عکس بدون فشرده‌سازی تلگرام)
+  async sendFile(chat, buf, name, mime, caption) {
+    const f = new FormData();
+    f.append('chat_id', String(chat));
+    if (caption) f.append('caption', String(caption).slice(0, 1000));
+    f.append('document', new Blob([buf], { type: mime || 'application/octet-stream' }), name);
+    const r = await fetch(`https://api.telegram.org/bot${token()}/sendDocument`, { method: 'POST', body: f, signal: AbortSignal.timeout(120000) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error('sendDocument: ' + (j.description || r.status));
+    return j.result;
+  },
   async sendDoc(chat, filename, buf, caption) {
     const f = new FormData();
     f.append('chat_id', String(chat));
@@ -213,6 +236,7 @@ export async function setupTelegram() {
   // اول وب‌هوک ثبت می‌شه (تا اگه چیز دیگه‌ای گیر کرد، ربات بی‌جواب نمونه)؛ خطا توی هر مرحله جلوی بقیه رو نمی‌گیره
   const step = async (name, fn) => { try { await fn(); } catch (e) { console.error('telegram setup ' + name + ' failed:', e && e.message); } };
   await step('getMe', async () => { const me = await api('getMe', {}); if (me && me.username) { BOT_USER = me.username; setBrand(me.username); } });
+  try { startRatesWarmer(); } catch (e) { /* ignore */ }
   await step('setWebhook', () => api('setWebhook', { url: baseUrl() + '/api/telegram/webhook', secret_token: secret(), allowed_updates: ['message', 'callback_query', 'my_chat_member'] }));
   if (!healTimer) { healTimer = setInterval(healWebhook, 10 * 60 * 1000); if (healTimer.unref) healTimer.unref(); }
   try { await Promise.race([groupsSvc.loadSettings(), new Promise((r) => setTimeout(r, 15000))]); } catch (e) { console.error('groups settings load failed:', e && e.message); }
