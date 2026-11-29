@@ -18,7 +18,7 @@ import ratesRoutes from './routes/rates.js';
 import statementRoutes from './routes/statement.js';
 import { rateLimit } from './lib/limit.js';
 import pwaRoutes from './lib/pwa.js';
-import { ensureSchema, getAuth, sql, tokenFresh } from './lib/db.js';
+import { ensureSchema, getAuth, sql, tokenFresh, startMirror, dbState, dbx } from './lib/db.js';
 import { loadAiConfig, loadAiUsage } from './lib/aicore.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -111,7 +111,7 @@ app.use('/api/sync', writes(400), syncRoutes);
 app.use(pwaRoutes);
 app.use('/icons', express.static(path.join(__dirname, 'icons'), { maxAge: '7d' }));
 
-app.get('/healthz', (req, res) => res.json({ ok: true }));
+app.get('/healthz', (req, res) => res.json({ ok: true, db: dbState.active === 'p' ? 'main' : 'standby', standby: dbx.s ? (dbState.seeded ? 'ready' : 'syncing') : 'off' }));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/index.html', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
@@ -125,6 +125,7 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 try { await ensureSchema(); } catch (e) { console.error('schema setup failed:', e); }
+startMirror().catch(() => {});
 try { await loadAiConfig(); await loadAiUsage(); } catch (e) { console.error('ai config load failed:', e && e.message); }
 app.listen(PORT, () => {
   console.log(`Server running on ${PORT}`);
