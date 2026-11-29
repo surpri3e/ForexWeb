@@ -3888,7 +3888,7 @@ function openBot(){
 /* ---------- نرخ ارز، طلا و ارز دیجیتال ---------- */
 function rtInt(n){return Math.round(n).toLocaleString('en-US')}
 function rtT(n){n=Number(n);return Math.abs(n)>=1e6?{p:rtInt(n/1000),u:'هزار تومان'}:{p:rtInt(n),u:'تومان'}}
-function rtUsd(n){if(n>=100)return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});if(n>=1)return n.toFixed(2);var d=Math.min(10,Math.max(4,3-Math.floor(Math.log10(n))));return n.toFixed(d).replace(/0+$/,'').replace(/\.$/,'')}
+function rtUsd(n){if(n>=10)return Math.round(n).toLocaleString('en-US');if(n>=1)return n.toFixed(2);var d=Math.min(10,Math.max(4,3-Math.floor(Math.log10(n))));return n.toFixed(d).replace(/0+$/,'').replace(/\.$/,'')}
 function rtChg(c){return c==null?'':'<i class="'+(c<0?'pd':'pu')+'" dir="ltr">'+(c>0?'+':c<0?'−':'')+Math.abs(c).toFixed(2)+'%</i>'}
 function rtRow(sym,name,price,unit,chg){return '<div class="rt-r"><span class="rt-s">'+esc(sym)+'</span><span class="rt-n">'+esc(name)+'</span><span class="rt-p"><b dir="ltr">'+price+'</b><small>'+unit+'</small>'+rtChg(chg)+'</span></div>'}
 function rtSec(t,rows){return rows?'<h4 class="rt-h">'+t+'</h4><div class="rt-c">'+rows+'</div>':''}
@@ -3928,7 +3928,7 @@ function openRates(){
      '<h4 class="rt-h">تم کارت</h4><div class="rt-chips">'+RT_THEMES.map(function(t){return '<button class="rt-chip rt-thm'+(pickTh===t[0]?' on':'')+'" data-rth="'+t[0]+'"><i style="background:'+t[2]+';border-color:'+t[3]+'"></i>'+t[1]+'</button>'}).join('')+'</div>'+
      '<h4 class="rt-h">اندازهٔ کارت</h4><div class="rt-chips">'+RT_SIZES.map(function(z){return '<button class="rt-chip'+(pickSz===z[0]?' on':'')+'" data-rsz="'+z[0]+'">'+z[1]+'</button>'}).join('')+'</div>'+
      '<button class="v3-btn" data-rt-go="1" style="width:100%;margin-top:14px"'+(pickSel.length?'':' disabled')+'>ساخت کارت ('+pickSel.length+' مورد)</button>'}
-  function resView(){return '<button class="v3-link" data-rt-pick="1" style="margin:0 0 4px">‹ تغییر ارزها و ظاهر کارت</button>'+(shot?'<img class="rt-pv" src="'+shot+'" alt="کارت نرخ‌ها"><div class="rt-two"><button class="v3-btn" data-rt-share="1">اشتراک‌گذاری</button><button class="v3-btn" data-rt-dl="1">دانلود</button></div><p class="v3-note">کارت بدون آیدی تلگرام ساخته شده و فقط اسم Surpri3eFX روشه.</p>':'<div class="rt-ld">در حال ساخت کارت…</div>')}
+  function resView(){return '<button class="v3-link" data-rt-pick="1" style="margin:0 0 4px">‹ تغییر ارزها و ظاهر کارت</button>'+(shot?'<img class="rt-pv" src="'+shot+'" alt="کارت نرخ‌ها"><div class="rt-two"><button class="v3-btn" data-rt-share="1">اشتراک‌گذاری</button><button class="v3-btn" data-rt-dl="1">دانلود</button></div><p class="v3-note">آیدی ربات بالای کارت هست.</p>':'<div class="rt-ld">در حال ساخت کارت…</div>')}
   function paint(){var B=$('rtB');if(!D){return}
     if(view==='pick'){B.innerHTML=pickView();return}
     if(view==='res'){B.innerHTML=resView();return}
