@@ -1,0 +1,91 @@
+// آموزش انگلیسی برای سایت و مینی‌اپ (فقط ادمین/صاحب پروژه). منطق درس‌ها همون lib/english.js ربات است؛
+// این‌جا فقط یک در JSON برای صفحهٔ سایت می‌سازیم تا پیشرفت بین ربات و سایت یکی باشه.
+import express from 'express';
+import { getAuth, sql } from '../lib/db.js';
+import { rateLimit } from '../lib/limit.js';
+import { botStore } from '../lib/store.js';
+import { verifyTelegram } from './auth.js';
+import * as EN from '../lib/english.js';
+import * as TTS from '../lib/tts.js';
+
+const router = express.Router();
+router.use(express.json({ limit: '10kb' }));
+
+// هویت: مینی‌اپ تلگرام (initData معتبر) یا کاربر واردشدهٔ سایت که به تلگرام وصله
+async function who(req, res, next) {
+  try {
+    const init = req.get('x-tg-init');
+    let tgId = null;
+    if (init) { const v = verifyTelegram(init); if (!v.error) tgId = String(v.id); }
+    if (!tgId) {
+      let u; try { u = getAuth(req); } catch { return res.status(401).json({ error: 'unauthorized' }); }
+      const r = await sql`SELECT tg_id FROM tg_links WHERE user_id=${u.uid} ORDER BY tg_id`;
+      for (const x of r) { if (await botStore.isAdmin(x.tg_id)) { tgId = String(x.tg_id); break; } }
+      if (!tgId && r[0]) tgId = String(r[0].tg_id);
+    }
+    if (!tgId || !(await botStore.isAdmin(tgId))) return res.json({ admin: false });
+    req.tgId = tgId; next();
+  } catch (e) { console.error('english who:', e && e.message); res.status(503).json({ error: 'unavailable' }); }
+}
+const lim = (n, key) => rateLimit({ windowMs: 60 * 1000, max: n, key: (r) => key + (r.tgId || r.ip) });
+router.use(rateLimit({ windowMs: 60 * 1000, max: 120, key: (r) => 'enip' + r.ip }));
+
+const summary = (st) => {
+  const avg = st.hist.length ? Math.round(st.hist.slice(-3).reduce((a, c) => a + c, 0) / Math.min(3, st.hist.length)) : null;
+  return { n: st.n, cefr: EN.cefrOf(st), streak: st.streak, avg, words: st.words.length, daily: !!st.on, hour: st.hour, roadmap: EN.roadmapData(st), hasLesson: !!st.cur };
+};
+const lessonOut = (st) => {
+  const c = st.cur; if (!c) return null; const L = c.lesson;
+  return { n: c.n, cefr: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'][c.lvl - 1], grammar: L.grammar, words: L.words, quizCount: L.quiz.length };
+};
+const question = (st) => {
+  const run = st.run, c = st.cur; if (!run || !c) return null;
+  const q = c.lesson.quiz[run.qi];
+  return { qi: run.qi, total: c.lesson.quiz.length, q: q.q, opts: q.opts };
+};
+
+router.get('/state', who, async (req, res) => {
+  const st = await EN.getState(req.tgId);
+  res.json({ admin: true, state: summary(st), lesson: lessonOut(st) });
+});
+router.post('/new', who, lim(6, 'enn'), async (req, res) => {
+  try { const st = await EN.makeLesson(req.tgId); res.json({ admin: true, state: summary(st), lesson: lessonOut(st) }); }
+  catch (e) { console.error('english new:', e && (e.code || e.message)); res.status(503).json({ error: e && e.code === 'lesson_failed' ? 'lesson_failed' : 'unavailable' }); }
+});
+router.post('/quiz', who, async (req, res) => {
+  const st = await EN.getState(req.tgId);
+  if (!EN.startQuiz(st)) return res.status(400).json({ error: 'no_lesson' });
+  res.json({ ok: true, question: question(st) });
+});
+router.post('/answer', who, async (req, res) => {
+  const st = await EN.getState(req.tgId), qi = +req.body.qi, oi = +req.body.oi;
+  const q = st.cur && st.cur.lesson.quiz[qi];
+  const r = await EN.answer(req.tgId, st, qi, oi);
+  if (!r || !q) return res.status(409).json({ error: 'stale' });
+  res.json({ ok: true, correct: oi === q.ci, ci: q.ci, why: q.why || '' });
+});
+router.post('/next', who, async (req, res) => {
+  const st = await EN.getState(req.tgId);
+  if (!st.run || !st.cur) return res.status(409).json({ error: 'no_quiz' });
+  const total = st.cur.lesson.quiz.length, score = st.run.score;
+  await EN.next(req.tgId, st);
+  if (st.run) return res.json({ ok: true, question: question(st) });
+  res.json({ ok: true, done: true, score, total, pct: Math.round(score / total * 100), streak: st.streak, state: summary(st) });
+});
+router.get('/words', who, async (req, res) => {
+  const st = await EN.getState(req.tgId);
+  res.json({ admin: true, words: st.bank.slice(-60).reverse() });
+});
+// تلفظ: mp3 به‌صورت data URL (صدای رایگان گوگل)
+const ttsCache = new Map();
+router.post('/tts', who, lim(40, 'ent'), async (req, res) => {
+  const text = String(req.body.t || '').replace(/\s+/g, ' ').trim().slice(0, 220);
+  if (!text || !/[A-Za-z]/.test(text)) return res.status(400).json({ error: 'bad_text' });
+  const slow = !!req.body.slow, key = (slow ? 's|' : 'n|') + text;
+  try {
+    let a = ttsCache.get(key);
+    if (!a) { const buf = await TTS.speakOne(text, { lang: 'en', slow }); if (!buf) throw new Error('tts_failed'); a = 'data:audio/mpeg;base64,' + Buffer.from(buf).toString('base64'); ttsCache.set(key, a); if (ttsCache.size > 150) ttsCache.delete(ttsCache.keys().next().value); }
+    res.json({ audio: a });
+  } catch (e) { res.status(503).json({ error: 'tts_unavailable' }); }
+});
+export default router;

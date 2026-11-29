@@ -24,7 +24,7 @@ router.get('/flag/:code', rateLimit({ windowMs: 60 * 1000, max: 400 }), (req, re
 });
 // کارت تصویری نرخ‌ها برای اشتراک‌گذاری (بدون آیدی ربات)؛ کاربر ارزها و تم رو انتخاب می‌کنه
 const strs = (a) => (Array.isArray(a) ? a.map((x) => String(x).slice(0, 12)).filter((x) => /^[A-Za-z0-9]+$/.test(x)).slice(0, 40) : []);
-router.post('/card', rateLimit({ windowMs: 60 * 1000, max: 8 }), async (req, res) => {
+router.post('/card', rateLimit({ windowMs: 60 * 1000, max: 12 }), express.json({ limit: '20kb' }), async (req, res) => {
   try {
     const b = req.body || {}, pk = b.picks || {};
     const picks = { fiat: strs(pk.fiat), gold: strs(pk.gold), crypto: strs(pk.crypto) };

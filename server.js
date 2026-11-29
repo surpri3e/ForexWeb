@@ -11,6 +11,7 @@ import messageRoutes from './routes/messages.js';
 import supportRoutes from './routes/support.js';
 import aiRoutes from './routes/ai.js';
 import telegramRoutes, { setupTelegram } from './routes/telegram.js';
+import englishRoutes from './routes/english.js';
 import syncRoutes from './routes/sync.js';
 import newsRoutes, { startNewsRefresh } from './routes/news.js';
 import ratesRoutes from './routes/rates.js';
@@ -33,6 +34,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob:",
   "connect-src 'self' https://nfs.faireconomy.media https://cdn-nfs.faireconomy.media",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -102,6 +104,7 @@ app.use('/api/rates', ratesRoutes);
 app.use('/api/ai', express.json({ limit: '60kb' }), aiRoutes);
 app.use('/api/statement', express.json({ limit: '3mb' }), statementRoutes); // تحلیل استیتمنت از عکس
 app.use('/api/telegram', telegramRoutes);
+app.use('/api/english', englishRoutes); // آموزش انگلیسی (فقط ادمین)
 app.use('/api/sync', writes(400), syncRoutes);
 
 // نصب‌پذیری به‌صورت اپ: manifest و service worker و آیکن‌ها و مدرک اتصال به اپ اندروید
