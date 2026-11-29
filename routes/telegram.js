@@ -4,7 +4,7 @@
 import express from 'express';
 import crypto from 'crypto';
 import { createBot } from '../lib/bot.js';
-import { botStore, MAX_IMG } from '../lib/store.js';
+import { botStore, MAX_IMG, startOfflineSync } from '../lib/store.js';
 import adminDep from '../lib/botadmin.js';
 import { renderGrammar, renderWords } from '../lib/englishimg.js';
 import { renderNews, renderSessions, renderRates, engineInfo, setBrand } from '../lib/render.js';
@@ -237,6 +237,7 @@ export async function setupTelegram() {
   const step = async (name, fn) => { try { await fn(); } catch (e) { console.error('telegram setup ' + name + ' failed:', e && e.message); } };
   await step('getMe', async () => { const me = await api('getMe', {}); if (me && me.username) { BOT_USER = me.username; setBrand(me.username); } });
   try { startRatesWarmer(); } catch (e) { /* ignore */ }
+  try { startOfflineSync(); } catch (e) { /* ignore */ }
   await step('setWebhook', () => api('setWebhook', { url: baseUrl() + '/api/telegram/webhook', secret_token: secret(), allowed_updates: ['message', 'callback_query', 'my_chat_member'] }));
   if (!healTimer) { healTimer = setInterval(healWebhook, 10 * 60 * 1000); if (healTimer.unref) healTimer.unref(); }
   try { await Promise.race([groupsSvc.loadSettings(), new Promise((r) => setTimeout(r, 15000))]); } catch (e) { console.error('groups settings load failed:', e && e.message); }
