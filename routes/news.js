@@ -1,3 +1,4 @@
+import fs from 'fs';
 import express from 'express';
 import crypto from 'crypto';
 import { rateLimit } from '../lib/limit.js';
@@ -77,8 +78,11 @@ async function fetchWeek(file) {
 }
 
 // ذخیرهٔ خبرها توی دیتابیس فقط هر ۳ ساعت یک بار (برای بعد از ری‌استارت)؛ هر ۳۰ دقیقه نوشتن دیتابیس رایگان Neon رو بیدار نگه می‌داشت
+const NEWS_FILE = process.env.SFX_NEWS_FILE || '/tmp/sfx_news.json';
+function persistFile() { try { fs.writeFileSync(NEWS_FILE, JSON.stringify({ updatedAt: cache.updatedAt, source: cache.source, events: cache.events })); } catch (e) { /* ignore */ } }
 let lastPersist = 0;
 async function persist() {
+  persistFile(); // فایل موقت هر بار؛ برای وقتی که دیتابیس قطعه و سرور ری‌استارت می‌شه
   if (Date.now() - lastPersist < 3 * 3600e3) return;
   lastPersist = Date.now();
   try {
@@ -90,9 +94,11 @@ async function persist() {
 }
 async function loadFromDb() {
   try {
-    const r = await sql`SELECT v FROM site_settings WHERE k = 'news_cache'`;
-    if (!r.length || !r[0].v) return;
-    const j = JSON.parse(r[0].v);
+    let j = null;
+    try { const r = await sql`SELECT v FROM site_settings WHERE k = 'news_cache'`; if (r.length && r[0].v) j = JSON.parse(r[0].v); }
+    catch (e) { console.error('news restore (db) failed:', e.message); }
+    if (!j) { try { j = JSON.parse(fs.readFileSync(NEWS_FILE, 'utf8')); } catch (e) { j = null; } }
+    if (!j) return;
     const ev = normalize({ events: j.events || [] });
     if (ev.length >= 5 && j.updatedAt > cache.updatedAt) cache = { events: ev, updatedAt: +j.updatedAt, source: (j.source || 'db') + '(restored)' };
   } catch (e) { console.error('news restore failed:', e.message); }

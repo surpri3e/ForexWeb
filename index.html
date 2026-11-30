@@ -4269,7 +4269,7 @@ function openRates(){
      '<h4 class="rt-h">تم کارت</h4><div class="rt-chips">'+RT_THEMES.map(function(t){return '<button class="rt-chip rt-thm'+(pickTh===t[0]?' on':'')+'" data-rth="'+t[0]+'"><i style="background:'+t[2]+';border-color:'+t[3]+'"></i>'+t[1]+'</button>'}).join('')+'</div>'+
      '<h4 class="rt-h">اندازهٔ کارت</h4><div class="rt-chips">'+RT_SIZES.map(function(z){return '<button class="rt-chip'+(pickSz===z[0]?' on':'')+'" data-rsz="'+z[0]+'">'+z[1]+'</button>'}).join('')+'</div>'+
      '<button class="v3-btn" data-rt-go="1" style="width:100%;margin-top:14px"'+(pickSel.length?'':' disabled')+'>ساخت کارت ('+pickSel.length+' مورد)</button>'}
-  function resView(){return '<button class="v3-link" data-rt-pick="1" style="margin:0 0 4px">‹ تغییر ارزها و ظاهر کارت</button>'+(shot?'<img class="rt-pv" src="'+shot+'" alt="کارت نرخ‌ها"><div class="rt-two"><button class="v3-btn" data-rt-share="1">اشتراک‌گذاری</button><button class="v3-btn" data-rt-dl="1">دانلود</button></div><p class="v3-note">آیدی ربات بالای کارت هست.</p>':'<div class="rt-ld">در حال ساخت کارت…</div>')}
+  function resView(){return '<button class="v3-link" data-rt-pick="1" style="margin:0 0 4px">‹ تغییر ارزها و ظاهر کارت</button>'+(shot?'<img class="rt-pv" src="'+shot+'" alt="کارت نرخ‌ها"><div class="rt-two"><button class="v3-btn" data-rt-share="1">اشتراک‌گذاری</button><button class="v3-btn" data-rt-dl="1">دانلود</button></div>':'<div class="rt-ld">در حال ساخت کارت…</div>')}
   function paint(){var B=$('rtB');if(!D){return}
     if(view==='pick'){B.innerHTML=pickView();return}
     if(view==='res'){B.innerHTML=resView();return}

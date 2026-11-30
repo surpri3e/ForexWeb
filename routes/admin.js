@@ -48,6 +48,21 @@ function requireAdmin(req, res, next) {
 }
 
 router.use(requireAdmin);
+// وقتی دیتابیس قطعه، درخواست‌های خواندنیِ پنل (آمار، کاربران، تیکت‌ها...) آخرین جواب موفق رو با stale:true برمی‌گردونن
+const staleBodies = new Map();
+router.use((req, res, next) => {
+  if (req.method !== 'GET') return next();
+  const key = req.originalUrl.split('?').slice(0, 2).join('?');
+  const orig = res.json.bind(res);
+  res.json = (body) => {
+    if (res.statusCode >= 500) {
+      const c = staleBodies.get(key);
+      if (c) { res.status(200); return orig(Array.isArray(c.b) ? c.b : Object.assign({}, c.b, { stale: true, staleAt: c.t })); }
+    } else if (res.statusCode < 300 && body && typeof body === 'object') { staleBodies.set(key, { b: body, t: Date.now() }); if (staleBodies.size > 80) staleBodies.delete(staleBodies.keys().next().value); }
+    return orig(body);
+  };
+  next();
+});
 
 router.get('/stats', async (req, res) => {
   try {
