@@ -153,19 +153,8 @@ router.get('/tglogin/poll', rateLimit({ windowMs: 60 * 1000, max: 60, key: (req)
   const r = TGL.takeLogin(String(req.query.code || ''));
   if (r.gone) return res.status(410).json({ error: 'expired' });
   if (r.wait) return res.json({ wait: true });
-  try {
-    const u = await userForTg(r.tg);
-    capMap(offTg); offTg.set(String(r.tg), { uid: u.id, email: u.email, at: Date.now() });
-    Promise.resolve(sql`UPDATE users SET last_login=NOW() WHERE id=${u.id}`).catch(() => {});
-    res.json({ token: sign(u.id), email: u.email });
-  } catch (e) {
-    if (dbDown(e)) {
-      const c = offTg.get(String(r.tg));
-      if (c && Date.now() - c.at < OFF_TTL) return res.json({ token: sign(c.uid), email: c.email, offline: true });
-      return sendDown(res);
-    }
-    console.error(e); res.status(500).json({ error: 'server' });
-  }
+  // بدون دیتابیس: توکن موقتِ تلگرامی؛ حساب سایت موقع اولین درخواستِ داده‌ای (توی server.js) پیدا یا ساخته می‌شه
+  res.json({ token: TGL.signTg(r.tg), email: TGL.tgEmail(r.tg), provisional: true });
 });
 
 // ---- فراموشی رمز: کد ۶ رقمی به تلگرامِ وصل‌شده به حساب فرستاده می‌شه ----

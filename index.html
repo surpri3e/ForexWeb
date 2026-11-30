@@ -1197,6 +1197,7 @@ window.SFXWall={check:check};
   <p class="note" style="margin:10px 0 0">با ثبت‌نام، ایمیل و بکاپ ژورنالت روی سرور ذخیره می‌شه. رمزت هم هیچ‌وقت به‌صورت متن ساده نگه‌داری نمی‌شه.</p>
 </div></div>
 <script id="sfxTgLogin">(function(){
+try{var _f=window.fetch;if(_f&&!window.__sfxTok){window.__sfxTok=1;window.fetch=function(){return _f.apply(this,arguments).then(function(r){try{var t=r.headers.get('X-New-Token');if(t){var e=r.headers.get('X-New-Email');var o=JSON.parse(localStorage.getItem('sfx_sess')||'{}');o.token=t;if(e)o.email=decodeURIComponent(e);localStorage.setItem('sfx_sess',JSON.stringify(o))}}catch(x){}return r})}}}catch(e){}
 var btn=document.getElementById('authTg'),note=document.getElementById('authTgNote');if(!btn)return;
 var API=function(){return (window.SFX_API||'')};var busy=false,tm=null;
 function ok(j){try{localStorage.setItem('sfx_sess',JSON.stringify({token:j.token,email:j.email}))}catch(e){return false}location.reload();return true}
@@ -5561,6 +5562,28 @@ html[data-theme=light] .v3-toast{background:#0F1E3D!important}
 .tgl-btn:disabled{opacity:.7}
 .tgl-note{margin:8px 0 6px!important;line-height:1.9;font-size:12.5px}
 .tgl-or{display:flex;align-items:center;gap:10px;margin:10px 0 2px;color:var(--muted);font-size:12px}.tgl-or:before,.tgl-or:after{content:"";flex:1;height:1px;background:var(--line)}
+/* ===== صفحهٔ ورود و ثبت‌نام: چیدمان مرتب ===== */
+html #authModal{overflow-y:auto!important;align-items:flex-start!important;padding:max(22px,env(safe-area-inset-top)) 0 28px!important}
+html #authModal .abox{margin:auto!important;display:flex;flex-direction:column;gap:0}
+#authModal .sfx-art{height:150px!important;margin:0 0 16px!important;padding:10px 8px;border-radius:26px;background:linear-gradient(160deg,rgba(var(--acrgb),.10),rgba(var(--acrgb),.03));border:1px solid var(--line);-webkit-mask-image:none!important;mask-image:none!important;box-sizing:border-box;overflow:hidden!important}
+html[data-theme=light] #authModal .sfx-art{background:linear-gradient(160deg,#EAF2FF,#FFFFFF);border-color:#DCE6F7}
+html[data-theme=light] #authModal .sfx-art .u{fill:#0A4FD0;stroke:#0A4FD0}
+html[data-theme=light] #authModal .sfx-art .d{fill:#E5546B;stroke:#E5546B}
+html[data-theme=light] #authModal .sfx-art .l{stroke:#0B6BF2}
+html[data-theme=light] #authModal .sfx-art .dot{fill:#0B6BF2}
+#authTitle{margin:0 0 14px!important;text-align:center}
+#authModal #authTg{margin-top:0}
+#authMsg:empty{display:none}
+#authModal label{display:block;margin:12px 0 6px!important;font-size:13px;color:var(--muted)}
+html[data-theme=light] #authModal input{background:#fff!important;border:1.5px solid #CBD7EE!important;color:#0F1E3D!important}
+html[data-theme=light] #authModal input:focus{border-color:#0A4FD0!important;box-shadow:0 0 0 4px rgba(10,79,208,.12)!important;outline:0}
+#authErr{min-height:0!important;margin:8px 0 0!important}#authErr:empty{display:none}
+#authGo{margin-top:14px!important}
+#authModal .btns{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px!important}
+#authModal .btns .btn{height:46px;margin:0!important;width:100%!important}
+#authModal #authForgot,#authModal .abox>.btn.ghost{width:100%;height:46px;margin-top:8px}
+#authModal .abox>.note:last-child{margin:14px 0 0!important;text-align:center;line-height:1.9;font-size:12px}
+.tgl-note{text-align:center}
 </style>
 <style id="sfxMotionCss">
 /* ===== لایهٔ انیمیشن: همان حس بخش زبان انگلیسی، بدون دست زدن به رنگ‌ها و چارت ===== */

@@ -33,7 +33,7 @@ async function who(req, res, next) {
     if (init) { const v = verifyTelegram(init); if (!v.error) tgId = String(v.id); }
     if (!tgId) {
       let u; try { u = getAuth(req); } catch { return res.status(401).json({ error: 'unauthorized' }); }
-      tgId = await tgOf(u.uid);
+      tgId = u.tg && !u.uid ? String(u.tg) : await tgOf(u.uid);
       if (!tgId) return res.json({ admin: false, linked: false });
     }
     const adm = await botStore.isAdmin(tgId);

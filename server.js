@@ -17,6 +17,8 @@ import newsRoutes, { startNewsRefresh } from './routes/news.js';
 import ratesRoutes from './routes/rates.js';
 import statementRoutes from './routes/statement.js';
 import { rateLimit } from './lib/limit.js';
+import * as TGL from './lib/tglogin.js';
+import { userForTg } from './lib/store.js';
 import pwaRoutes from './lib/pwa.js';
 import { ensureSchema, getAuth, sql, tokenFresh, startMirror, dbState, dbx } from './lib/db.js';
 import { loadAiConfig, loadAiUsage } from './lib/aicore.js';
@@ -76,6 +78,17 @@ const OPEN = /^\/(auth\/(login|register|forgot|reset|telegram|logout)|telegram\/
 app.use('/api', async (req, res, next) => {
   let u;
   try { u = getAuth(req); } catch { return next(); } // بدون توکن (یا توکن خراب: خود مسیر ۴۰۱ می‌ده)
+  if (u && u.tg && !u.uid) { // توکن موقتِ ورود با تلگرام: اول بار که داده می‌خوایم، به حساب واقعی تبدیلش می‌کنیم
+    if (OPEN.test(req.path) || /^\/english\//.test(req.path)) return next(); // انگلیسی با خود آیدی تلگرام کار می‌کنه، بدون دیتابیس
+    try {
+      const r = await TGL.resolveTgUser(u.tg, userForTg);
+      const tok = TGL.signUid(r.id);
+      req.headers.authorization = 'Bearer ' + tok;
+      res.set('X-New-Token', tok); res.set('X-New-Email', encodeURIComponent(r.email));
+      res.set('Access-Control-Expose-Headers', 'X-New-Token,X-New-Email');
+      u = { uid: r.id, iat: Math.floor(Date.now() / 1000) };
+    } catch (e) { return res.status(503).json({ error: 'db_down' }); }
+  }
   if (!OPEN.test(req.path)) {
     // توکنی که قبل از تغییر رمز صادر شده یا کاربرش حذف شده باطله
     try { if (!(await tokenFresh(u.uid, u.iat))) return res.status(401).json({ error: 'unauthorized' }); }
