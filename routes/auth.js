@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { sql, getAuth, forgetAuth } from '../lib/db.js';
 import { userForTg, dropDoc, unlinkAllForUser } from '../lib/store.js';
+import * as TGL from '../lib/tglogin.js';
 import { rateLimit } from '../lib/limit.js';
 import { tgApi } from './telegram.js';
 
@@ -137,6 +138,33 @@ router.post('/telegram', async (req, res) => {
       return sendDown(res);
     }
     res.status(500).json({ error: 'server' });
+  }
+});
+
+// ---- ورود با تلگرام از طریق ربات (بدون ایمیل و رمز) ----
+router.post('/tglogin/start', rateLimit({ windowMs: 10 * 60 * 1000, max: 12, key: (req) => 'tgl' + req.ip }), async (req, res) => {
+  const code = TGL.startLogin();
+  if (!code) return res.status(429).json({ error: 'busy' });
+  let bot = ''; try { bot = (await import('./telegram.js')).botUsername() || ''; } catch (e) { /* ignore */ }
+  if (!bot) return res.status(503).json({ error: 'tg_off' });
+  res.json({ code, bot, url: 'https://t.me/' + bot + '?start=G' + code });
+});
+router.get('/tglogin/poll', rateLimit({ windowMs: 60 * 1000, max: 60, key: (req) => 'tglp' + req.ip }), async (req, res) => {
+  const r = TGL.takeLogin(String(req.query.code || ''));
+  if (r.gone) return res.status(410).json({ error: 'expired' });
+  if (r.wait) return res.json({ wait: true });
+  try {
+    const u = await userForTg(r.tg);
+    capMap(offTg); offTg.set(String(r.tg), { uid: u.id, email: u.email, at: Date.now() });
+    Promise.resolve(sql`UPDATE users SET last_login=NOW() WHERE id=${u.id}`).catch(() => {});
+    res.json({ token: sign(u.id), email: u.email });
+  } catch (e) {
+    if (dbDown(e)) {
+      const c = offTg.get(String(r.tg));
+      if (c && Date.now() - c.at < OFF_TTL) return res.json({ token: sign(c.uid), email: c.email, offline: true });
+      return sendDown(res);
+    }
+    console.error(e); res.status(500).json({ error: 'server' });
   }
 });
 

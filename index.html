@@ -1186,6 +1186,9 @@ window.SFXWall={check:check};
 </div></div>
 <div class="modal" id="authModal" hidden><div class="mbox abox">
   <h3 id="authTitle">ورود به حساب</h3><p class="note" id="authMsg" style="margin:0 0 8px"></p>
+  <button class="btn tgl-btn" id="authTg" type="button" style="width:100%"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.6c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.6 13.2l-4.8-1.5c-1-.3-1-1 .2-1.5L20.600 3.100c.9-.3 1.700.2 1.300 1.200z"/></svg><span>ورود با تلگرام</span></button>
+  <p class="note tgl-note" id="authTgNote">بدون ایمیل و رمز؛ ژورنالت به همین تلگرامت وصل می‌شه و هر وقت خواستی دوباره با همون وارد می‌شی.</p>
+  <div class="tgl-or"><span>یا با ایمیل</span></div>
   <label>ایمیل</label><input type="email" id="authEmail" autocomplete="email" inputmode="email" style="direction:ltr;text-align:left">
   <label style="margin-top:8px">رمز (حداقل ۸ کاراکتر)</label><input type="password" id="authPass" autocomplete="current-password" style="direction:ltr;text-align:left">
   <p class="note" id="authErr" style="color:var(--red);min-height:20px;margin:6px 0"></p>
@@ -1193,6 +1196,28 @@ window.SFXWall={check:check};
   <div class="btns" style="margin-top:8px"><button class="btn ghost" id="authSwitch">حساب ندارم؛ ثبت‌نام</button><button class="btn ghost" id="authLater">بعداً</button></div>
   <p class="note" style="margin:10px 0 0">با ثبت‌نام، ایمیل و بکاپ ژورنالت روی سرور ذخیره می‌شه. رمزت هم هیچ‌وقت به‌صورت متن ساده نگه‌داری نمی‌شه.</p>
 </div></div>
+<script id="sfxTgLogin">(function(){
+var btn=document.getElementById('authTg'),note=document.getElementById('authTgNote');if(!btn)return;
+var API=function(){return (window.SFX_API||'')};var busy=false,tm=null;
+function ok(j){try{localStorage.setItem('sfx_sess',JSON.stringify({token:j.token,email:j.email}))}catch(e){return false}location.reload();return true}
+function stop(msg){busy=false;clearTimeout(tm);btn.disabled=false;btn.querySelector('span').textContent='ورود با تلگرام';if(msg)note.textContent=msg}
+btn.onclick=function(){
+  if(busy)return;busy=true;btn.disabled=true;btn.querySelector('span').textContent='در حال آماده‌سازی…';
+  fetch(API()+'/api/auth/tglogin/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+    if(!x.ok||!x.j.url){stop('الان نشد؛ چند لحظه بعد دوباره امتحان کن.');return}
+    var u=x.j.url;try{if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openTelegramLink)window.Telegram.WebApp.openTelegramLink(u);else window.open(u,'_blank')}catch(e){location.href=u}
+    btn.querySelector('span').textContent='منتظر تأیید توی تلگرام…';note.textContent='توی تلگرام روی «Start» بزن و بعد برگرد این‌جا؛ خودکار وارد می‌شی.';
+    var t0=Date.now();
+    (function poll(){tm=setTimeout(function(){
+      if(Date.now()-t0>240000){stop('زمانش تموم شد؛ دوباره «ورود با تلگرام» رو بزن.');return}
+      fetch(API()+'/api/auth/tglogin/poll?code='+encodeURIComponent(x.j.code)).then(function(r){return r.json().then(function(j){return{st:r.status,j:j}})}).then(function(y){
+        if(y.j&&y.j.token){if(!ok(y.j))stop('مرورگر اجازهٔ ذخیره نداد.');return}
+        if(y.st===410){stop('لینک منقضی شد؛ دوباره امتحان کن.');return}
+        if(y.st===503){stop('سرور موقتاً جواب نمی‌ده؛ چند لحظه بعد دوباره امتحان کن.');return}
+        poll()}).catch(function(){poll()})},2000)})();
+  }).catch(function(){stop('اینترنت یا سرور جواب نداد؛ دوباره امتحان کن.')})
+};
+})();</script>
 <script id="sfxAuthArt">(function(){
 var m=document.getElementById('authModal');if(!m)return;
 function art(){
@@ -1506,7 +1531,6 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
       var h='<div class="enx-glass enx-hero"><div class="enx-ring"><svg viewBox="0 0 100 100"><defs><linearGradient id="enxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs><circle class="tr" cx="50" cy="50" r="44" fill="none" stroke-width="9"/><circle class="pr" cx="50" cy="50" r="44" fill="none" stroke-width="9" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'" data-off="'+off.toFixed(1)+'"/></svg><b>'+fa(x.lvl)+'<small>مرحله</small></b></div>'+
         '<div class="enx-hi"><div class="enx-rank">'+esc(x.rank)+'</div><div class="enx-xpl">'+fa(x.xp)+' امتیاز · '+fa(Math.max(0,x.need-x.into))+' تا مرحلهٔ بعد</div><div class="enx-bar"><i data-w="'+Math.round(Math.min(1,x.into/x.need)*100)+'"></i></div><div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap"><span class="enx-chip" style="padding:4px 10px;font-size:12.5px"><bdi dir="ltr">'+esc(s.cefr)+'</bdi></span><span class="enx-chip" style="padding:4px 10px;font-size:12.5px">'+fa(s.words)+' کلمه</span></div></div></div>';
       h+='<div class="enx-glass enx-week">'+s.week.map(function(d,i){var dd=new Date(d.d+'T12:00:00Z').getUTCDay();return '<div><i class="'+(d.xp?'on':'')+'" data-h="'+Math.max(6,Math.round(d.xp/max*100))+'" style="height:6px"></i><span>'+DN[dd]+'</span></div>'}).join('')+'</div>';
-      h+='<div class="enx-seg"><button data-trk="gen" class="'+(s.track!=='forex'?'on':'')+'">زندگی روزمره</button><button data-trk="forex" class="'+(s.track==='forex'?'on':'')+'">دنیای بازار و ترید</button></div>';
       var cta;
       if(!s.n)cta='<button class="enx-cta" data-a="new"><small>شروع مسیر</small><b>اولین درس رو بساز</b><em>'+esc(s.nextTopic||'')+'</em><span class="go">'+IC.go+'</span></button>';
       else if(s.hasLesson&&!s.doneToday)cta='<button class="enx-cta" data-a="lesson"><small>جلسهٔ امروز</small><b>درس '+fa(L?L.n:s.n)+' · بزن بریم</b><em>'+esc(L?L.grammar.title:'')+'</em><span class="go">'+IC.go+'</span></button>';
@@ -1546,7 +1570,7 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
       topBar({prog:lprog(),chips:false,back:'home'});
       if(p.k==='intro'){
         var em=(L.words[0]&&L.words[0].emoji)||'';
-        h='<div class="enx-intro"><div class="big">'+(em?esc(em):IC.star)+'</div><div style="margin-top:14px"><span class="enx-tag">درس '+fa(L.n)+' · سطح '+esc(L.cefr)+(L.track==='forex'?' · بازار':'')+'</span></div><h1>'+esc(g.title)+'</h1>'+(g.hook?'<p>'+esc(g.hook)+'</p>':'')+(L.scene?'<div style="margin-top:18px"><span class="enx-pill"><bdi dir="ltr">'+esc(L.scene)+'</bdi></span></div>':'')+'</div>';
+        h='<div class="enx-intro"><div class="big">'+(em?esc(em):IC.star)+'</div><div style="margin-top:14px"><span class="enx-tag">درس '+fa(L.n)+' · سطح '+esc(L.cefr)+'</span></div><h1>'+esc(g.title)+'</h1>'+(g.hook?'<p>'+esc(g.hook)+'</p>':'')+(L.scene?'<div style="margin-top:18px"><span class="enx-pill"><bdi dir="ltr">'+esc(L.scene)+'</bdi></span></div>':'')+'</div>';
       }else if(p.k==='explain'){
         h='<div class="enx-glass enx-sec"><h3>قضیه چیه؟</h3><p>'+esc(g.fa)+'</p>'+(g.rule?'<div class="enx-rule">'+esc(g.rule)+'</div>':'')+'</div><div class="enx-glass enx-sec"><h3>چندتا مثال</h3>'+(g.examples||[]).map(function(x){return exRow(x.en,x.fa)}).join('')+'</div>';
       }else if(p.k==='dlg'){
@@ -1724,7 +1748,6 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
         if(t.getAttribute('data-in')){R.pick=R.pick.filter(function(x){return x.i!==i});k.used=false}else if(!k.used){k.used=true;R.pick.push(k);speak(k.t)}
         tone(SFXs.tap);ordDraw();return}
       if((t=e.target.closest('[data-vi]'))){var w=(window.__enV||[])[+t.getAttribute('data-vi')];if(w){speak(w.w);if(w.tip)toast(w.tip)}return}
-      if((t=e.target.closest('[data-trk]'))){var tk=t.getAttribute('data-trk');if(S&&S.track===tk)return;S.track=tk;homeV();call('POST','track',{track:tk}).then(function(j){S=j.state}).catch(function(){});toast(tk==='forex'?'درس‌های بعدی از دنیای ترید می‌شن':'درس‌های بعدی از زندگی روزمره می‌شن');return}
       if(!(t=e.target.closest('[data-a]')))return;
       var a=t.getAttribute('data-a');
       if(a==='close')close();
@@ -3948,13 +3971,13 @@ function renderStats(){
     var rows=Object.keys(sym).map(function(k){return{n:k,v:sym[k]}}).sort(function(x,y){return y.v-x.v}).slice(0,6);
     var wrp=g.tp+g.sl?Math.round(g.wr*100):0,pfv=isFinite(g.pf)?g.pf:9,gp=Math.min(1,pfv/4);
     var tot=Math.max(1,g.tp+g.sl+g.be),R=26,C=2*Math.PI*R;
-    var ring='<svg class="e-ringsv" width="86" height="86" viewBox="0 0 86 86" role="img" aria-label="وین‌ریت '+wrp+'٪"><circle cx="43" cy="43" r="37" fill="none" stroke="var(--chip)" stroke-width="10"/><circle class="rc" cx="43" cy="43" r="37" fill="none" stroke="var(--ac)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(232.5*wrp/100).toFixed(1)+' 233" transform="rotate(-90 43 43)"/></svg>';
+    var ring='<svg class="e-gauge" viewBox="0 0 120 70" role="img" aria-label="وین‌ریت '+wrp+'٪"><path d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="var(--chip)" stroke-width="10" stroke-linecap="round"/><path class="gc" d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="var(--ac)" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="'+(wrp/100).toFixed(3)+' 1"/></svg>';
     var gauge='<svg class="e-gauge" viewBox="0 0 120 70" role="img" aria-label="پرافیت فکتور"><path d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="var(--chip)" stroke-width="10" stroke-linecap="round"/><path class="gc" d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="var(--ac)" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="'+gp.toFixed(3)+' 1"/></svg>';
     var hm='',wf=Math.max(0,S.c.weeks.length-8),mxd=5;for(var wq=wf;wq<S.c.weeks.length;wq++)if(wl(wq)>mxd)mxd=wl(wq);for(var wi=wf;wi<S.c.weeks.length;wi++){hm+='<div class="r">';for(var di=0;di<mxd;di++){var d5=dayAt(a,wi,di),cl='';if(di>=wl(wi))cl='visibility:hidden';else if(d5&&d5.traded){var rt=Math.min(1,Math.abs(d5.pnl)/(Math.max(1,d5.before)*0.03));cl=d5.pnl>=0?'background:rgba(var(--acrgb),'+(.28+rt*.72).toFixed(2)+')':'background:rgba(196,71,58,'+(.28+rt*.72).toFixed(2)+')'}else if(!d5)cl='background:none;border:1.5px dashed var(--line)';hm+='<i style="'+cl+'" title="'+(d5?esc(dtLabel(d5.dt)):'')+'"></i>'}hm+='</div>'}
     var hrs=[];for(var h0=0;h0<24;h0++)hrs.push(0);var hasH=false;g.trades.forEach(function(x){if(x.t.h){var hh=+x.t.h.split(':')[0];if(hh>=0&&hh<24){hrs[hh]++;hasH=true}}});var hmx=Math.max.apply(null,hrs.concat([1]));
     var hb=hrs.map(function(v,k){return '<i><b style="height:'+Math.max(2,v/hmx*60)+'px;--i:'+k+'" class="'+(v>=hmx*.7&&v>0?'hi':v>0?'md':'')+'"></b></i>'}).join('');
     body='<div class="e-snet"><div class="e-h1"><span>سود خالص · '+pl[st.per]+'</span><span class="e-pl '+cls(g.net)+'" dir="ltr">'+pct(netp)+'</span></div><div class="e-nv '+cls(g.net)+'" dir="ltr">'+money(g.net,1)+'</div>'+heroSpark(series(a,days),345,110).replace('class="e-sp"','class="e-sp w"')+'<div class="e-dd"><span>حداکثر دراودان</span><b dir="ltr">'+(g.dd?g.dd.toFixed(1)+'%':'0%')+'</b></div></div>'+
-     '<div class="e-two"><div class="e-tile"><small>وین‌ریت</small><div class="e-rw">'+ring+'<b dir="ltr">'+(g.tp+g.sl?wrp+'%':'—')+'</b></div><div class="e-tb" dir="ltr"><i class="tp" style="width:'+(g.tp/tot*100)+'%"></i><i class="sl" style="width:'+(g.sl/tot*100)+'%"></i><i class="be" style="width:'+(g.be/tot*100)+'%"></i></div><div class="e-tl"><span>'+g.tp+' TP</span><span>'+g.sl+' SL</span><span>'+g.be+' BE</span></div></div>'+
+     '<div class="e-two"><div class="e-tile"><small>وین‌ریت</small>'+ring+'<b class="e-pf" dir="ltr">'+(g.tp+g.sl?wrp+'%':'—')+'</b><div class="e-tb" dir="ltr"><i class="tp" style="width:'+(g.tp/tot*100)+'%"></i><i class="sl" style="width:'+(g.sl/tot*100)+'%"></i><i class="be" style="width:'+(g.be/tot*100)+'%"></i></div><div class="e-tl"><span>'+g.tp+' TP</span><span>'+g.sl+' SL</span><span>'+g.be+' BE</span></div></div>'+
      '<div class="e-tile"><small>پرافیت فکتور</small>'+gauge+'<b class="e-pf" dir="ltr">'+(isFinite(g.pf)?(g.gl>0||g.gp>0?g.pf.toFixed(2):'—'):'∞')+'</b><div class="e-kv"><span>میانگین RR</span><b dir="ltr">1:'+(g.avgRR?g.avgRR.toFixed(1):'—')+'</b></div><div class="e-kv"><span>امید ریاضی</span><b dir="ltr" class="'+cls(g.exp)+'">'+(g.exp>=0?'+':'')+g.exp.toFixed(2)+'R</b></div></div></div>'+
      '<div class="e-sc"><h4>تقویم سود و زیان · ۸ هفتهٔ اخیر</h4><div class="e-hm">'+hm+'</div></div>'+
      '<div class="e-sc"><h4>ساعت‌های معامله</h4>'+(hasH?'<div class="e-hr" dir="ltr">'+hb+'</div><div class="e-hl" dir="ltr"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>':'<p class="v3-note" style="margin:0">ساعت معامله‌ها رو توی «ثبت با جزئیات» وارد کن تا اینجا نمودارش ساخته بشه.</p>')+'</div>'+
@@ -5502,11 +5525,27 @@ html[data-theme=light] .v3-btn,html[data-theme=light] .e-addwk,html[data-theme=l
 html[data-theme=light] .v3-top .v3-mk,html[data-theme=light] .nv-tabs button.on,html[data-theme=light] .v3-tabs button.on,html[data-theme=light] .v3-seg button.on,html[data-theme=light] .e-seg button.on,html[data-theme=light] div.v3-mk button.on{background:#0A4FD0!important;color:#fff!important}
 html[data-theme=light] .v3-ib{background:#fff!important;border:1px solid var(--line)!important;border-radius:14px!important;color:#0A4FD0!important}
 html[data-theme=light] .v3-main-btn{background:linear-gradient(135deg,#0A4FD0,#0B6BF2)!important;color:#fff!important;box-shadow:0 12px 26px rgba(11,91,227,.38)!important}
-html[data-theme=light] .bn-b.tp,html[data-theme=light] .rt-s{background:#E3F6EC!important;color:#0B6B3F!important}
-html[data-theme=light] .bn-b.sl{background:#FDE8E8!important;color:#B42323!important}
-html[data-theme=light] .cc.w{background:#E3F6EC!important;color:#0B6B3F!important}
-html[data-theme=light] .cc.l{background:#FDE8E8!important;color:#B42323!important}
-html[data-theme=light] .e-st.tp .n{color:#0B6B3F!important}
+/* TP / SL / BE هم‌رنگ قالب آبی-سفید: TP آبی، SL گل‌بهی ملایم، BE خاکستریِ آبی */
+html[data-theme=light] .bn-b.tp,html[data-theme=light] .rt-s{background:linear-gradient(135deg,#0A4FD0,#0B68F0)!important;color:#fff!important;box-shadow:0 6px 16px rgba(11,91,227,.25)}
+html[data-theme=light] .bn-b.sl{background:#FFF1F3!important;color:#D12A47!important;box-shadow:inset 0 0 0 1.5px #F8C4CD}
+html[data-theme=light] .bn-b.be{background:#EAF0FA!important;color:#46598A!important}
+html[data-theme=light] .cc.w,html[data-theme=light] .sm .tp{background:#E3EEFF!important;color:#0A4FD0!important}
+html[data-theme=light] .cc.l,html[data-theme=light] .sm .sl{background:#FFEDF0!important;color:#C9263F!important}
+html[data-theme=light] .sm .be{background:#EAF0FA!important;color:#46598A!important}
+html[data-theme=light] .e-st.tp{background-color:#E3EEFF!important}html[data-theme=light] .e-st.sl{background-color:#FFEDF0!important}html[data-theme=light] .e-st.be{background-color:#EAF0FA!important}
+html[data-theme=light] .e-st.tp .n,html[data-theme=light] .e-cols .tp,html[data-theme=light] .e-l .tp{color:#0A4FD0!important}
+html[data-theme=light] .e-st.sl .n,html[data-theme=light] .e-cols .sl{color:#C9263F!important}
+html[data-theme=light] .e-st.be .n,html[data-theme=light] .e-cols .be{color:#46598A!important}
+html[data-theme=light] .e-tb .tp{background-color:#0A4FD0!important}html[data-theme=light] .e-tb .sl{background-color:#E5546B!important}html[data-theme=light] .e-tb .be{background-color:#9FB0D3!important}
+html[data-theme=light] .bn-st .bn-l,html[data-theme=light] .bn-st em{color:#46598A!important}
+html[data-theme=light] .bn-st .bn-n,html[data-theme=light] .bn-st b{color:#0F1E3D!important}
+html[data-theme=light] .bn-dots i.w{background:#0A4FD0!important}
+/* کارت پروفایل (مهمان / ایمیل) روی زمینهٔ آبی: متن سفید و خوانا */
+html[data-theme=light] .e-prof{background-color:#0A4FD0!important;background-image:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.6px),linear-gradient(150deg,#0A3FB0 0%,#0A58DE 55%,#0B6BF2 100%)!important;background-size:22px 22px,100% 100%!important;color:#fff!important;border:0!important}
+html[data-theme=light] .e-prof b{color:#fff!important}
+html[data-theme=light] .e-prof small{color:rgba(255,255,255,.86)!important}
+html[data-theme=light] .e-prof .av{background:#fff!important;color:#0A4FD0!important}
+html[data-theme=light] .e-prof>button{background:#fff!important;color:#0A4FD0!important}
 html[data-theme=light] .rt-chip.on,html[data-theme=light] .chip.on,html[data-theme=light] .v3-chip.on{background:#0A4FD0!important;color:#fff!important;border-color:#0A4FD0!important}
 /* نوار پایین: سفید و تخت، نشانگر آبی بالای تب فعال، نام زیر آیکون */
 html[data-theme=light] body .nav{padding:0!important;background:none!important}
@@ -5517,7 +5556,69 @@ html[data-theme=light] body .nav button.on:before{content:"";position:absolute;t
 html[data-theme=light] body .nav button svg{width:24px;height:24px}
 html[data-theme=light] .v3-sheet{background:var(--bg0)!important}
 html[data-theme=light] .v3-toast{background:#0F1E3D!important}
+/* ورود با تلگرام */
+.tgl-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#229ED9,#1B7FD6)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(34,158,217,.3)}
+.tgl-btn:disabled{opacity:.7}
+.tgl-note{margin:8px 0 6px!important;line-height:1.9;font-size:12.5px}
+.tgl-or{display:flex;align-items:center;gap:10px;margin:10px 0 2px;color:var(--muted);font-size:12px}.tgl-or:before,.tgl-or:after{content:"";flex:1;height:1px;background:var(--line)}
 </style>
+<style id="sfxMotionCss">
+/* ===== لایهٔ انیمیشن: همان حس بخش زبان انگلیسی، بدون دست زدن به رنگ‌ها و چارت ===== */
+@keyframes sfxUp{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes sfxFade{from{opacity:0}to{opacity:1}}
+@keyframes sfxGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes sfxGauge{from{stroke-dasharray:0 1}}
+@keyframes sfxInd{from{transform:scaleX(0)}to{transform:none}}
+@keyframes sfxBob{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-4px) scale(1.12)}70%{transform:translateY(1px) scale(.97)}100%{transform:none}}
+@keyframes sfxDots{from{background-position:0 0,0 0}to{background-position:22px 22px,0 0}}
+@keyframes sfxShine{0%{transform:translateX(-130%) skewX(-18deg)}60%,100%{transform:translateX(330%) skewX(-18deg)}}
+@keyframes sfxPulse{0%,100%{box-shadow:0 8px 20px rgba(11,91,227,.25)}50%{box-shadow:0 10px 28px rgba(11,91,227,.42)}}
+.sfx-a{animation:sfxUp .6s cubic-bezier(.2,.9,.3,1) both}
+.sfx-enter .bn-bars i,.sfx-enter .e-bar i{transform-origin:50% 100%;animation:sfxGrow .8s cubic-bezier(.2,.9,.3,1) both}
+.sfx-enter .gc{animation:sfxGauge 1.1s cubic-bezier(.2,.9,.3,1) both}
+.modal:not([hidden]){animation:sfxFade .22s both}
+.modal:not([hidden]) .mbox{animation:sfxUp .38s cubic-bezier(.2,.9,.3,1.1) both}
+.v3-ov:not([hidden]){animation:sfxFade .22s both}
+/* حس لمس: فشردن دکمه‌ها و کاشی‌ها */
+.btn,.v3-btn,.v3-main-btn,.bn-b,.chip,.v3-chip,.rt-chip,.e-tl2,.bn-c,.v3-ib,.nav button{transition:transform .16s cubic-bezier(.3,.9,.4,1),box-shadow .2s,background-color .2s,color .2s}
+.btn:active,.v3-btn:active,.v3-main-btn:active,.bn-b:active,.chip:active,.v3-chip:active,.rt-chip:active,.e-tl2:active,.bn-c:active,.v3-ib:active{transform:scale(.96)}
+@media(hover:hover){.e-tl2:hover,.bn-c:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(11,91,227,.12)}}
+/* نوار پایین: نشانگر و آیکن فعال */
+html[data-theme=light] body .nav button.on:before{transform-origin:50% 50%;animation:sfxInd .35s cubic-bezier(.2,.9,.3,1) both}
+.nav button.on svg{animation:sfxBob .55s cubic-bezier(.3,.9,.4,1) both}
+/* کارت اصلیِ آبی: نقطه‌های آرام و یک برق ملایم */
+html[data-theme=light] .bn-bal,html[data-theme=light] .e-hero{animation:sfxDots 22s linear infinite}
+html[data-theme=light] .bn-bal{position:relative;overflow:hidden}
+html[data-theme=light] .bn-bal:before{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);pointer-events:none;animation:sfxShine 7s ease-in-out 1.2s infinite both}
+/* دکمهٔ اصلی: تپش خیلی نرم */
+html[data-theme=light] .v3-main-btn{animation:sfxPulse 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.sfx-a,.sfx-enter *,.modal:not([hidden]),.modal:not([hidden]) .mbox,html[data-theme=light] .bn-bal,html[data-theme=light] .e-hero,html[data-theme=light] .bn-bal:before,html[data-theme=light] .v3-main-btn,.nav button.on svg{animation:none!important}}
+</style>
+<script id="sfxMotion">(function(){
+var SEL='.v3-card,.bn-c,.bn-st,.bn-bal,.bn-td,.bn-t,.e-tl2,.e-k,.e-tile,.e-hero,.e-snet,.e-prof,.rt-t,.a5-card,.nv-card,.e-th,.e-wk,.e-sc,.e-bar,.e-sect,.v3-mini';
+var reduce=false;try{reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+if(reduce)return;
+function skip(el){return !!el.closest('[id*=chart],[class*=chart],canvas,.cht')}
+function enter(tab){
+  if(!tab||tab.__sfxT)return;
+  var id=String(tab.id||'');if(/chart/i.test(id))return;
+  tab.__sfxT=1;
+  var els=[].slice.call(tab.querySelectorAll(SEL)).filter(function(e){return !skip(e)}),n=0;
+  els.forEach(function(e){if(n>=16)return;var r=e.getBoundingClientRect();if(r.top>window.innerHeight*1.2)return;e.style.animationDelay=(n*55)+'ms';e.classList.add('sfx-a');n++});
+  tab.classList.add('sfx-enter');
+  setTimeout(function(){tab.classList.remove('sfx-enter');els.forEach(function(e){e.classList.remove('sfx-a');e.style.animationDelay=''});tab.__sfxT=0},1500);
+}
+function watch(tab){
+  new MutationObserver(function(m){m.forEach(function(x){if(x.attributeName==='hidden'&&!tab.hidden)requestAnimationFrame(function(){enter(tab)})})}).observe(tab,{attributes:true,attributeFilter:['hidden']});
+}
+function init(){
+  var tabs=document.querySelectorAll('.tab');tabs.forEach(watch);
+  var cur=document.querySelector('.tab:not([hidden])');if(cur)setTimeout(function(){enter(cur)},250);
+  // تب‌هایی که بعداً ساخته می‌شن (اخبار و سشن‌ها)
+  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.classList&&n.classList.contains('tab'))watch(n)})})}).observe(document.body,{childList:true,subtree:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();</script>
 </body>
 </html>
 

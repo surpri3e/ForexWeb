@@ -38,6 +38,7 @@ async function who(req, res, next) {
     }
     const adm = await botStore.isAdmin(tgId);
     if (!adm && !(await EN.isOpen())) return res.json({ admin: false, linked: true, closed: true });
+    await EN.getState(tgId); // اگه دیتابیس قطع باشه و پیشرفت توی حافظه نباشه، خطا می‌دیم تا پیشرفت صفر نشه
     req.tgId = tgId; req.isAdm = adm; next();
   } catch (e) { console.error('english who:', e && e.message); res.status(503).json({ error: 'unavailable' }); }
 }
@@ -147,9 +148,6 @@ router.post('/translate', who, lim(20, 'entr'), async (req, res) => {
 router.post('/imgs', who, lim(12, 'eni'), async (req, res) => {
   const t = Array.isArray(req.body.t) ? req.body.t.map(String).slice(0, 12) : [];
   res.json({ imgs: await X.wikiImages(t) });
-});
-router.post('/track', who, async (req, res) => {
-  const st = await EN.getState(req.tgId); await EN.setTrack(req.tgId, st, req.body.track); res.json({ ok: true, state: summary(st) });
 });
 
 // کلمه‌های امروز (همون ۵ کلمه‌ای که ربات ساعت ۱۰ می‌فرسته)
