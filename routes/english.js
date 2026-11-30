@@ -12,7 +12,20 @@ import * as X from '../lib/engx.js';
 const router = express.Router();
 router.use(express.json({ limit: '24kb' }));
 
-// هویت: مینی‌اپ تلگرام (initData معتبر) یا کاربر واردشدهٔ سایت که به تلگرام وصله
+// هویت: مینی‌اپ تلگرام (initData معتبر) یا کاربر واردشدهٔ سایت که به تلگرام وصله.
+// ادمین همیشه؛ بقیه فقط وقتی ادمین بخش رو باز گذاشته باشه (پیش‌فرض باز). نگاشت حساب سایت به تلگرام ۱۰ دقیقه توی حافظه می‌مونه تا هر درخواست دیتابیس نخونه.
+const linkCache = new Map();
+async function tgOf(uid) {
+  const c = linkCache.get(uid);
+  if (c && Date.now() - c.at < 600e3) return c.id;
+  const r = await sql`SELECT tg_id FROM tg_links WHERE user_id=${uid} ORDER BY tg_id`;
+  let id = null;
+  for (const x of r) { if (await botStore.isAdmin(x.tg_id)) { id = String(x.tg_id); break; } }
+  if (!id && r[0]) id = String(r[0].tg_id);
+  if (linkCache.size > 500) linkCache.clear();
+  if (id) linkCache.set(uid, { id, at: Date.now() });
+  return id;
+}
 async function who(req, res, next) {
   try {
     const init = req.get('x-tg-init');
@@ -20,12 +33,12 @@ async function who(req, res, next) {
     if (init) { const v = verifyTelegram(init); if (!v.error) tgId = String(v.id); }
     if (!tgId) {
       let u; try { u = getAuth(req); } catch { return res.status(401).json({ error: 'unauthorized' }); }
-      const r = await sql`SELECT tg_id FROM tg_links WHERE user_id=${u.uid} ORDER BY tg_id`;
-      for (const x of r) { if (await botStore.isAdmin(x.tg_id)) { tgId = String(x.tg_id); break; } }
-      if (!tgId && r[0]) tgId = String(r[0].tg_id);
+      tgId = await tgOf(u.uid);
+      if (!tgId) return res.json({ admin: false, linked: false });
     }
-    if (!tgId || !(await botStore.isAdmin(tgId))) return res.json({ admin: false });
-    req.tgId = tgId; next();
+    const adm = await botStore.isAdmin(tgId);
+    if (!adm && !(await EN.isOpen())) return res.json({ admin: false, linked: true, closed: true });
+    req.tgId = tgId; req.isAdm = adm; next();
   } catch (e) { console.error('english who:', e && e.message); res.status(503).json({ error: 'unavailable' }); }
 }
 const lim = (n, key) => rateLimit({ windowMs: 60 * 1000, max: n, key: (r) => key + (r.tgId || r.ip) });
@@ -46,15 +59,18 @@ const lessonOut = (st) => {
 const question = (st) => {
   const run = st.run, c = st.cur; if (!run || !c) return null;
   const q = c.lesson.quiz[run.qi];
-  return { qi: run.qi, total: c.lesson.quiz.length, q: q.q, opts: q.opts };
+  return { qi: run.qi, total: c.lesson.quiz.length, q: q.q, qfa: q.qfa || '', opts: q.opts };
 };
 
 router.get('/state', who, async (req, res) => {
   const st = await EN.getState(req.tgId);
-  res.json({ admin: true, state: summary(st), lesson: lessonOut(st) });
+  res.json({ admin: true, isAdmin: !!req.isAdm, helpLeft: X.helpLeft(req.tgId, req.isAdm), state: summary(st), lesson: lessonOut(st) });
 });
+const newCnt = new Map();
 router.post('/new', who, lim(6, 'enn'), async (req, res) => {
-  try { const st = await EN.makeLesson(req.tgId); res.json({ admin: true, state: summary(st), lesson: lessonOut(st) }); }
+  const nk = X.dayOf() + '|' + req.tgId;
+  if (!req.isAdm) { for (const k of newCnt.keys()) if (!k.startsWith(X.dayOf())) newCnt.delete(k); if ((newCnt.get(nk) || 0) >= 3) return res.status(429).json({ error: 'daily_cap' }); }
+  try { const st = await EN.makeLesson(req.tgId); newCnt.set(nk, (newCnt.get(nk) || 0) + 1); res.json({ admin: true, state: summary(st), lesson: lessonOut(st) }); }
   catch (e) { console.error('english new:', e && (e.code || e.message)); res.status(503).json({ error: e && e.code === 'lesson_failed' ? 'lesson_failed' : 'unavailable' }); }
 });
 router.post('/quiz', who, async (req, res) => {
@@ -95,10 +111,10 @@ router.post('/tts', who, lim(40, 'ent'), async (req, res) => {
 });
 
 // ---- سیستم جدید: جلسه‌های تمرین، گزارش نتیجه، تصحیح ترجمه، عکس کلمه‌ها ----
-const gramQs = (st) => (st.cur ? st.cur.lesson.quiz.slice(-2).map((q) => ({ t: 'gram', w: '', q: q.q, opts: q.opts, ci: q.ci, why: q.why || '' })) : []);
+const gramQs = (st) => (st.cur ? st.cur.lesson.quiz.slice(-2).map((q) => ({ t: 'gram', w: '', q: q.q, qfa: q.qfa || '', opts: q.opts, ci: q.ci, why: q.why || '' })) : []);
 router.post('/session', who, lim(30, 'ens'), async (req, res) => {
   const st = await EN.getState(req.tgId); X.srsMigrate(st);
-  const kind = ['lesson', 'review', 'mistakes'].includes(req.body.kind) ? req.body.kind : 'review';
+  const kind = ['lesson', 'review', 'mistakes', 'daily'].includes(req.body.kind) ? req.body.kind : 'review';
   let items, ex;
   const pool = Object.values(st.srs || {});
   if (kind === 'lesson') {
@@ -106,6 +122,10 @@ router.post('/session', who, lim(30, 'ens'), async (req, res) => {
     const L = st.cur.lesson, ws = L.words.map((w) => st.srs[w.w.toLowerCase()] || w);
     ex = X.makeExercises(ws, { pool, withTr: L.tr, count: 10 });
     const g = gramQs(st); ex = ex.filter((e) => e.t !== 'tr').concat(g, ex.filter((e) => e.t === 'tr')).map((e, i) => Object.assign(e, { id: i + 1 }));
+  } else if (kind === 'daily') {
+    let ws; try { ws = await EN.dailyWordsFor(X.dayOf()); } catch (e) { return res.status(503).json({ error: 'unavailable' }); }
+    X.srsAdd(st, ws);
+    ex = X.makeExercises(ws.map((w) => st.srs[w.w.toLowerCase()] || w), { pool, count: 10, kinds: ['mean', 'rev', 'listen', 'img', 'gap', 'order'] });
   } else {
     items = kind === 'mistakes' ? X.srsMistakes(st, 8) : X.srsDue(st, Date.now(), 8);
     if (!items.length) return res.json({ ok: true, empty: true });
@@ -115,7 +135,7 @@ router.post('/session', who, lim(30, 'ens'), async (req, res) => {
 });
 router.post('/report', who, lim(30, 'enr'), async (req, res) => {
   const st = await EN.getState(req.tgId); X.srsMigrate(st);
-  const kind = ['lesson', 'review', 'mistakes'].includes(req.body.kind) ? req.body.kind : 'review';
+  const kind = ['lesson', 'review', 'mistakes', 'daily'].includes(req.body.kind) ? req.body.kind : 'review';
   const r = await EN.completeSession(req.tgId, st, { kind, results: req.body.results, ok: req.body.ok, total: req.body.total });
   res.json({ ok: true, gain: r.gain, perfect: r.perfect, state: summary(st) });
 });
@@ -130,6 +150,21 @@ router.post('/imgs', who, lim(12, 'eni'), async (req, res) => {
 });
 router.post('/track', who, async (req, res) => {
   const st = await EN.getState(req.tgId); await EN.setTrack(req.tgId, st, req.body.track); res.json({ ok: true, state: summary(st) });
+});
+
+// کلمه‌های امروز (همون ۵ کلمه‌ای که ربات ساعت ۱۰ می‌فرسته)
+router.get('/daily', who, lim(10, 'end'), async (req, res) => {
+  try { res.json({ ok: true, words: await EN.dailyWordsFor(X.dayOf()) }); }
+  catch (e) { res.status(503).json({ error: 'unavailable' }); }
+});
+// راهنمای کوچک: جواب کامل نمی‌ده؛ فقط توی حافظه شمرده می‌شه (چیزی توی دیتابیس ذخیره نمی‌شه)
+router.post('/help', who, lim(8, 'enh'), async (req, res) => {
+  const b = req.body || {};
+  const kind = b.kind === 'tr' ? 'tr' : 'gram';
+  const r = await X.helpHint({ id: req.tgId, admin: !!req.isAdm, kind, fa: String(b.fa || '').slice(0, 300), en: String(b.en || '').slice(0, 300), ans: String(b.ans || '').slice(0, 300), q: String(b.q || '').slice(0, 300), opts: Array.isArray(b.opts) ? b.opts.slice(0, 4).map((x) => String(x).slice(0, 120)) : [] });
+  if (r.error === 'cap') return res.status(429).json({ error: 'help_cap', left: 0 });
+  if (r.error) return res.status(503).json({ error: 'unavailable', left: r.left });
+  res.json({ ok: true, hint: r.hint, left: r.left });
 });
 router.get('/vocab', who, async (req, res) => {
   const st = await EN.getState(req.tgId); X.srsMigrate(st);

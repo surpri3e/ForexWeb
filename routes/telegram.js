@@ -246,8 +246,8 @@ export async function setupTelegram() {
   reminderSvc.start();
   newsAlert.start({ events: () => newsDep.events(), send: (chat, text) => tgApi.send(chat, text) });
   english.start({
-    send: (chat, v) => (v.photo ? tgApi.sendPhoto(chat, v.photo, v.text, { inline_keyboard: v.kb }) : tgApi.send(chat, v.text, { inline_keyboard: v.kb })),
-    lessonPanel: async (st) => ({ photo: await renderGrammar(english.cardData(st)), text: english.lessonCaption(st, 'g'), kb: english.lessonKb('g') })
+    appUrl: baseUrl(),
+    send: (chat, v) => tgApi.send(chat, v.text, { inline_keyboard: v.kb })
   });
   groupsSvc.start();
   await step('menuButton', () => api('setChatMenuButton', { menu_button: { type: 'web_app', text: 'ژورنال', web_app: { url: baseUrl() } } }));

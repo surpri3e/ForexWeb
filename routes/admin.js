@@ -48,6 +48,8 @@ function requireAdmin(req, res, next) {
 }
 
 router.use(requireAdmin);
+// بررسی کلید بدون دیتابیس (برای وقتی دیتابیس قطعه)
+router.get('/ping', (req, res) => res.json({ ok: true }));
 // وقتی دیتابیس قطعه، درخواست‌های خواندنیِ پنل (آمار، کاربران، تیکت‌ها...) آخرین جواب موفق رو با stale:true برمی‌گردونن
 const staleBodies = new Map();
 router.use((req, res, next) => {
