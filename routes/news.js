@@ -60,7 +60,7 @@ async function getJson(url, attempt) {
       signal: ac.signal,
       headers: { 'User-Agent': UAS[attempt % UAS.length], Accept: 'application/json,text/plain,*/*', 'Accept-Language': 'en-US,en;q=0.9', Referer: 'https://www.forexfactory.com/' }
     });
-    if (!r.ok) throw new Error('http_' + r.status);
+    if (!r.ok) throw new Error('http_' + r.status); // ۴۲۹/۴۰۳ یعنی منبع جلوی تکرار درخواست رو گرفته؛ پایین‌تر عقب‌نشینی می‌کنیم
     const text = await r.text();
     try { return JSON.parse(text); } catch { throw new Error('not_json'); }
   } finally { clearTimeout(to); }
@@ -70,9 +70,11 @@ async function getJson(url, attempt) {
 async function fetchWeek(file) {
   let err = new Error('no_source');
   for (let a = 0; a < 2; a++) {
+    let blocked = false;
     for (const base of BASES) {
-      try { return await getJson(base + '/' + file, a); } catch (e) { err = e; }
+      try { return await getJson(base + '/' + file, a); } catch (e) { err = e; if (/http_(429|403)/.test(String(e.message))) blocked = true; }
     }
+    if (blocked) break; // منبع تکرار درخواست رو نمی‌پذیره؛ دوباره زدن فقط بدترش می‌کنه
   }
   throw err;
 }
@@ -106,13 +108,16 @@ async function loadFromDb() {
 
 function scheduleRetry() {
   clearTimeout(retryTimer);
-  const wait = Math.min(15 * 60 * 1000, 60 * 1000 * 2 ** Math.min(state.failCount, 4));
+  const limited = /http_(429|403)/.test(String(state.lastError || ''));
+  const wait = Math.max(limited ? 8 * 60 * 1000 : 0, Math.min(15 * 60 * 1000, 60 * 1000 * 2 ** Math.min(state.failCount, 4)));
   retryTimer = setTimeout(refresh, wait);
   if (retryTimer.unref) retryTimer.unref();
 }
 
-export function refresh() {
+export function refresh(force) {
   if (refreshing) return refreshing;
+  // پشت‌سرهم زدنِ دکمهٔ اخبار نباید منبع رو اذیت کنه (و مسدودمون کنه)؛ مگه ادمین دستی بخواد
+  if (!force && state.lastTry && Date.now() - state.lastTry < (/http_(429|403)/.test(String(state.lastError || '')) ? 7 * 60e3 : 40e3)) return Promise.resolve();
   refreshing = (async () => {
     state.lastTry = Date.now();
     try {
@@ -120,8 +125,11 @@ export function refresh() {
       if (thisWeek.length < 5) throw new Error('too_few_events');
       // هفتهٔ بعد: فید فقط وقتی منتشر شده که فورکس‌فکتوری گذاشته باشه (معمولاً از اواخر هفته). اگه الان نشد، قبلی‌هایی که داشتیم نگه داشته می‌شن.
       let nextWeek = [];
-      try { nextWeek = normalize(await fetchWeek('ff_calendar_nextweek.json')); nextInfo = { count: nextWeek.length, error: null, at: Date.now() }; }
-      catch (e) { nextInfo = { count: 0, error: String((e && e.message) || e), at: Date.now() }; }
+      // هفتهٔ بعد فقط هر ۴ ساعت یک بار گرفته می‌شه تا منبع (که برای هر IP سقف درخواست داره) ما رو مسدود نکنه
+      if (Date.now() - nextInfo.at > 4 * 3600e3) {
+        try { nextWeek = normalize(await fetchWeek('ff_calendar_nextweek.json')); nextInfo = { count: nextWeek.length, error: null, at: Date.now() }; }
+        catch (e) { nextInfo = { count: 0, error: String((e && e.message) || e), at: Date.now() }; }
+      }
       const map = new Map();
       const keepFrom = Date.now() - 8 * 24 * 3600e3;
       cache.events.forEach((e) => { if (e.d >= keepFrom) map.set(e.id, e); }); // قبلی‌ها (مثلاً هفتهٔ بعدی که قبلاً گرفتیم)
@@ -155,8 +163,8 @@ export function newsStatus() {
 export function newsEvents() { return cache.events; }
 
 export async function startNewsRefresh() {
+  refresh(); // منتظر دیتابیس نمی‌مونیم؛ اگه دیتابیس قطع بود هم اخبار از خود منبع میاد
   await loadFromDb();
-  refresh();
   setInterval(refresh, REFRESH_MS).unref();
 }
 
