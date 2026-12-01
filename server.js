@@ -20,7 +20,7 @@ import { rateLimit } from './lib/limit.js';
 import * as TGL from './lib/tglogin.js';
 import { userForTg } from './lib/store.js';
 import pwaRoutes from './lib/pwa.js';
-import { ensureSchema, getAuth, sql, tokenFresh, startMirror, dbState, dbx } from './lib/db.js';
+import { ensureSchema, getAuth, sql, tokenFresh, startMirror, dbState, dbx, splitInit } from './lib/db.js';
 import { loadAiConfig, loadAiUsage } from './lib/aicore.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -138,6 +138,7 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 try { await ensureSchema(); } catch (e) { console.error('schema setup failed:', e); }
+try { await splitInit(); } catch (e) { console.error('db split failed:', e && e.message); } // جدول‌های ربات ← دیتابیس سوم (اگه DATABASE_URL_3 باشه)
 startMirror().catch(() => {});
 try { await loadAiConfig(); await loadAiUsage(); } catch (e) { console.error('ai config load failed:', e && e.message); }
 app.listen(PORT, () => {
