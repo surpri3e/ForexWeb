@@ -76,6 +76,9 @@ export const tgApi = {
   action: (chat, act) => api('sendChatAction', { chat_id: chat, action: act }),
   edit: (chat, id, text, kb) => apiHtml('editMessageText', Object.assign({ chat_id: chat, message_id: id, text: clipHtml(text, 4000) }, base, kb ? { reply_markup: paintMarkup(kb) } : {})),
   del: (chat, id) => api('deleteMessage', { chat_id: chat, message_id: id }),
+  member: (chat, userId) => api('getChatMember', { chat_id: chat, user_id: userId }), // عضویت اجباری کانال
+  chatInfo: (chat) => api('getChat', { chat_id: chat }),
+  async botId() { const r = await api('getMe', {}); return r && r.id; },
   answer: (id, text) => api('answerCallbackQuery', Object.assign({ callback_query_id: id }, text ? { text: String(text).slice(0, 190) } : {})),
   async getFile(fileId) {
     const f = await api('getFile', { file_id: fileId });
