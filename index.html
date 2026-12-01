@@ -1428,6 +1428,12 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
     if(!s&&!h['X-Tg-Init'])return Promise.reject(new Error('no_login'));
     return fetch(api()+'/api/english/'+path,{method:method,headers:h,body:method==='POST'?JSON.stringify(body||{}):undefined}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||('http'+r.status));e.code=j.error;throw e}return j})});
   }
+  /* نسخهٔ پشتیبانِ پیشرفت روی خود گوشی؛ اگه دیتابیس سرور قطع بود با همین بدون ریست ادامه می‌دیم */
+  function bkKey(){var s=sess();return 'sfx_en_bk_'+(s&&s.email?s.email:'tg')}
+  var bkT=null;
+  function bkSoon(){clearTimeout(bkT);bkT=setTimeout(function(){call('GET','export').then(function(j){try{localStorage.setItem(bkKey(),JSON.stringify(j.state))}catch(e){}}).catch(function(){})},6000)}
+  function bkRestore(){var raw=null;try{raw=JSON.parse(localStorage.getItem(bkKey())||'null')}catch(e){}return call('POST','restore',{state:raw})}
+  var call0=call;call=function(m,p,b){return call0(m,p,b).then(function(j){if(m==='POST'&&p!=='restore')bkSoon();else if(m==='GET'&&p==='state')bkSoon();return j})};
   function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function fa(n){return String(n).replace(/[0-9]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})}
   function isEn(s){s=String(s||'');return (s.match(/[A-Za-z]/g)||[]).length>(s.match(/[؀-ۿ]/g)||[]).length}
@@ -1776,7 +1782,7 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
       if(d<0&&LP.i<LP.pages.length-1){LP.i++;seqId++;lpage()}else if(d>0&&LP.i>0){LP.i--;seqId++;lpage()}},{passive:true});
 
     topBar({});setMain('<div class="enx-load"><div class="enx-orb"></div><b>در حال دریافت…</b></div>',true);
-    call('GET','state').then(function(j){
+    call('GET','state').catch(function(e){if(e&&e.code==='need_restore')return bkRestore().then(function(){return call('GET','state')});throw e}).then(function(j){
       if(!alive)return;
       if(j.linked===false){linkV(false);return}
       if(j.closed){errV('این بخش فعلاً برای کاربرها بسته‌ست.');return}

@@ -10,7 +10,7 @@ import * as TTS from '../lib/tts.js';
 import * as X from '../lib/engx.js';
 
 const router = express.Router();
-router.use(express.json({ limit: '24kb' }));
+router.use((req, res, next) => express.json({ limit: req.path === '/restore' ? '700kb' : '24kb' })(req, res, next));
 
 // هویت: مینی‌اپ تلگرام (initData معتبر) یا کاربر واردشدهٔ سایت که به تلگرام وصله.
 // ادمین همیشه؛ بقیه فقط وقتی ادمین بخش رو باز گذاشته باشه (پیش‌فرض باز). نگاشت حساب سایت به تلگرام ۱۰ دقیقه توی حافظه می‌مونه تا هر درخواست دیتابیس نخونه.
@@ -38,7 +38,8 @@ async function who(req, res, next) {
     }
     const adm = await botStore.isAdmin(tgId);
     if (!adm && !(await EN.isOpen())) return res.json({ admin: false, linked: true, closed: true });
-    await EN.getState(tgId); // اگه دیتابیس قطع باشه و پیشرفت توی حافظه نباشه، خطا می‌دیم تا پیشرفت صفر نشه
+    try { await EN.getState(tgId); } // اگه دیتابیس قطع باشه و پیشرفت توی حافظه نباشه، از نسخهٔ پشتیبانِ گوشی برمی‌گردونیم تا پیشرفت صفر نشه
+    catch (e) { if (e && e.code === 'state_unavailable') req.noState = true; else throw e; }
     req.tgId = tgId; req.isAdm = adm; next();
   } catch (e) { console.error('english who:', e && e.message); res.status(503).json({ error: 'unavailable' }); }
 }
@@ -63,7 +64,16 @@ const question = (st) => {
   return { qi: run.qi, total: c.lesson.quiz.length, q: q.q, qfa: q.qfa || '', opts: q.opts };
 };
 
+router.post('/restore', who, lim(10, 'enrs'), async (req, res) => {
+  EN.restoreState(req.tgId, req.body && req.body.state);
+  res.json({ ok: true });
+});
+router.get('/export', who, async (req, res) => {
+  if (req.noState) return res.status(409).json({ error: 'need_restore' });
+  res.json({ state: EN.exportState(await EN.getState(req.tgId)) });
+});
 router.get('/state', who, async (req, res) => {
+  if (req.noState) return res.status(409).json({ error: 'need_restore' });
   const st = await EN.getState(req.tgId);
   res.json({ admin: true, isAdmin: !!req.isAdm, helpLeft: X.helpLeft(req.tgId, req.isAdm), state: summary(st), lesson: lessonOut(st) });
 });
