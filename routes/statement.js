@@ -1,5 +1,6 @@
 // تحلیل استیتمنت از روی عکس: عکس هیستوری متاتریدر -> خواندن با هوش مصنوعی -> آمار حساب
 import express from 'express';
+import { getBrand } from '../lib/render.js';
 import crypto from 'crypto';
 import { getAuth, sql } from '../lib/db.js';
 import { rateLimit } from '../lib/limit.js';
@@ -110,15 +111,37 @@ router.get('/card/:file', (req, res) => {
   res.set('Content-Type', v.mime); res.set('Cache-Control', 'private, max-age=600'); res.set('Content-Disposition', 'inline; filename="surpri3efx-card.' + m[2] + '"');
   res.send(v.buf);
 });
+// ضد اسپم ارسال کارت به چت ربات: فاصلهٔ حداقل ۲۰ ثانیه، ۶ بار در ساعت، ۲۰ بار در روز، عکس تکراری ۳۰ دقیقه رد می‌شه، سقف کل سرور ۳۰۰ در ساعت
+const SC = new Map(); let scAll = [];
+function scGuard(uid, buf) {
+  const now = Date.now(), h = crypto.createHash('sha1').update(buf).digest('hex');
+  scAll = scAll.filter((t) => now - t < 36e5); if (scAll.length >= 300) return { error: 'busy', wait: 60 };
+  let u = SC.get(uid); if (!u) { u = { t: [], h: new Map() }; SC.set(uid, u); }
+  u.t = u.t.filter((t) => now - t < 864e5);
+  for (const [k, at] of u.h) if (now - at > 18e5) u.h.delete(k);
+  const last = u.t[u.t.length - 1] || 0;
+  if (u.h.has(h)) return { error: 'duplicate', wait: Math.ceil((18e5 - (now - u.h.get(h))) / 1000) };
+  if (now - last < 2e4) return { error: 'cooldown', wait: Math.ceil((2e4 - (now - last)) / 1000) };
+  if (u.t.filter((t) => now - t < 36e5).length >= 6) return { error: 'hourly', wait: 600 };
+  if (u.t.length >= 20) return { error: 'daily', wait: 3600 };
+  u.t.push(now); u.h.set(h, now); scAll.push(now);
+  if (SC.size > 5000) SC.clear();
+  return null;
+}
 router.post('/send-card', cardAuth, rateLimit({ windowMs: 10 * 60 * 1000, max: 15, key: (r) => 'stsc' + (r.user && r.user.uid) }), async (req, res) => {
   const c = readCard(req.body); if (!c) return res.status(400).json({ error: 'bad_image' });
   try {
     const links = req.tgId ? [{ tg_id: req.tgId }] : await sql`SELECT tg_id FROM tg_links WHERE user_id=${req.user.uid} ORDER BY tg_id LIMIT 1`;
     if (!links.length) return res.status(404).json({ error: 'tg_not_linked' });
+    const bad = scGuard(String(req.user && req.user.uid), c.buf);
+    if (bad) return res.status(429).json(bad);
     const { tgApi } = await import('./telegram.js');
     const cap = String((req.body && req.body.caption) || '').replace(/[<>&]/g, '').slice(0, 900);
     const title = String((req.body && req.body.title) || 'کارت نتیجهٔ استیتمنت').replace(/[<>&]/g, '').slice(0, 60) || 'کارت نتیجهٔ استیتمنت';
-    await tgApi.sendPhoto(links[0].tg_id, c.buf, cap ? '<b>' + title + '</b>\n' + cap : '<b>' + title + '</b>');
+    // کارت نرخ‌ها: زیر عکس فقط آیدی ربات (نه اسم برند)
+    const brand = '@' + getBrand();
+    const isRates = String((req.body && req.body.kind) || '') === 'rates' || title === 'Surpri3eFX';
+    await tgApi.sendPhoto(links[0].tg_id, c.buf, isRates ? brand : cap ? '<b>' + title + '</b>\n' + cap : '<b>' + title + '</b>');
     res.json({ ok: true });
   } catch (e) {
     console.error('send-card:', e && e.message);

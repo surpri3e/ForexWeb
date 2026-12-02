@@ -155,7 +155,7 @@ router.post('/translate', who, lim(20, 'entr'), async (req, res) => {
   if (!fa || !en || !ans.trim()) return res.status(400).json({ error: 'bad' });
   res.json(await X.checkTranslation({ fa, en, ans }));
 });
-router.post('/imgs', who, lim(12, 'eni'), async (req, res) => {
+router.post('/imgs', who, lim(40, 'eni'), async (req, res) => {
   const t = Array.isArray(req.body.t) ? req.body.t.map(String).slice(0, 12) : [];
   res.json({ imgs: await X.wikiImages(t) });
 });

@@ -74,7 +74,7 @@ setInterval(() => { const t = Date.now() - 7 * 3600e3; for (const [k, v] of seen
 app.use('/api', rateLimit({ windowMs: 10 * 60 * 1000, max: 3000, key: (r) => 'all' + r.ip }));
 
 // مسیرهایی که توکن لازم ندارن؛ برای اینا توکن قدیمی/باطل مانع کار نمی‌شه
-const OPEN = /^\/(auth\/(login|register|forgot|reset|telegram|logout)|telegram\/|healthz)/;
+const OPEN = /^\/(auth\/(login|register|telegram|logout)|telegram\/|healthz)/;
 app.use('/api', async (req, res, next) => {
   let u;
   try { u = getAuth(req); } catch { return next(); } // بدون توکن (یا توکن خراب: خود مسیر ۴۰۱ می‌ده)

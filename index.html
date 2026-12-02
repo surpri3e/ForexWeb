@@ -163,7 +163,7 @@ function secPromo(r,D,A,x0,y0,x1,y1,w,POS,NEG){
   if(Z==='d'){
     var tr=e.trades.filter(function(f){return f.wi===D.s.wi&&f.di===D.s.di}).slice(0,T?3:4);
     if(tr.length){var L=H/Math.max(3,tr.length);tr.forEach(function(f,i){var yy=y0+i*L;glass(r,x0,yy,W,L-12*w,18*w,A,.4);var rc=f.t.r==='TP'?POS:f.t.r==='SL'?NEG:'#cfe8d6',my=yy+(L-12*w)*.64;txt(r,f.t.r,x0+64*w,my,'800 '+v(32)+'px Arial,sans-serif',rc);txt(r,(f.t.p||'—')+(f.t.h?'  ·  '+f.t.h:''),x0+130*w,my,'700 '+v(30)+'px Arial,sans-serif','#fff',1,'left');var pc=D.Yt(f.pnl,D.s.before,e.bal0);txt(r,(pc>=0?'+':'')+pc.toFixed(2)+'%',x1-22*w,my,'800 '+v(32)+'px Arial,sans-serif',pc>=0?POS:NEG,0,'right');});}
-    else{[['TP',D.s.tp,POS],['SL',D.s.sl,NEG],['BE',D.s.be,'#cfe8d6']].forEach(function(q,i){var cw=(W-40*w)/3,xx=x0+i*(cw+20*w);glass(r,xx,y0,cw,H*.9,22*w,A,.4);txt(r,q[0],xx+cw/2,y0+H*.25,'700 '+Math.min(v(28),Math.round(H*.14))+'px Arial,sans-serif','#93b5a0',4);txt(r,String(q[1]),xx+cw/2,y0+H*.76,'900 '+Math.min(v(86),Math.round(H*.46))+'px Arial,sans-serif',q[2]);});}
+    else{[['TP',D.s.tp,POS],['SL',D.s.sl,NEG],['BE',D.s.be,'#c4b8ff']].forEach(function(q,i){var cw=(W-40*w)/3,xx=x0+i*(cw+20*w);glass(r,xx,y0,cw,H*.9,22*w,A,.4);txt(r,q[0],xx+cw/2,y0+H*.25,'700 '+Math.min(v(28),Math.round(H*.14))+'px Arial,sans-serif','#93b5a0',4);txt(r,String(q[1]),xx+cw/2,y0+H*.76,'900 '+Math.min(v(86),Math.round(H*.46))+'px Arial,sans-serif',q[2]);});}
   }else if(D.ba){
     var p=[D.o].concat(D.n.map(function(q){return q.bal})),mn=Math.min.apply(null,p),mx=Math.max.apply(null,p),rg=mx-mn||1,E=x0+8,Ae=x1-8,G=y0+16,Wt=y1-26*w,ox=function(q){return E+q/Math.max(1,p.length-1)*(Ae-E)},by=function(q){return Wt-(q-mn)/rg*(Wt-G)},col=D.net>=0?POS:NEG;
     glass(r,x0,y0,W,H,22*w,A,.35);r.save();rr(r,x0,y0,W,H,22*w);r.clip();
@@ -1186,38 +1186,15 @@ window.SFXWall={check:check};
 </div></div>
 <div class="modal" id="authModal" hidden><div class="mbox abox">
   <h3 id="authTitle">ورود به حساب</h3><p class="note" id="authMsg" style="margin:0 0 8px"></p>
-  <button class="btn tgl-btn" id="authTg" type="button" style="width:100%"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.6c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.6 13.2l-4.8-1.5c-1-.3-1-1 .2-1.5L20.600 3.100c.9-.3 1.700.2 1.300 1.200z"/></svg><span>ورود با تلگرام</span></button>
-  <p class="note tgl-note" id="authTgNote">بدون ایمیل و رمز؛ ژورنالت به همین تلگرامت وصل می‌شه و هر وقت خواستی دوباره با همون وارد می‌شی.</p>
-  <div class="tgl-or"><span>یا با ایمیل</span></div>
   <label>ایمیل</label><input type="email" id="authEmail" autocomplete="email" inputmode="email" style="direction:ltr;text-align:left">
   <label style="margin-top:8px">رمز (حداقل ۸ کاراکتر)</label><input type="password" id="authPass" autocomplete="current-password" style="direction:ltr;text-align:left">
   <p class="note" id="authErr" style="color:var(--red);min-height:20px;margin:6px 0"></p>
   <button class="btn" id="authGo" style="width:100%">ورود</button>
   <div class="btns" style="margin-top:8px"><button class="btn ghost" id="authSwitch">حساب ندارم؛ ثبت‌نام</button><button class="btn ghost" id="authLater">بعداً</button></div>
-  <p class="note" style="margin:10px 0 0">با ثبت‌نام، ایمیل و بکاپ ژورنالت روی سرور ذخیره می‌شه. رمزت هم هیچ‌وقت به‌صورت متن ساده نگه‌داری نمی‌شه.</p>
+  <p class="note" style="margin:10px 0 0">ورود اختیاریه: بدون ورود هم ژورنالت روی همین دستگاه ذخیره می‌شه. با ثبت‌نام، یک نسخهٔ پشتیبان هم روی سرور نگه داشته می‌شه. رمز هیچ‌وقت به‌صورت متن ساده ذخیره نمی‌شه.</p>
 </div></div>
 <script id="sfxTgLogin">(function(){
 try{var _f=window.fetch;if(_f&&!window.__sfxTok){window.__sfxTok=1;window.fetch=function(){return _f.apply(this,arguments).then(function(r){try{var t=r.headers.get('X-New-Token');if(t){var e=r.headers.get('X-New-Email');var o=JSON.parse(localStorage.getItem('sfx_sess')||'{}');o.token=t;if(e)o.email=decodeURIComponent(e);localStorage.setItem('sfx_sess',JSON.stringify(o))}}catch(x){}return r})}}}catch(e){}
-var btn=document.getElementById('authTg'),note=document.getElementById('authTgNote');if(!btn)return;
-var API=function(){return (window.SFX_API||'')};var busy=false,tm=null;
-function ok(j){try{localStorage.setItem('sfx_sess',JSON.stringify({token:j.token,email:j.email}))}catch(e){return false}location.reload();return true}
-function stop(msg){busy=false;clearTimeout(tm);btn.disabled=false;btn.querySelector('span').textContent='ورود با تلگرام';if(msg)note.textContent=msg}
-btn.onclick=function(){
-  if(busy)return;busy=true;btn.disabled=true;btn.querySelector('span').textContent='در حال آماده‌سازی…';
-  fetch(API()+'/api/auth/tglogin/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
-    if(!x.ok||!x.j.url){stop('الان نشد؛ چند لحظه بعد دوباره امتحان کن.');return}
-    var u=x.j.url;try{if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openTelegramLink)window.Telegram.WebApp.openTelegramLink(u);else window.open(u,'_blank')}catch(e){location.href=u}
-    btn.querySelector('span').textContent='منتظر تأیید توی تلگرام…';note.textContent='توی تلگرام روی «Start» بزن و بعد برگرد این‌جا؛ خودکار وارد می‌شی.';
-    var t0=Date.now();
-    (function poll(){tm=setTimeout(function(){
-      if(Date.now()-t0>240000){stop('زمانش تموم شد؛ دوباره «ورود با تلگرام» رو بزن.');return}
-      fetch(API()+'/api/auth/tglogin/poll?code='+encodeURIComponent(x.j.code)).then(function(r){return r.json().then(function(j){return{st:r.status,j:j}})}).then(function(y){
-        if(y.j&&y.j.token){if(!ok(y.j))stop('مرورگر اجازهٔ ذخیره نداد.');return}
-        if(y.st===410){stop('لینک منقضی شد؛ دوباره امتحان کن.');return}
-        if(y.st===503){stop('سرور موقتاً جواب نمی‌ده؛ چند لحظه بعد دوباره امتحان کن.');return}
-        poll()}).catch(function(){poll()})},2000)})();
-  }).catch(function(){stop('اینترنت یا سرور جواب نداد؛ دوباره امتحان کن.')})
-};
 })();</script>
 <script id="sfxAuthArt">(function(){
 var m=document.getElementById('authModal');if(!m)return;
@@ -1302,15 +1279,26 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
   }
   function toFile(d,name){try{var p=d.split(','),mm=/data:([^;]+)/.exec(p[0])[1],bin=atob(p[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],name,{type:mm})}catch(e){return null}}
   // اشتراک هر عکس آماده (مثل کارت نرخ‌ها): تلگرام → چت ربات | اپ → لینک موقت | مرورگر → منوی اشتراک یا دانلود
+  var SPAM={cooldown:'چند ثانیه صبر کن و دوباره بزن؛ ارسال پشت‌سرهم محدوده',duplicate:'همین کارت چند دقیقهٔ پیش توی چت ربات فرستاده شد',hourly:'سقف ارسال این ساعت پر شد؛ بعداً دوباره امتحان کن',daily:'سقف ارسال امروز پر شد',busy:'الان سرور شلوغه؛ چند دقیقه بعد امتحان کن',rate_limited:'چند ثانیه صبر کن و دوباره بزن؛ ارسال پشت‌سرهم محدوده',http429:'چند ثانیه صبر کن و دوباره بزن؛ ارسال پشت‌سرهم محدوده'};
+  var sendBusy=false;
+  function toBot(d){
+    if(sendBusy)return Promise.resolve('wait');
+    sendBusy=true;setTimeout(function(){sendBusy=false},8000);
+    return (d.length>2.8e6?shrink(d):Promise.resolve(d)).then(function(x){return post('send-card',{image:x,kind:'rates',title:'Surpri3eFX',caption:''})});
+  }
   window.SFXShare={save:function(d){
     if(inTg()||inApp())return post('card-link',{image:d}).then(function(r){openUrl((api()||location.origin)+r.path,'Surpri3eFX-card.png');toast('اگه فایل باز شد، همون‌جا ذخیره‌ش کن')}).catch(function(e){toast(e&&e.code==='no_login'?'برای دانلود، اول وارد حساب بشو':'نشد؛ چند لحظه بعد دوباره امتحان کن')});
     var a=document.createElement('a');a.href=d;a.download='Surpri3eFX-rates.png';document.body.appendChild(a);a.click();a.remove();toast('کارت ذخیره شد');return Promise.resolve()},share:function(d,title){
     function viaLink(){return post('card-link',{image:d}).then(function(r){openUrl((api()||location.origin)+r.path,'Surpri3eFX-card.png');toast('اگه فایل باز شد، همون‌جا ذخیره‌ش کن')})}
-    if(inTg())return post('send-card',{image:d,title:title||'Surpri3eFX',caption:''}).then(function(){toast('کارت تو چت ربات فرستاده شد؛ همون‌جا نگه دار و فوروارد یا ذخیره کن')}).catch(function(e){if(e&&e.code==='no_login'){toast('برای اشتراک، اول وارد حساب بشو');return}return viaLink().catch(function(){toast('نشد؛ چند لحظه بعد دوباره امتحان کن')})});
+    function native(){var f=toFile(d,'Surpri3eFX-rates.png');
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:title||'Surpri3eFX'}).catch(function(){});
+      var a=document.createElement('a');a.href=d;a.download='Surpri3eFX-rates.png';document.body.appendChild(a);a.click();a.remove();toast('کارت ذخیره شد');return Promise.resolve()}
+    function sentOk(r){if(r==='wait'){toast('چند ثانیه صبر کن و دوباره بزن؛ ارسال پشت‌سرهم محدوده');return}toast('کارت به چت ربات تلگرامت فرستاده شد؛ همون‌جا نگه دار و فوروارد یا ذخیره کن')}
+    // اول تلاش می‌کنیم کارت رو به چت ربات بفرستیم (اگه حساب به تلگرام وصله)؛ پیام موفقیت فقط وقتی واقعاً فرستاده شد نشون داده می‌شه
+    if(inTg())return toBot(d).then(sentOk).catch(function(e){var c=e&&e.code;if(SPAM[c]){toast(SPAM[c]);return}if(c==='no_login'){toast('برای اشتراک، اول وارد حساب بشو');return}return viaLink().catch(function(){toast('نشد؛ چند لحظه بعد دوباره امتحان کن')})});
     if(inApp())return viaLink().catch(function(e){toast(e&&e.code==='no_login'?'برای اشتراک، اول وارد حساب بشو':'نشد؛ چند لحظه بعد دوباره امتحان کن')});
-    var f=toFile(d,'Surpri3eFX-rates.png');
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:title||'Surpri3eFX'}).catch(function(){});
-    var a=document.createElement('a');a.href=d;a.download='Surpri3eFX-rates.png';document.body.appendChild(a);a.click();a.remove();toast('کارت ذخیره شد');return Promise.resolve()}};
+    if(sess())return toBot(d).then(sentOk).catch(function(e){var c=e&&e.code;if(SPAM[c]){toast(SPAM[c]);return}return native()});
+    return native()}};
   var busy=false;
   document.addEventListener('click',function(ev){
     var t=ev.target&&ev.target.closest&&ev.target.closest('#cardSave,#cardShare');
@@ -1471,6 +1459,7 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
 
   /* ---------- عکس کلمه‌ها (از ویکی‌پدیا، با ایموجی به‌عنوان پشتیبان) ---------- */
   var IMG={},IMGASK={};
+  function imgT(w){return w.img||(w.emoji&&/^[A-Za-z][A-Za-z ]{1,29}$/.test(w.w||'')?w.w:'')}
   function wantImgs(titles){
     var need=[];titles.forEach(function(t){if(t&&!IMG[t]&&!IMGASK[t]&&need.indexOf(t)<0){need.push(t);IMGASK[t]=1}});
     (function nxt(){var part=need.splice(0,12);if(!part.length)return;
@@ -1482,7 +1471,7 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
       if(IMG[t]&&!el.querySelector('img')){var im=new Image();im.alt='';im.src=IMG[t];im.onload=(function(m){return function(){m.classList.add('ld')}})(im);el.appendChild(im)}}
   }
   function media(w,cls){
-    var t=w.img||'';
+    var t=imgT(w);
     return '<div class="enx-media'+(cls?' '+cls:'')+(t?'':' noimg')+'"'+(t?' data-imgt="'+esc(t)+'"':'')+'><span class="em">'+(w.emoji?esc(w.emoji):'<b style="font-size:64px;color:#fff;opacity:.85">'+esc(String(w.w||'?').charAt(0).toUpperCase())+'</b>')+'</span></div>';
   }
 
@@ -1565,7 +1554,7 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
       W.forEach(function(w,i){pages.push({k:'word',i:i})});
       pages.push({k:'end'});
       LP={pages:pages,i:0};
-      wantImgs(W.map(function(w){return w.img}));
+      wantImgs(W.map(imgT));
       lpage(true);
     }
     function lprog(){
@@ -1609,7 +1598,7 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
         if(!alive)return;
         if(j.empty){errV(kind==='mist'||kind==='mistakes'?'هیچ اشتباه فعالی نداری. خیلی خوبه!':'امروز کلمه‌ای برای مرور نداری. یه درس جدید بساز.');return}
         R={kind:j.kind,q:j.ex.slice(),i:0,first:{},ok:0,total:0,combo:0,best:0,done:0,n:j.ex.length,locked:false,toks:null};
-        wantImgs(j.ex.map(function(e){return e.img}));
+        wantImgs(j.ex.map(imgT));
         qv();
       }).catch(function(e){if(alive)errV(e.code==='no_lesson'?'اول یه درس بساز.':'الان نشد؛ چند لحظه بعد دوباره امتحان کن.','home')});
     }
@@ -1741,7 +1730,7 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
         if(!j.words.length){setMain('<div class="enx-empty">هنوز کلمه‌ای نداری. اولین درس رو بساز.</div>');return}
         window.__enV=j.words;
         setMain('<div class="enx-grid">'+j.words.map(function(w,i){return '<div class="enx-glass enx-vc" data-vi="'+i+'">'+media(w,'sm')+'<div class="enx-wd">'+esc(w.w)+'</div><div class="m">'+esc(w.fa)+'</div><div class="enx-box">'+[1,2,3,4,5].map(function(k){return '<i class="'+(w.box>=k?'on':'')+'"></i>'}).join('')+'</div></div>'}).join('')+'</div>');
-        wantImgs(j.words.slice(0,36).map(function(w){return w.img}));
+        wantImgs(j.words.slice(0,36).map(imgT));
       }).catch(function(){errV('الان نشد؛ دوباره امتحان کن.','vocab')});
     }
 
@@ -1788,7 +1777,7 @@ new MutationObserver(function(){if(!m.hidden)put()}).observe(m,{attributes:true,
       if(j.closed){errV('این بخش فعلاً برای کاربرها بسته‌ست.');return}
       if(!j.admin){errV('الان در دسترس نیست.');return}
       S=j.state;L=j.lesson;HL=j.helpLeft;ADM=!!j.isAdmin;homeV();
-      if(L)wantImgs(L.words.map(function(w){return w.img}));
+      if(L)wantImgs(L.words.map(imgT));
     }).catch(function(e){if(!alive)return;if(e.message==='no_login'||e.code==='unauthorized'){linkV(true);return}errV('الان در دسترس نیست؛ چند لحظه بعد دوباره باز کن.')});
   }
   window.SFXEnglish={open:open,check:check};
@@ -4304,7 +4293,7 @@ var RT_THEMES=[['light','روشن','#E4D6CE','#15171A'],['dark','تیره','#121
 var RT_SIZES=[['auto','خودکار'],['sq','مربع'],['p45','پست ۴:۵'],['st','استوری'],['ls','افقی']];
 function rtSaved(){try{var v=JSON.parse(localStorage.getItem('sfx_rt_share')||'null');return v&&Array.isArray(v.p)&&v.p.length?v:null}catch(e){return null}}
 function openRates(){
-  var view='list',coin='',D=null,pickSel=null,pickTh='light',pickSz='auto',shot=null;
+  var view='list',coin='',D=null,pickSel=null,pickTh='light',pickSz='auto',shot=null,rtTab='fx';
   var o=sheet('نرخ ارز و طلا','<p class="v3-note" id="rtS" style="margin:0 0 6px">در حال دریافت قیمت‌ها…</p><div id="rtB"></div>','<div style="display:flex;gap:8px"><button class="v3-btn" data-v3="rtr" style="flex:1;white-space:nowrap">بروزرسانی</button><button class="v3-btn" data-v3="rts" style="flex:1;white-space:nowrap">اشتراک کارت</button></div>',true);
   function coinView(c){var up=c.spark&&c.spark.length>3?c.spark[c.spark.length-1]>=c.spark[0]:(c.chg||0)>=0,tom=D&&D.usdt&&c.usd!=null&&c.sym!=='USDT'?Math.round(c.usd*D.usdt.price):null;
     var kv=function(l,v,u){return v==null||v===''?'':'<div><small>'+l+'</small><b><bdi dir="ltr">'+v+'</bdi>'+(u||'')+'</b></div>'};
@@ -4331,8 +4320,11 @@ function openRates(){
     if(view==='pick'){B.innerHTML=pickView();return}
     if(view==='res'){B.innerHTML=resView();return}
     if(view==='coin'){var rows=rtCoins(D),c=rows.filter(function(r){return r.sym===coin})[0];if(c){B.innerHTML=coinView(c);return}view='list'}
-    var it=items();
-    B.innerHTML=it.length?rtGrid('ارزها',it.map(function(x){return rtTile(x.k,x.code,x.name,x.price,x.unit,x.chg,x.coin,x.tag)}).join(''))+'<p class="v3-note">روی هر ارز دیجیتال بزن تا جزئیاتش رو ببینی.</p>':'<p class="v3-note">نرخ‌ها الان در دسترس نیست.</p>'}
+    var all=items(),tabs='<div class="v3-mk" style="margin:0 0 8px">'+[['fx','ارز'],['cr','کریپتو'],['bo','بورس']].map(function(t){return '<button data-rt-tab="'+t[0]+'" class="'+(rtTab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>';
+    if(rtTab==='bo'){var bo=(D.bors||[]).map(function(x){var cd=/ifb|fb_/i.test(x.key)?'IFB':'TSE';return rtTile('fiat',cd,x.name,rtInt(x.price),'واحد',x.chg,0,cd)}).join('');
+      B.innerHTML=tabs+(bo?rtGrid('شاخص‌های بورس',bo):'<p class="v3-note">اطلاعات بورس الان در دسترس نیست؛ چند دقیقه بعد دوباره امتحان کن.</p>');return}
+    var it=all.filter(function(x){return rtTab==='cr'?x.k==='crypto':x.k!=='crypto'});
+    B.innerHTML=tabs+(it.length?rtGrid(rtTab==='cr'?'کریپتو':'ارز و طلا',it.map(function(x){return rtTile(x.k,x.code,x.name,x.price,x.unit,x.chg,x.coin,x.tag)}).join(''))+(rtTab==='cr'?'<p class="v3-note">روی هر ارز دیجیتال بزن تا جزئیاتش رو ببینی.</p>':''):'<p class="v3-note">نرخ‌ها الان در دسترس نیست.</p>')}
   function makeCard(sel,th,sz){var sv={p:sel,t:th,z:sz};try{localStorage.setItem('sfx_rt_share',JSON.stringify(sv))}catch(e){}
     var pk={fiat:[],gold:[],crypto:[]};sel.forEach(function(x){var k=x.charAt(0),v=x.slice(2);(k==='f'?pk.fiat:k==='g'?pk.gold:pk.crypto).push(v)});
     shot=null;view='res';paint();var St=$('rtS');St.textContent='';
@@ -4342,10 +4334,11 @@ function openRates(){
     fetch(S.api+'/api/rates',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;paint();
       var st=d.stamp||{};St.innerHTML='<bdi>'+esc(st.date||'')+'</bdi> · <bdi dir="ltr">'+esc(st.time||'')+'</bdi>'+(d.stale?' · چند دقیقه قدیمی':'')}).catch(function(){$('rtB').innerHTML='';St.textContent='الان قیمت‌ها در دسترس نیست؛ چند دقیقه بعد دوباره امتحان کن.'})}
   o.addEventListener('click',function(e){var t;
+    if(t=e.target.closest('[data-rt-tab]')){rtTab=t.getAttribute('data-rt-tab');paint();return}
     if(e.target.closest('[data-v3="rtr"]')){load();return}
     if(e.target.closest('[data-v3="rts"]')){if(!D)return;view='pick';pickSel=null;shot=null;paint();var sb1=o.querySelector('.v3-sb');if(sb1)sb1.scrollTop=0;return}
     if(e.target.closest('[data-rt-pick]')){view='pick';paint();var sb0=o.querySelector('.v3-sb');if(sb0)sb0.scrollTop=0;return}
-    if(e.target.closest('[data-rt-share]')){if(shot&&window.SFXShare)window.SFXShare.share(shot,'Surpri3eFX');return}
+    if(t=e.target.closest('[data-rt-share]')){if(!shot||!window.SFXShare||t.disabled)return;t.disabled=true;var tx0=t.textContent;t.textContent='صبر کن…';setTimeout(function(){t.disabled=false;t.textContent=tx0},8000);window.SFXShare.share(shot,'Surpri3eFX');return}
     if(e.target.closest('[data-rt-dl]')){if(shot&&window.SFXShare)window.SFXShare.save(shot);return}
     if(t=e.target.closest('[data-rsz]')){pickSz=t.getAttribute('data-rsz');paint();return}
     if(t=e.target.closest('[data-pk]')){var id=t.getAttribute('data-pk'),i=pickSel.indexOf(id);if(i>-1)pickSel.splice(i,1);else pickSel.push(id);paint();return}
@@ -4560,31 +4553,6 @@ build();onTab();
 new MutationObserver(onTab).observe(document.querySelector('.wrap'),{attributes:true,attributeFilter:['hidden'],subtree:true});
 var last='';setInterval(function(){if(document.hidden)return;var k=(localStorage.getItem('surpri3efx_journal_v2')||'')+(localStorage.getItem('sfx_accts_v1')||'')+((($('msgBadge')||{}).textContent)||'');if(k!==last){last=k;render()}},600);
 window.__v3={render:render,openTrade:openTrade,openDay:openDay,openWeeks:openWeeks,openAccts:openAccts,openLot:openLot,openReview:openReview,openBacktest:openBacktest,openSetups:openSetups,openBot:openBot,ensureDay:ensureDay};
-})();
-</script>
-<div class="modal" id="rstModal" hidden><div class="mbox abox">
-  <h3>بازیابی رمز</h3><p class="note" id="rstMsg" style="margin:0 0 8px">ایمیل حسابت رو بنویس. اگه حسابت به ربات تلگرام وصل باشه، یه کد ۶ رقمی همون‌جا برات می‌فرستیم.</p>
-  <label>ایمیل</label><input type="email" id="rstEmail" autocomplete="email" inputmode="email" style="direction:ltr;text-align:left">
-  <div id="rstStep2" hidden>
-    <label style="margin-top:8px">کد ۶ رقمی</label><input type="text" id="rstCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="direction:ltr;text-align:left">
-    <label style="margin-top:8px">رمز جدید (حداقل ۸ کاراکتر)</label><input type="password" id="rstPass" autocomplete="new-password" style="direction:ltr;text-align:left">
-  </div>
-  <p class="note" id="rstErr" style="color:var(--red);min-height:20px;margin:6px 0"></p>
-  <button class="btn" id="rstGo" style="width:100%">ارسال کد</button>
-  <div class="btns" style="margin-top:8px"><button class="btn ghost" id="rstClose">بستن</button></div>
-</div></div>
-<script>
-(function(){
-  var $=function(i){return document.getElementById(i)},API=function(){return String(window.SFX_API||'').replace(/\/+$/,'')};
-  var step=1,E={missing:'ایمیل و کد رو کامل بنویس.',weak_password:'رمز باید حداقل ۸ کاراکتر باشه.',bad_code:'کد درست نیست یا منقضی شده.',rate_limited:'تلاش زیاد؛ چند دقیقه صبر کن.',server:'مشکلی پیش اومد؛ دوباره امتحان کن.',network:'اتصال برقرار نشد.'};
-  function post(p,b){return fetch(API()+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||'server');e.code=j.error||(r.status===429?'rate_limited':'server');throw e}return j})},function(){var e=new Error('network');e.code='network';throw e})}
-  function open(){step=1;$('rstStep2').hidden=true;$('rstGo').textContent='ارسال کد';$('rstErr').textContent='';$('rstCode').value='';$('rstPass').value='';var a=$('authEmail');if(a&&a.value)$('rstEmail').value=a.value;$('rstModal').hidden=false;$('rstEmail').focus()}
-  function addBtn(){var m=$('authModal');if(!m||$('authForgot'))return;var b=document.createElement('button');b.className='btn ghost';b.id='authForgot';b.type='button';b.textContent='رمزم رو فراموش کردم';b.style.cssText='width:100%;margin-top:8px';var go=$('authGo');go.parentNode.insertBefore(b,go.nextSibling);b.onclick=function(){m.hidden=true;open()}}
-  addBtn();
-  $('rstClose').onclick=function(){$('rstModal').hidden=true};
-  $('rstGo').onclick=function(){var em=$('rstEmail').value.trim(),btn=$('rstGo');$('rstErr').textContent='';if(!em){$('rstErr').textContent=E.missing;return}btn.disabled=true;
-    var p=step===1?post('/api/auth/forgot',{email:em}):post('/api/auth/reset',{email:em,code:$('rstCode').value,password:$('rstPass').value});
-    p.then(function(){if(step===1){step=2;$('rstStep2').hidden=false;btn.textContent='تغییر رمز';$('rstMsg').textContent='اگه حسابت به تلگرام وصل باشه، کد همین الان توی ربات برات اومده. کد و رمز جدید رو بنویس.'}else{$('rstModal').hidden=true;var a=$('authModal');if(a){a.hidden=false}var ae=$('authErr');if(ae)ae.textContent='رمز عوض شد؛ با رمز جدید وارد شو.'}}).catch(function(e){$('rstErr').textContent=E[e.code]||E.server}).then(function(){btn.disabled=false})};
 })();
 </script>
 <style id="sfxStmtCss">
@@ -5578,7 +5546,6 @@ html[data-theme=light] #authModal .sfx-art .d{fill:#E5546B;stroke:#E5546B}
 html[data-theme=light] #authModal .sfx-art .l{stroke:#0B6BF2}
 html[data-theme=light] #authModal .sfx-art .dot{fill:#0B6BF2}
 #authTitle{margin:0 0 14px!important;text-align:center}
-#authModal #authTg{margin-top:0}
 #authMsg:empty{display:none}
 #authModal label{display:block;margin:12px 0 6px!important;font-size:13px;color:var(--muted)}
 html[data-theme=light] #authModal input{background:#fff!important;border:1.5px solid #CBD7EE!important;color:#0F1E3D!important}
@@ -5587,7 +5554,7 @@ html[data-theme=light] #authModal input:focus{border-color:#0A4FD0!important;box
 #authGo{margin-top:14px!important}
 #authModal .btns{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px!important}
 #authModal .btns .btn{height:46px;margin:0!important;width:100%!important}
-#authModal #authForgot,#authModal .abox>.btn.ghost{width:100%;height:46px;margin-top:8px}
+#authModal .abox>.btn.ghost{width:100%;height:46px;margin-top:8px}
 #authModal .abox>.note:last-child{margin:14px 0 0!important;text-align:center;line-height:1.9;font-size:12px}
 .tgl-note{text-align:center}
 </style>
@@ -5648,6 +5615,26 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();</script>
+<style id="sfxSegFix">/* کارت «ظاهر» در تنظیمات: یک نوار یکپارچه مثل بقیهٔ سوییچ‌ها (بدون کادر دور هر دکمه) */
+/* رنگ BE: بنفش به‌جای قهوه‌ای/زرد (TP سبز، SL قرمز، BE بنفش) */
+html[data-theme=light],html:not([data-theme]){--be:#6D4FE0;--bes:rgba(109,79,224,.12)}
+html[data-theme=dark]{--be:#A894FF;--bes:rgba(168,148,255,.16)}
+html .e-cols .be{color:var(--be)!important}
+html .e-st.be{background:var(--bes)!important;--c:var(--be)!important}
+html .e-st.be .n{color:var(--be)!important}
+html .e-tb .be{background:var(--be)!important;background-color:var(--be)!important}
+html .e-cnt.c-be b{color:var(--be)!important}
+html .sm .be{background:var(--bes)!important;color:var(--be)!important}
+html .e-sk .k-be{color:var(--be)!important}
+html .nb.e{background:var(--bes)!important;color:var(--be)!important}
+html .cc.e{border-right-color:var(--be)!important;background:var(--bes)!important}
+html .cc.e u{color:var(--be)!important}
+#sfxCalmCard .seg{display:flex;gap:2px!important;margin:8px 0 6px!important;padding:4px!important;border:0!important;border-radius:22px!important;background:var(--chip)!important;overflow:hidden}
+#sfxCalmCard .seg button{flex:1;min-width:0;height:40px!important;border:0!important;border-radius:18px!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;padding:0 2px;font:600 13px/1 inherit;white-space:nowrap}
+#sfxCalmCard .seg button.on{background:var(--ac)!important;color:var(--onac)!important;font-weight:800}
+html[data-theme=light] #sfxCalmCard .seg button.on{background:#0A4FD0!important;color:#fff!important}
+#sfxCalmCard #sfxAdmBtn{width:100%;margin-top:8px}
+</style>
 </body>
 </html>
 
