@@ -5635,6 +5635,101 @@ html .cc.e u{color:var(--be)!important}
 html[data-theme=light] #sfxCalmCard .seg button.on{background:#0A4FD0!important;color:#fff!important}
 #sfxCalmCard #sfxAdmBtn{width:100%;margin-top:8px}
 </style>
+<style id="sfxTopCss">
+.sfx-top{display:block;margin:10px 0 6px;direction:rtl}
+.sfx-top[hidden]{display:none}
+.sfx-live{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:var(--card,#fff);border:1px solid var(--line,rgba(10,79,208,.14));box-shadow:0 6px 18px rgba(10,40,120,.07);width:max-content;max-width:100%;margin:0 0 8px;font-size:13px;color:var(--muted,#5b6b8a)}
+.sfx-live[hidden]{display:none}
+.sfx-live .dot{position:relative;width:9px;height:9px;border-radius:50%;background:#17c964;flex:none}
+.sfx-live .dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #17c964;opacity:.0;animation:sfxPing 2s ease-out infinite}
+@keyframes sfxPing{0%{transform:scale(.4);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.sfx-live b{font-size:16px;font-weight:800;color:var(--text,#0b1f4d);font-variant-numeric:tabular-nums;min-width:2ch;text-align:center;letter-spacing:.2px}
+.sfx-live svg{width:58px;height:20px;flex:none;overflow:visible}
+.sfx-live svg path{fill:none;stroke:#17c964;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sfx-live svg .ar{fill:#17c964;opacity:.14;stroke:none}
+.sfx-ads{position:relative;border-radius:18px;overflow:hidden;background:var(--card,#fff);border:1px solid var(--line,rgba(10,79,208,.14));box-shadow:0 8px 22px rgba(10,40,120,.08)}
+.sfx-ads[hidden]{display:none}
+.sfx-ads .sl{position:relative;display:block;aspect-ratio:3.2/1;min-height:92px;text-decoration:none;color:#fff;overflow:hidden}
+.sfx-ads .sl+.sl{position:absolute;inset:0;opacity:0;transform:translateX(-24px);pointer-events:none;transition:opacity .55s ease,transform .55s ease}
+.sfx-ads .sl.on{opacity:1!important;transform:none!important;pointer-events:auto!important}
+.sfx-ads .sl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sfx-ads .sl .bg{position:absolute;inset:0}
+.sfx-ads .sl .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(4,10,30,.72) 100%)}
+.sfx-ads .sl .tx{position:absolute;inset-inline:14px;bottom:10px;display:flex;flex-direction:column;gap:2px}
+.sfx-ads .sl .tx b{font-size:15px;line-height:1.4;font-weight:800}
+.sfx-ads .sl .tx span{font-size:12px;opacity:.9;line-height:1.4}
+.sfx-ads .tag{position:absolute;top:8px;inset-inline-start:10px;font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.28);color:#fff;backdrop-filter:blur(6px);z-index:2}
+.sfx-ads .dots{position:absolute;top:10px;inset-inline-end:12px;display:flex;gap:5px;z-index:2}
+.sfx-ads .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);transition:all .3s}
+.sfx-ads .dots i.on{width:16px;border-radius:4px;background:#fff}
+.sfx-ads .pg{position:absolute;bottom:0;inset-inline:0;height:3px;background:rgba(255,255,255,.18);z-index:2}
+.sfx-ads .pg i{display:block;height:100%;width:0;background:#fff}
+.sfx-sell{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1.5px dashed var(--ac,#0A4FD0);background:linear-gradient(100deg,rgba(10,79,208,.07),rgba(10,79,208,.02));color:var(--text,#0b1f4d);text-decoration:none}
+.sfx-sell .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--ac,#0A4FD0);color:var(--onac,#fff);animation:sfxWob 3.2s ease-in-out infinite}
+@keyframes sfxWob{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-12deg)}95%{transform:rotate(10deg)}}
+.sfx-sell .tt{flex:1;min-width:0;font-size:13px;line-height:1.6;font-weight:700}
+.sfx-sell .bt{flex:none;font-size:12px;font-weight:800;padding:8px 12px;border-radius:12px;background:var(--ac,#0A4FD0);color:var(--onac,#fff);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.sfx-live .dot::after,.sfx-sell .ic{animation:none}.sfx-ads .sl+.sl{transition:none}}
+</style>
+<script id="sfxTopJs">(function(){
+function API(){return String(window.SFX_API||'').replace(/\/+$/,'')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var root,live,liveN,liveSvg,ads,hist=[],cur=0,tw=null,adT=null,adI=0,seen={};
+function oid(){var k='';try{k=localStorage.getItem('sfx_oid')||'';if(!/^[a-z0-9]{12,24}$/.test(k)){k=Array.from(crypto.getRandomValues(new Uint8Array(9))).map(function(x){return x.toString(36).padStart(2,'0')}).join('').slice(0,16);localStorage.setItem('sfx_oid',k)}}catch(e){k=Math.random().toString(36).slice(2,14)+'abcd'}return k}
+function mount(){
+  if(root)return;
+  root=document.createElement('div');root.id='sfxTop';root.className='sfx-top';root.hidden=true;
+  root.innerHTML='<div class="sfx-live" id="sfxLive" hidden><span class="dot"></span><b id="sfxLiveN">—</b><span>نفر آنلاین</span><svg id="sfxLiveG" viewBox="0 0 58 20" aria-hidden="true"></svg></div><div class="sfx-ads" id="sfxAds" hidden></div>';
+  var h=document.getElementById('hero'),w=document.querySelector('.wrap');
+  if(h&&h.parentNode)h.parentNode.insertBefore(root,h);else if(w)w.insertBefore(root,w.firstChild);else return;
+  live=document.getElementById('sfxLive');liveN=document.getElementById('sfxLiveN');liveSvg=document.getElementById('sfxLiveG');ads=document.getElementById('sfxAds');
+}
+/* ---------- آنلاین‌ها (واقعی) ---------- */
+function fa(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})}
+function tween(to){
+  if(tw)cancelAnimationFrame(tw);var from=cur,t0=performance.now(),D=900;
+  function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);cur=Math.round(from+(to-from)*e);liveN.textContent=fa(cur);if(k<1)tw=requestAnimationFrame(f)}
+  tw=requestAnimationFrame(f)}
+function spark(){
+  var a=hist.slice(-14);if(a.length<2){liveSvg.style.display='none';return}liveSvg.style.display='';
+  var mn=Math.min.apply(0,a),mx=Math.max.apply(0,a),r=Math.max(1,mx-mn),W=58,H=18,pts=a.map(function(v,i){return [i*(W/(a.length-1)),H-1-((v-mn)/r)*(H-4)]});
+  var d='M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L');
+  liveSvg.innerHTML='<path class="ar" d="'+d+' L'+W+' '+H+' L0 '+H+' Z"/><path d="'+d+'"/>'}
+function ping(){
+  if(document.hidden)return;
+  fetch(API()+'/api/online/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:oid()})}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||typeof j.n!=='number'){return}
+    live.hidden=false;root.hidden=false;hist.push(j.n);if(hist.length>30)hist.shift();tween(j.n);spark()}).catch(function(){})}
+/* ---------- تبلیغات ---------- */
+var GR=['linear-gradient(120deg,#0A4FD0,#5b8dff)','linear-gradient(120deg,#6D4FE0,#a58bff)','linear-gradient(120deg,#0a8f6a,#3ddc97)','linear-gradient(120deg,#d9482b,#ff9a62)'];
+function go(u){return u?API()+u:''}
+function slide(it,i){
+  var inner=(it.img?'<img alt="" loading="lazy" src="'+esc(API()+it.img)+'">':'<div class="bg" style="background:'+GR[i%GR.length]+'"></div>')+'<div class="sh"></div><span class="tag">تبلیغ</span><div class="tx"><b>'+esc(it.text)+'</b>'+(it.sub?'<span>'+esc(it.sub)+'</span>':'')+'</div>';
+  return it.go?'<a class="sl'+(i?'':' on')+'" data-id="'+esc(it.id)+'" href="'+esc(go(it.go))+'" target="_blank" rel="noopener nofollow sponsored">'+inner+'</a>':'<div class="sl'+(i?'':' on')+'" data-id="'+esc(it.id)+'">'+inner+'</div>'}
+function show(i){
+  var sl=ads.querySelectorAll('.sl'),dt=ads.querySelectorAll('.dots i');if(!sl.length)return;adI=(i+sl.length)%sl.length;
+  sl.forEach(function(e,k){e.classList.toggle('on',k===adI)});dt.forEach(function(e,k){e.classList.toggle('on',k===adI)});
+  var id=sl[adI].getAttribute('data-id');if(id&&!seen[id]){seen[id]=1;try{fetch(API()+'/api/ads/view/'+encodeURIComponent(id),{method:'POST',keepalive:true}).catch(function(){})}catch(e){}}
+  var pg=ads.querySelector('.pg i');if(pg){pg.style.transition='none';pg.style.width='0';void pg.offsetWidth;pg.style.transition='width '+ads._rot+'s linear';pg.style.width='100%'}}
+function renderAds(d){
+  if(adT){clearInterval(adT);adT=null}
+  if(!d||!d.on||(!(d.items&&d.items.length)&&!d.sell)){ads.hidden=true;ads.innerHTML='';return}
+  ads.hidden=false;root.hidden=false;
+  if(d.items&&d.items.length){
+    ads.className='sfx-ads';ads._rot=d.rot||6;
+    ads.innerHTML=d.items.map(slide).join('')+(d.items.length>1?'<div class="dots">'+d.items.map(function(x,i){return '<i class="'+(i?'':'on')+'"></i>'}).join('')+'</div><div class="pg"><i></i></div>':'');
+    seen={};show(0);
+    if(d.items.length>1){adT=setInterval(function(){if(!document.hidden)show(adI+1)},ads._rot*1000);ads.addEventListener('pointerdown',function(){if(adT){clearInterval(adT);adT=null;var p=ads.querySelector('.pg');if(p)p.style.display='none'}},{once:true})}
+  }else{
+    var s=d.sell;ads.className='';
+    var inner='<span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg></span><span class="tt">'+esc(s.text)+'</span>'+(s.go?'<span class="bt">'+esc(s.btn||'رزرو تبلیغ')+'</span>':'');
+    ads.innerHTML=s.go?'<a class="sfx-sell" href="'+esc(go(s.go))+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="sfx-sell">'+inner+'</div>';
+    ads.style.cssText='border:0;box-shadow:none;background:none;overflow:visible'}
+}
+function loadAds(){fetch(API()+'/api/ads').then(function(r){return r.ok?r.json():null}).then(function(d){if(d)renderAds(d)}).catch(function(){})}
+function init(){mount();if(!root)return;ping();loadAds();setInterval(ping,45000);setInterval(loadAds,5*60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ping()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,400)});else setTimeout(init,400);
+})();</script>
 </body>
 </html>
 

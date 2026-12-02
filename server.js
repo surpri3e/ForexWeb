@@ -14,6 +14,7 @@ import telegramRoutes, { setupTelegram } from './routes/telegram.js';
 import englishRoutes from './routes/english.js';
 import syncRoutes from './routes/sync.js';
 import newsRoutes, { startNewsRefresh } from './routes/news.js';
+import adsRoutes from './routes/ads.js';
 import ratesRoutes from './routes/rates.js';
 import statementRoutes from './routes/statement.js';
 import { rateLimit } from './lib/limit.js';
@@ -74,7 +75,7 @@ setInterval(() => { const t = Date.now() - 7 * 3600e3; for (const [k, v] of seen
 app.use('/api', rateLimit({ windowMs: 10 * 60 * 1000, max: 3000, key: (r) => 'all' + r.ip }));
 
 // مسیرهایی که توکن لازم ندارن؛ برای اینا توکن قدیمی/باطل مانع کار نمی‌شه
-const OPEN = /^\/(auth\/(login|register|telegram|logout)|telegram\/|healthz)/;
+const OPEN = /^\/(ads|online|auth\/(login|register|telegram|logout)|telegram\/|healthz)/;
 app.use('/api', async (req, res, next) => {
   let u;
   try { u = getAuth(req); } catch { return next(); } // بدون توکن (یا توکن خراب: خود مسیر ۴۰۱ می‌ده)
@@ -114,6 +115,7 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/support', express.json({ limit: '20kb' }), supportRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/rates', ratesRoutes);
+app.use('/api', adsRoutes); // نوار تبلیغات و شمارندهٔ آنلاین
 app.use('/api/ai', express.json({ limit: '60kb' }), aiRoutes);
 app.use('/api/statement', express.json({ limit: '3mb' }), statementRoutes); // تحلیل استیتمنت از عکس
 app.use('/api/telegram', telegramRoutes);
