@@ -4,7 +4,7 @@ import { rateLimit } from '../lib/limit.js';
 import * as ADS from '../lib/ads.js';
 import { tgApi } from './telegram.js';
 
-import { online, onlineNow } from '../lib/online.js';
+import { online, onlineNow, simCount } from '../lib/online.js';
 
 const router = express.Router();
 
@@ -12,9 +12,15 @@ const router = express.Router();
 router.post('/online/ping', rateLimit({ windowMs: 60 * 1000, max: 12, key: (r) => 'onl' + r.ip }), express.json({ limit: '1kb' }), (req, res) => {
   const id = String((req.body && req.body.id) || '');
   if (/^[a-z0-9]{8,24}$/i.test(id) && online.size < 20000) online.set(id, Date.now());
-  res.set('Cache-Control', 'no-store'); res.json({ n: onlineNow() });
+  shown(res);
 });
-router.get('/online', rateLimit({ windowMs: 60 * 1000, max: 30, key: (r) => 'onl' + r.ip }), (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ n: onlineNow() }); });
+// عددی که به بازدیدکننده نشون داده می‌شه: حالت نمایشی (پیش‌فرض)، واقعی، یا خاموش؛ از پنل لوموس عوض می‌شه
+async function shown(res) {
+  res.set('Cache-Control', 'no-store');
+  let m = 'sim'; try { m = (await ADS.getCfg()).online || 'sim'; } catch (e) { /* ignore */ }
+  res.json({ n: m === 'off' ? null : m === 'real' ? Math.max(1, onlineNow()) : simCount() });
+}
+router.get('/online', rateLimit({ windowMs: 60 * 1000, max: 30, key: (r) => 'onl' + r.ip }), (req, res) => shown(res));
 
 router.get('/ads', rateLimit({ windowMs: 60 * 1000, max: 60, key: (r) => 'ads' + r.ip }), async (req, res) => {
   try { const v = await ADS.publicView(); res.set('Cache-Control', 'public, max-age=60'); res.json(v); }

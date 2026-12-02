@@ -5698,7 +5698,7 @@ function spark(){
 function ping(){
   if(document.hidden)return;
   fetch(API()+'/api/online/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:oid()})}).then(function(r){return r.ok?r.json():null}).then(function(j){
-    if(!j||typeof j.n!=='number'){return}
+    if(!j)return;if(j.n==null){live.hidden=true;return}if(typeof j.n!=='number')return;
     live.hidden=false;root.hidden=false;hist.push(j.n);if(hist.length>30)hist.shift();tween(j.n);spark()}).catch(function(){})}
 /* ---------- تبلیغات ---------- */
 var GR=['linear-gradient(120deg,#0A4FD0,#5b8dff)','linear-gradient(120deg,#6D4FE0,#a58bff)','linear-gradient(120deg,#0a8f6a,#3ddc97)','linear-gradient(120deg,#d9482b,#ff9a62)'];
