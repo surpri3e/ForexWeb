@@ -247,7 +247,7 @@ export async function setupTelegram() {
   try { await loadWords(); await loadLimits(); } catch (e) { console.error('words/limits load failed:', e && e.message); }
   setContextProvider(() => buildContext({ getRates: () => getRates(), news: newsDep }));
   reminderSvc.start();
-  newsAlert.start({ events: () => newsDep.events(), send: (chat, text) => tgApi.send(chat, text) });
+  newsAlert.start({ events: () => newsDep.events(), send: (chat, text, kb) => tgApi.send(chat, text, kb) });
   english.start({
     appUrl: baseUrl(),
     send: (chat, v) => tgApi.send(chat, v.text, { inline_keyboard: v.kb })

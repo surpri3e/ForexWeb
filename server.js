@@ -16,6 +16,7 @@ import syncRoutes from './routes/sync.js';
 import newsRoutes, { startNewsRefresh } from './routes/news.js';
 import adsRoutes from './routes/ads.js';
 import ratesRoutes from './routes/rates.js';
+import forexRoutes from './routes/forex.js';
 import statementRoutes from './routes/statement.js';
 import { rateLimit } from './lib/limit.js';
 import * as TGL from './lib/tglogin.js';
@@ -115,6 +116,7 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/support', express.json({ limit: '20kb' }), supportRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/rates', ratesRoutes);
+app.use('/api/forex', forexRoutes);
 app.use('/api', adsRoutes); // نوار تبلیغات و شمارندهٔ آنلاین
 app.use('/api/ai', express.json({ limit: '60kb' }), aiRoutes);
 app.use('/api/statement', express.json({ limit: '3mb' }), statementRoutes); // تحلیل استیتمنت از عکس
