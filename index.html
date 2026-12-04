@@ -1939,10 +1939,10 @@ function summary(id){var s=S();if(!s)return null;var r=load(),w,keep=s.c;
 /* ---------- نوار ---------- */
 function mountBar(){if(document.getElementById('acctBar'))return;var h=document.getElementById('hero');if(!h)return;
   h.insertAdjacentHTML('afterend','<div class="sfa-bar" id="acctBar"><div class="sfa-chips" id="acctChips"></div><button class="sfa-ib" id="acctOv" type="button" aria-label="نمای کلی حساب‌ها" title="نمای کلی"></button></div>');
-  document.getElementById('acctChips').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b){var id=b.getAttribute('data-a'),r=load();if(id===r.active)openForm(id);else switchTo(id);return;}if(e.target.closest('[data-add]'))openForm(null);});
+  document.getElementById('acctChips').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b){var id=b.getAttribute('data-a'),r=load();if(id===r.active)openForm(id);else switchTo(id);return;}if(e.target.closest('[data-add]'))openForm(null);if(e.target.closest('[data-mt]'))openMt();});
   document.getElementById('acctOv').addEventListener('click',openOverview);}
 function render(){var el=document.getElementById('acctChips');if(!el)return;var r=load();
-  el.innerHTML=r.list.map(function(a){var k=kindOf(a.kind);return '<button class="sfa-chip'+(a.id===r.active?' on':'')+'" data-a="'+esc(a.id)+'" style="--c:'+esc(a.color)+'" type="button"><i></i>'+k[1]+' '+esc(a.name)+'</button>';}).join('')+'<button class="sfa-chip add" data-add type="button">＋ حساب جدید</button>';
+  el.innerHTML=r.list.map(function(a){var k=kindOf(a.kind);return '<button class="sfa-chip'+(a.id===r.active?' on':'')+'" data-a="'+esc(a.id)+'" style="--c:'+esc(a.color)+'" type="button"><i></i>'+k[1]+' '+esc(a.name)+'</button>';}).join('')+'<button class="sfa-chip add" data-add type="button">＋ حساب جدید</button><button class="sfa-chip mt" data-mt type="button">گزارش متاتریدر</button>';
   var on=el.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
 /* ---------- پنجره‌ها ---------- */
 function sheet(html,onclose){var o=document.createElement('div');o.className='sfa-ov';o.innerHTML='<div class="sfa-sheet" role="dialog" aria-modal="true">'+html+'</div>';document.body.appendChild(o);lockScroll(true);
@@ -2025,7 +2025,116 @@ window.SFXCrop={open:cropOpen};
 function boot(){if(!S()){setTimeout(boot,150);return;}mountBar();render();}
 window.addEventListener('storage',function(e){if(e.key===REG)render();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.SFXAccounts={switchTo:switchTo,open:openOverview,render:render,kind:function(){var r=load(),a=r.list.filter(function(x){return x.id===r.active})[0];return a?a.kind:'live'},id:function(){return load().active},setKind:function(k){var r=load(),a=r.list.filter(function(x){return x.id===r.active})[0];if(!a||a.kind===k)return;a.kind=k;save(r);try{window.__sfxSync&&window.__sfxSync.touch()}catch(e){}render();try{window.dispatchEvent(new Event('sfx-acct'))}catch(e){}}};
+
+/* ===== گزارش متاتریدر: خوندن فایل، ساخت روزها، اعمال روی ژورنال (همه توی خود گوشی) ===== */
+function mtExtract(html){
+  var i=html.indexOf('window.__report');if(i<0)throw new Error('format');
+  i=html.indexOf('{',i);if(i<0)throw new Error('format');
+  var depth=0,inStr=false,esc=false,j=i,ch;
+  for(;j<html.length;j++){ch=html.charCodeAt(j);
+    if(inStr){if(esc)esc=false;else if(ch===92)esc=true;else if(ch===34)inStr=false;continue}
+    if(ch===34){inStr=true;continue}
+    if(ch===123)depth++;else if(ch===125){depth--;if(depth===0)break}}
+  if(depth!==0)throw new Error('format');
+  var rep=JSON.parse(html.slice(i,j+1));
+  if(!rep||typeof rep!=='object'||!rep.account||!rep.profitMoney||!rep.profitDeals||!Array.isArray(rep.profitMoney.profit)||!Array.isArray(rep.profitDeals.profit))throw new Error('format');
+  return rep}
+function mtR2(n){return Math.round((+n||0)*100)/100}
+function mtDayKey(sec){var d=new Date(sec*1000);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
+function mtPick(arr){var m={};(arr||[]).forEach(function(p){if(!p||!isFinite(+p.x)||!Array.isArray(p.y))return;var v=+p.y[0];if(!isFinite(v)||v===0)return;var k=mtDayKey(+p.x);m[k]=(m[k]||0)+v});return m}
+function mtParse(rep){
+  var wP=mtPick(rep.profitMoney.profit),wL=mtPick(rep.profitMoney.loss),nP=mtPick(rep.profitDeals.profit),nL=mtPick(rep.profitDeals.loss),ks={};
+  [wP,wL,nP,nL].forEach(function(m){for(var k in m)ks[k]=1});
+  var keys=Object.keys(ks).sort();if(!keys.length)throw new Error('empty');if(keys.length>800)throw new Error('big');
+  var days=keys.map(function(k){var p=k.split('-'),dw=mtR2(wP[k]||0),dl=mtR2(Math.abs(wL[k]||0)),tp=Math.round(nP[k]||0),sl=Math.round(nL[k]||0);
+    if(!tp&&dw>0)tp=1;if(!sl&&dl>0)sl=1;return {k:k,y:+p[0],m:+p[1],d:+p[2],dw:dw,dl:dl,tp:tp,sl:sl}});
+  var net=0,tp=0,sl=0,gw=0,gl=0;days.forEach(function(x){net+=x.dw-x.dl;tp+=x.tp;sl+=x.sl;gw+=x.dw;gl+=x.dl});net=mtR2(net);
+  var end=+(rep.balance&&rep.balance.balance);if(!isFinite(end)||end<=0)throw new Error('format');
+  var start=mtR2(end-net);if(!(start>0))start=mtR2(Math.max(1,end-Math.max(net,0)));
+  var a=rep.account||{},t=String(a.type||'').toLowerCase();
+  var ch=(rep.balance&&Array.isArray(rep.balance.chart)?rep.balance.chart:[]).map(function(p){return Array.isArray(p.y)?+p.y[p.y.length-1]:NaN}).filter(isFinite);
+  return {broker:String(a.broker||'').slice(0,40),cur:String(a.currency||'USD').slice(0,6),num:String(a.account==null?'':a.account),
+    kind:/real|live/.test(t)?'live':'demo',days:days,net:net,tp:tp,sl:sl,gw:mtR2(gw),gl:mtR2(gl),start:start,end:mtR2(end),curve:ch}}
+function mtHash(p){var s=String(p.num)+'|'+String(p.broker).toLowerCase(),h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)+s.length.toString(36)}
+/* روزها رو توی هفته‌های ژورنال می‌ذاره؛ روز موجود با عدد گزارش جایگزین می‌شه (یادداشتش می‌مونه) */
+function mtApply(c,p,Gt){
+  var cr=c.mk==='cr',added=0,changed=0,same=0;
+  function dayShape(dt){return {tp:0,sl:0,be:0,date:dt,note:'',m:'a',v:'',t:[],u:0}}
+  p.days.forEach(function(x){
+    var dt=new Date(x.y,x.m-1,x.d),wd=dt.getDay(),back=cr?(wd+1)%7:(wd+6)%7,st=new Date(x.y,x.m-1,x.d-back),
+      need=(cr||c.wk7||wd===0||wd===6)?7:5,idx=Math.round((dt-st)/864e5),w=null,i;
+    for(i=0;i<c.weeks.length;i++){var q=c.weeks[i];if(q.year===st.getFullYear()&&q.month===st.getMonth()&&+q.d[0].date===st.getDate()){w=q;break}}
+    if(!w){w=Gt(st,need);var key=Date.UTC(st.getFullYear(),st.getMonth(),st.getDate()),pos=c.weeks.length;
+      for(i=0;i<c.weeks.length;i++){var q2=c.weeks[i],f=+q2.d[0].date;if(f>=1&&Date.UTC(q2.year,q2.month,f)>key){pos=i;break}}
+      c.weeks.splice(pos,0,w)}
+    if(idx>=w.d.length){while(w.d.length<7){var n2=new Date(st.getFullYear(),st.getMonth(),st.getDate()+w.d.length);w.d.push(dayShape(n2.getDate()))}w.n=7}
+    var day=w.d[idx];if(!day)return;
+    var had=(day.tp||day.sl||day.be||day.dw||day.dl||(day.t&&day.t.length)||(day.v!==''&&day.v!=null));
+    var ident=had&&day.m==='d'&&(day.tp|0)===x.tp&&(day.sl|0)===x.sl&&mtR2(day.dw||0)===x.dw&&mtR2(day.dl||0)===x.dl&&!(day.t&&day.t.length);
+    day.m='d';day.v='';day.t=[];day.be=0;day.tp=x.tp;day.sl=x.sl;day.date=x.d;day.u=Date.now();
+    if(x.dw>0)day.dw=x.dw;else delete day.dw;if(x.dl>0)day.dl=x.dl;else delete day.dl;
+    delete day.rk;delete day.rw;
+    if(ident)same++;else if(had)changed++;else added++});
+  return {added:added,changed:changed,same:same}}
+
+/* ---------- رابط: یک دکمه، پیش‌نمایش، ثبت ---------- */
+var MTCSS='.mt-hero{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.mt-hero b{font-size:15.5px}.mt-hero small{display:block;color:var(--muted,#93b5a0);font-size:12px;margin-top:3px}'+
+'.mt-badge{display:inline-block;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800;border:1px solid var(--ac,#39ff6a);color:var(--ac,#39ff6a);background:rgba(var(--acrgb,57,255,106),.1)}'+
+'.mt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.mt-t{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.04)}.mt-t small{display:block;color:var(--muted,#93b5a0);font-size:11.5px;margin-bottom:4px}.mt-t b{font-size:17px;direction:ltr;display:inline-block}'+
+'.mt-chart{width:100%;height:74px;display:block;margin:4px 0 8px;border-radius:12px;background:rgba(255,255,255,.04)}'+
+'.mt-days{border:1px solid var(--line);border-radius:14px;overflow:hidden;max-height:230px;overflow-y:auto;-webkit-overflow-scrolling:touch}.mt-d{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:13px;border-bottom:1px solid var(--line)}.mt-d:last-child{border-bottom:0}.mt-d span:first-child{flex:1}.mt-d small{color:var(--muted,#93b5a0)}.mt-d b{direction:ltr}'+
+'.mt-note{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.9;margin-top:10px;color:var(--muted,#93b5a0)}'+
+'.mt-step{display:flex;gap:10px;align-items:flex-start;margin:10px 2px;font-size:13.5px;line-height:1.9}.mt-step i{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(var(--acrgb,57,255,106),.16);color:var(--ac,#39ff6a);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12.5px}'+
+'.sfa-chip.mt{border-style:dashed;color:var(--text,#eaffee)}';
+var $mt=document.createElement('style');$mt.textContent=MTCSS;document.head.appendChild($mt);
+function mtFa(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})}
+function mtDate(x){try{return new Date(x.y,x.m-1,x.d).toLocaleDateString('fa-IR-u-ca-persian',{weekday:'short',month:'long',day:'numeric'})}catch(e){return x.k}}
+function mtCurve(v){if(!v||v.length<2)return '';var mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),W=300,H=74,pad=8,rg=(mx-mn)||1,pts=v.map(function(y,i){return (i/(v.length-1)*W).toFixed(1)+','+(H-pad-(y-mn)/rg*(H-2*pad)).toFixed(1)}).join(' ');
+  return '<svg class="mt-chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="mtg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ac,#39ff6a)" stop-opacity=".35"/><stop offset="1" stop-color="var(--ac,#39ff6a)" stop-opacity="0"/></linearGradient></defs><polygon points="0,'+H+' '+pts+' '+W+','+H+'" fill="url(#mtg)"/><polyline points="'+pts+'" fill="none" stroke="var(--ac,#39ff6a)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'}
+function mtPickFile(){var inp=document.createElement('input');inp.type='file';inp.accept='.html,.htm,text/html';inp.style.cssText='position:fixed;left:-9999px;opacity:0';document.body.appendChild(inp);
+  inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];inp.remove();if(!f)return;
+    if(f.size>6e6){mtFail('فایل خیلی بزرگه؛ فایل گزارش متاتریدر معمولاً کمتر از یک مگابایته.');return}
+    var rd=new FileReader();rd.onload=function(){var p;try{p=mtParse(mtExtract(String(rd.result||'')))}catch(e){mtFail(e&&e.message==='empty'?'توی این گزارش معامله‌ای پیدا نشد.':'این فایل شبیه گزارش متاتریدر نیست.');return}mtPreview(p)};rd.onerror=function(){mtFail('فایل خونده نشد؛ دوباره امتحان کن.')};rd.readAsText(f)});
+  inp.click();setTimeout(function(){if(inp.parentNode&&!(inp.files&&inp.files.length))setTimeout(function(){if(inp.parentNode&&!(inp.files&&inp.files.length))inp.remove()},120000)},500)}
+function mtFail(t){var o=sheet('<div class="sfa-h"><h3>گزارش متاتریدر</h3><button class="sfa-x" data-x type="button" aria-label="بستن">✕</button></div><div class="sfa-b"><p class="sfa-note" style="font-size:13.5px;color:var(--text,#eaffee)">'+esc(t)+'</p>'+mtGuide()+'</div><div class="sfa-f"><button class="sfa-btn g" data-x type="button">بستن</button><button class="sfa-btn" id="mtAgain" type="button">انتخاب فایل دیگه</button></div>');
+  o.querySelector('#mtAgain').addEventListener('click',function(){o._close();mtPickFile()})}
+function mtGuide(){return '<div class="mt-step"><i>1</i><span>توی متاتریدر اندروید، گزارش حساب رو برای بازهٔ دلخواه بگیر و به‌صورت فایل ذخیره یا اشتراک‌گذاری کن.</span></div><div class="mt-step"><i>2</i><span>همین‌جا فایل رو انتخاب کن و نتیجه رو ببین.</span></div><div class="mt-step"><i>3</i><span>یه بار «ثبت» رو بزن؛ همهٔ روزها خودکار وارد ژورنال می‌شن.</span></div>'}
+function mtFind(p){var r=load(),h=mtHash(p);return r.list.filter(function(a){return a.mh===h})[0]||null}
+function mtPreview(p){var s=S();if(!s)return;var r=load(),ex=mtFind(p),upd=null;
+  if(ex){var act=ex.id===r.active;try{var cc;if(act)cc=JSON.parse(JSON.stringify(s.c));else{var raw=localStorage.getItem(PRE+ex.id);cc=s.qt(raw?JSON.parse(raw):s.ge())}upd=mtApply(cc,p,s.Gt)}catch(e){upd=null}}
+  var wr=(p.tp+p.sl)?Math.round(p.tp/(p.tp+p.sl)*100):0,pf=p.gl>0?(p.gw/p.gl).toFixed(2):'—';
+  var st=ex?'<span class="mt-badge">به‌روزرسانی حساب «'+esc(ex.name)+'»</span>':'<span class="mt-badge">حساب جدید ساخته می‌شه</span>';
+  var info=ex?(upd?('<p class="mt-note">'+mtFa(upd.added)+' روز تازه اضافه می‌شه'+(upd.changed?('، '+mtFa(upd.changed)+' روز با عدد گزارش جایگزین می‌شه'):'')+(upd.same?('، '+mtFa(upd.same)+' روز از قبل همین بوده'):'')+'.</p>'):''):'<p class="mt-note">بالانس شروع '+fmt(p.start)+' و '+mtFa(p.days.length)+' روز معامله وارد ژورنال می‌شه. بعداً هر وقت گزارش تازه بدی، همین حساب به‌روز می‌شه.</p>';
+  var rows=p.days.slice().reverse().map(function(x){var n=mtR2(x.dw-x.dl);return '<div class="mt-d"><span>'+esc(mtDate(x))+' <small>'+[x.tp?mtFa(x.tp)+' برد':'',x.sl?mtFa(x.sl)+' باخت':''].filter(Boolean).join(' · ')+'</small></span><b class="'+(n>0?'sfa-pos':n<0?'sfa-neg':'')+'">'+(n>0?'+':'')+fmt(n)+'</b></div>'}).join('');
+  var o=sheet('<div class="sfa-h"><h3>گزارش متاتریدر</h3><button class="sfa-x" data-x type="button" aria-label="بستن">✕</button></div><div class="sfa-b">'+
+    '<div class="mt-hero"><div><b>'+esc(p.broker||'حساب متاتریدر')+'</b><small>'+(p.kind==='live'?'ریل':'دمو')+' · شمارهٔ حساب ••••'+esc(p.num.slice(-4))+'</small></div></div>'+st+
+    mtCurve(p.curve)+
+    '<div class="mt-grid"><div class="mt-t"><small>سود خالص</small><b class="'+(p.net>0?'sfa-pos':p.net<0?'sfa-neg':'')+'">'+(p.net>0?'+':'')+fmt(p.net)+'</b></div><div class="mt-t"><small>بالانس فعلی</small><b>'+fmt(p.end)+'</b></div><div class="mt-t"><small>نرخ برد</small><b>'+mtFa(wr)+'٪</b></div><div class="mt-t"><small>ضریب سود</small><b>'+pf+'</b></div></div>'+
+    '<div class="mt-days">'+rows+'</div>'+info+'</div>'+
+    '<div class="sfa-f"><button class="sfa-btn g" data-x type="button">انصراف</button><button class="sfa-btn" id="mtOk" type="button">ثبت در ژورنال</button></div>');
+  o.querySelector('#mtOk').addEventListener('click',function(){var b=this;b.disabled=true;var res=mtCommit(p);if(res){o._close();toast(res)}else b.disabled=false})}
+function mtCommit(p){var s=S();if(!s)return null;var r=load(),ex=mtFind(p),id,msg;
+  try{
+    if(ex){id=ex.id;
+      if(id===r.active){var rs=mtApply(s.c,p,s.Gt);s.J();s.rf();msg='گزارش ثبت شد: '+mtFa(rs.added+rs.changed)+' روز به‌روز شد.'}
+      else{var raw=localStorage.getItem(PRE+id),obj=s.qt(raw?JSON.parse(raw):s.ge()),rs2=mtApply(obj,p,s.Gt);localStorage.setItem(PRE+id,JSON.stringify(obj));if(!switchTo(id,true))return null;msg='گزارش ثبت شد: '+mtFa(rs2.added+rs2.changed)+' روز به‌روز شد.'}
+    }else{
+      if(r.list.length>=12){toast('حداکثر ۱۲ حساب می‌شه ساخت');return null}
+      id=uid();var d=s.ge();d.meta.seenGuide=true;d.balance=p.start;d.weeks=[];
+      ['cal','cardMoney'].forEach(function(k){if(s.c[k]!==undefined)d[k]=s.c[k]});
+      mtApply(d,p,s.Gt);
+      localStorage.setItem(PRE+id,JSON.stringify(d));
+      var base=(p.broker||'متاتریدر').replace(/\b(ltd|limited|llc|inc|co)\.?$/i,'').trim().slice(0,18)||'متاتریدر',name=base,k2=2,nm=r.list.map(function(a){return a.name});while(nm.indexOf(name)>=0)name=base+' '+(k2++);
+      r.list.push({id:id,name:name,color:COLORS[r.list.length%COLORS.length],kind:p.kind,mh:mtHash(p)});save(r);
+      if(!switchTo(id,true))return null;msg='حساب «'+name+'» ساخته شد و '+mtFa(p.days.length)+' روز وارد ژورنال شد.'}
+    try{window.__sfxSync&&window.__sfxSync.touch()}catch(e){}render();try{window.dispatchEvent(new Event('sfx-acct'))}catch(e){}
+    return msg}catch(e){toast('ثبت نشد؛ جای ذخیره‌سازی مرورگر پر یا محدوده.');return null}}
+function openMt(){var seen=false;try{seen=!!localStorage.getItem('sfx_mt_seen')}catch(e){}
+  if(seen){mtPickFile();return}
+  var o=sheet('<div class="sfa-h"><h3>گزارش متاتریدر</h3><button class="sfa-x" data-x type="button" aria-label="بستن">✕</button></div><div class="sfa-b"><p class="sfa-note" style="font-size:13.5px;color:var(--text,#eaffee);margin:2px 2px 6px">بدون تایپ و بدون عکس؛ فایل گزارش رو بده تا ژورنالت پر بشه.</p>'+mtGuide()+'<p class="sfa-note">فایل فقط توی گوشی خودت خونده می‌شه و جایی فرستاده نمی‌شه.</p></div><div class="sfa-f"><button class="sfa-btn g" data-x type="button">بعداً</button><button class="sfa-btn" id="mtGo" type="button">انتخاب فایل</button></div>');
+  o.querySelector('#mtGo').addEventListener('click',function(){try{localStorage.setItem('sfx_mt_seen','1')}catch(e){}o._close();mtPickFile()})}
+
+window.SFXAccounts={importMt:openMt,switchTo:switchTo,open:openOverview,render:render,kind:function(){var r=load(),a=r.list.filter(function(x){return x.id===r.active})[0];return a?a.kind:'live'},id:function(){return load().active},setKind:function(k){var r=load(),a=r.list.filter(function(x){return x.id===r.active})[0];if(!a||a.kind===k)return;a.kind=k;save(r);try{window.__sfxSync&&window.__sfxSync.touch()}catch(e){}render();try{window.dispatchEvent(new Event('sfx-acct'))}catch(e){}}};
 })();
 </script>
 
@@ -2194,7 +2303,7 @@ function buildLocal(){
   try{S.J(true)}catch(e){}
   var reg=loadReg(),a=actInfo();
   if(a.last!==reg.active){a={last:reg.active,at:a.last?Date.now():(a.at||0)};lset(ACTK,JSON.stringify(a))}
-  var doc={v:3,act:reg.active,actAt:a.at||0,list:reg.list.map(function(x){return {id:x.id,name:x.name,color:x.color,kind:x.kind}}),j:{}};
+  var doc={v:3,act:reg.active,actAt:a.at||0,list:reg.list.map(function(x){var o={id:x.id,name:x.name,color:x.color,kind:x.kind};if(x.mh)o.mh=x.mh;return o}),j:{}};
   var dl=reg.del||{},dk=Object.keys(dl);if(dk.length){doc.del={};dk.forEach(function(k){doc.del[k]=dl[k]})}
   reg.list.forEach(function(x){var raw=x.id===reg.active?ls(LIVE):ls(PRE+x.id),o=null;try{o=raw?JSON.parse(raw):null}catch(e){}doc.j[x.id]=S.qt(o||S.ge())});
   return doc}
@@ -2205,7 +2314,7 @@ function apply0(doc){
   var keepMeta=S.c&&S.c.meta;
   old.list.forEach(function(x){if(ids.indexOf(x.id)<0){try{localStorage.removeItem(PRE+x.id)}catch(e){}}});
   doc.list.forEach(function(x){if(x.id!==active&&doc.j[x.id])lset(PRE+x.id,JSON.stringify(doc.j[x.id]))});
-  var nreg={active:active,list:doc.list.map(function(x){return {id:x.id,name:x.name,color:x.color,kind:x.kind}})};if(doc.del&&Object.keys(doc.del).length)nreg.del=doc.del;
+  var nreg={active:active,list:doc.list.map(function(x){var o={id:x.id,name:x.name,color:x.color,kind:x.kind};if(x.mh)o.mh=x.mh;return o})};if(doc.del&&Object.keys(doc.del).length)nreg.del=doc.del;
   lset(REG,JSON.stringify(nreg));
   var jn=doc.j[active]||S.ge();if(keepMeta)jn.meta=keepMeta;
   S.c=S.qt(jn);S.J(true);
@@ -3943,11 +4052,12 @@ function openAccts(){
   var r;try{r=JSON.parse(localStorage.getItem('sfx_accts_v1')||'null')}catch(e){r=null}
   if(!r||!Array.isArray(r.list)||!r.list.length)r={active:'a1',list:[{id:'a1',name:'حساب اصلی',color:'#1F7A4D',kind:'live'}]};
   var h=r.list.map(function(x){var w=acctSummary(x.id,x.id===r.active),pc=w&&w.bal0>0?(w.net/w.bal0*100):0;
-    return '<button class="v3-ac'+(x.id===r.active?' on':'')+'" data-v3="go" data-id="'+esc(x.id)+'" style="--c:'+esc(x.color)+'"><i></i><span class="m"><b>'+esc(x.name)+'</b><small>'+esc(KINDS[x.kind]||'')+(x.id===r.active?' · فعال':'')+'</small></span><span class="n"><b>'+(w?money(w.bal):'—')+'</b><small class="'+cls(pc)+'">'+(w?pct(pc):'')+'</small></span></button>'}).join('')+'<button class="v3-add" data-v3="new">+ حساب جدید</button><p class="v3-note" style="text-align:center;margin-top:14px">هر حساب آمار، هفته‌ها و تنظیمات خودش رو داره؛ برای بکتست و پراپ حساب جدا بساز.</p>';
+    return '<button class="v3-ac'+(x.id===r.active?' on':'')+'" data-v3="go" data-id="'+esc(x.id)+'" style="--c:'+esc(x.color)+'"><i></i><span class="m"><b>'+esc(x.name)+'</b><small>'+esc(KINDS[x.kind]||'')+(x.mh?' · متصل به گزارش':'')+(x.id===r.active?' · فعال':'')+'</small></span><span class="n"><b>'+(w?money(w.bal):'—')+'</b><small class="'+cls(pc)+'">'+(w?pct(pc):'')+'</small></span></button>'}).join('')+'<button class="v3-add" data-v3="new">+ حساب جدید</button><button class="v3-add" data-v3="mt" style="margin-top:8px;border-style:solid;border-color:var(--ac,#0A4FD0);color:var(--ac,#0A4FD0);font-weight:800">+ گزارش متاتریدر</button><p class="v3-note" style="text-align:center;margin-top:14px">هر حساب آمار، هفته‌ها و تنظیمات خودش رو داره؛ برای بکتست و پراپ حساب جدا بساز.</p>';
   var o=sheet('حساب‌های ژورنال',h,'<button class="v3-btn g" data-v3="edit">ویرایش حساب فعال</button><button class="v3-btn g" data-v3="ov">مقایسه حساب‌ها</button>');
   o.addEventListener('click',function(e){var b=e.target.closest('[data-v3]');if(!b)return;var k=b.getAttribute('data-v3');
     if(k==='go'){o._close();if(window.SFXAccounts)window.SFXAccounts.switchTo(b.getAttribute('data-id'));setTimeout(render,200)}
     if(k==='new'){o._close();var ad=document.querySelector('#acctChips [data-add]');if(ad)ad.click()}
+    if(k==='mt'){o._close();if(window.SFXAccounts&&window.SFXAccounts.importMt)window.SFXAccounts.importMt()}
     if(k==='edit'){o._close();var on=document.querySelector('#acctChips .sfa-chip.on');if(on)on.click()}
     if(k==='ov'){o._close();if(window.SFXAccounts)window.SFXAccounts.open()}})}
 /* ---------- آمار ---------- */
