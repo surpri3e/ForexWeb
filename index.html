@@ -385,7 +385,7 @@ function build(){
   $('drawer').addEventListener('click',function(e){
     if(e.target.classList.contains('dr-ov')){closeDrawer();return;}
     var b=e.target.closest('.mi');if(!b)return;
-    if(b.id==='miChart'){closeDrawer();var ok='';try{ok=localStorage.getItem('sfx_admin')||''}catch(x){}if(ok)location.href='/chart';else toast('چارت زنده به‌زودی فعال می‌شه 📈');return;}
+    if(b.id==='miChart'){closeDrawer();var ok='';try{ok=localStorage.getItem('sfx_admin')||''}catch(x){}if(ok)location.href='/chart';else toast('چارت زنده به‌زودی فعال می‌شه');return;}
     if(b.id==='miMsg'){closeDrawer();openInbox();return;}
     if(b.id==='miDonate'){closeDrawer();if(window.SFXSupport)window.SFXSupport.openDonate();return;}
     if(b.id==='miSupport'){closeDrawer();if(window.SFXSupport)window.SFXSupport.openSupport();return;}

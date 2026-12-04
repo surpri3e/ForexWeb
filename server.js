@@ -26,6 +26,23 @@ import { ensureSchema, getAuth, sql, tokenFresh, startMirror, dbState, dbx, spli
 import { loadAiConfig, loadAiUsage } from './lib/aicore.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// شبکهٔ ایمنی ۱: خطای ناهمزمان هر مسیر (مثلا قطع بودن دیتابیس) به جای افتادن سرور، پاسخ ۵۰۰ می‌شه.
+// Express نسخهٔ ۴ خطای async رو خودش نمی‌گیره؛ اینجا نتیجهٔ هر هندلر رو می‌گیریم و به next می‌دیم.
+try {
+  const { default: Layer } = await import('express/lib/router/layer.js');
+  if (Layer && Layer.prototype && !Layer.prototype.__sfxAsync) {
+    Layer.prototype.handle_request = function (req, res, next) {
+      const fn = this.handle;
+      if (fn.length > 3) return next();
+      try { const r = fn(req, res, next); if (r && typeof r.catch === 'function') r.catch(next); } catch (e) { next(e); }
+    };
+    Layer.prototype.__sfxAsync = true;
+  }
+} catch (e) { console.error('async guard skipped:', e && e.message); }
+// شبکهٔ ایمنی ۲: هر وعدهٔ ردشده یا خطای بیرون از مسیرها (ربات، تایمرها) فقط لاگ می‌شه و پروسه نمی‌میره.
+process.on('unhandledRejection', (e) => console.error('unhandledRejection:', e && (e.stack || e.message) || e));
+process.on('uncaughtException', (e) => console.error('uncaughtException:', e && (e.stack || e.message) || e));
+
 const app = express();
 app.set('trust proxy', 1); // Render sits behind a proxy (correct client IP)
 app.disable('x-powered-by');
