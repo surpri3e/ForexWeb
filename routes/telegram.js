@@ -33,6 +33,7 @@ const secret = () => crypto.createHash('sha256').update('wh:' + token()).digest(
 let BOT_USER = process.env.TELEGRAM_BOT_USERNAME || '';
 export const botUsername = () => BOT_USER;
 
+const ALLOWED = ['message', 'callback_query', 'my_chat_member', 'chat_member'];
 async function api(method, body) {
   const r = await fetch(`https://api.telegram.org/bot${token()}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) });
   const j = await r.json().catch(() => ({}));
@@ -241,7 +242,7 @@ export async function setupTelegram() {
   await step('getMe', async () => { const me = await api('getMe', {}); if (me && me.username) { BOT_USER = me.username; setBrand(me.username); } });
   try { startRatesWarmer(); } catch (e) { /* ignore */ }
   try { startOfflineSync(); } catch (e) { /* ignore */ }
-  await step('setWebhook', () => api('setWebhook', { url: baseUrl() + '/api/telegram/webhook', secret_token: secret(), allowed_updates: ['message', 'callback_query', 'my_chat_member'] }));
+  await step('setWebhook', () => api('setWebhook', { url: baseUrl() + '/api/telegram/webhook', secret_token: secret(), allowed_updates: ALLOWED }));
   if (!healTimer) { healTimer = setInterval(healWebhook, 10 * 60 * 1000); if (healTimer.unref) healTimer.unref(); }
   try { await Promise.race([groupsSvc.loadSettings(), new Promise((r) => setTimeout(r, 15000))]); } catch (e) { console.error('groups settings load failed:', e && e.message); }
   try { await loadWords(); await loadLimits(); } catch (e) { console.error('words/limits load failed:', e && e.message); }
@@ -308,7 +309,7 @@ router.post('/webhook', express.json({ limit: '200kb' }), (req, res) => {
   res.sendStatus(200);
   const u = req.body || {};
   if (u.update_id != null) { if (seenUpd.has(u.update_id)) return; seenUpd.add(u.update_id); if (seenUpd.size > 600) seenUpd.delete(seenUpd.values().next().value); } // تلگرام گاهی یک آپدیت رو دوباره می‌فرسته
-  const from = (u.message && u.message.from) || (u.callback_query && u.callback_query.from) || (u.my_chat_member && u.my_chat_member.from);
+  const from = (u.message && u.message.from) || (u.callback_query && u.callback_query.from) || (u.my_chat_member && u.my_chat_member.from) || (u.chat_member && u.chat_member.from);
   if (!from) return;
   hook.hits++; hook.lastAt = Date.now();
   console.log('tg update', Object.keys(u).filter((k) => k !== 'update_id').join(','), 'from', from.id, u.message && u.message.chat ? u.message.chat.type : '');
@@ -326,7 +327,7 @@ router.get('/diag', async (req, res) => {
   if (!token()) return res.json(out);
   try { const me = await api('getMe', {}); out.getMe = { ok: true, username: me.username }; } catch (e) { out.getMe = { ok: false, error: String(e.message) }; }
   try {
-    if (req.query.fix === '1') { await api('setWebhook', { url: out.expectedUrl, secret_token: secret(), allowed_updates: ['message', 'callback_query', 'my_chat_member'] }); out.fixed = true; }
+    if (req.query.fix === '1') { await api('setWebhook', { url: out.expectedUrl, secret_token: secret(), allowed_updates: ALLOWED }); out.fixed = true; }
     const w = await api('getWebhookInfo', {});
     out.webhook = { url: w.url, urlMatches: w.url === out.expectedUrl, pending: w.pending_update_count, lastErrorMessage: w.last_error_message || null, lastErrorSecondsAgo: w.last_error_date ? Math.round(Date.now() / 1000 - w.last_error_date) : null, maxConnections: w.max_connections };
   } catch (e) { out.webhook = { error: String(e.message) }; }
@@ -338,7 +339,7 @@ let lastForce = 0;
 async function forceWebhook() {
   if (!token() || Date.now() - lastForce < 30000) return;
   lastForce = Date.now();
-  try { await api('setWebhook', { url: baseUrl() + '/api/telegram/webhook', secret_token: secret(), allowed_updates: ['message', 'callback_query', 'my_chat_member'] }); console.log('webhook re-registered after rejected request'); }
+  try { await api('setWebhook', { url: baseUrl() + '/api/telegram/webhook', secret_token: secret(), allowed_updates: ALLOWED }); console.log('webhook re-registered after rejected request'); }
   catch (e) { console.error('webhook re-register failed:', e && e.message); }
 }
 // اگه وب‌هوک یه جای دیگه افتاد یا پاک شد، خودش دوباره ثبتش می‌کنه
@@ -348,9 +349,11 @@ async function healWebhook() {
   try {
     const w = await api('getWebhookInfo', {});
     const want = baseUrl() + '/api/telegram/webhook';
-    if (w.url !== want || /401|Unauthorized/i.test(String(w.last_error_message || ''))) {
+    const haveAu = Array.isArray(w.allowed_updates) ? w.allowed_updates : [];
+    const auOk = ALLOWED.every((x) => haveAu.includes(x));
+    if (w.url !== want || !auOk || /401|Unauthorized/i.test(String(w.last_error_message || ''))) {
       console.error('webhook heal: was', w.url || '(none)', 'err:', w.last_error_message || '-');
-      await api('setWebhook', { url: want, secret_token: secret(), allowed_updates: ['message', 'callback_query', 'my_chat_member'] });
+      await api('setWebhook', { url: want, secret_token: secret(), allowed_updates: ALLOWED });
     }
   } catch (e) { console.error('webhook heal failed:', e && e.message); }
 }
