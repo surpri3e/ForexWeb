@@ -60,7 +60,7 @@
   function skipEl(e) { return e && (SKIP[e.nodeName] || (e.closest && e.closest('[data-sfx-skip],[contenteditable="true"]'))); }
   function txt(n) {
     var p = n.parentNode; if (p && (SKIP[p.nodeName] || (p.closest && p.closest('[data-sfx-skip],[contenteditable="true"]')))) return;
-    var v = n.nodeValue, t = tr(v); if (t !== v) n.nodeValue = t;
+    var v = n.nodeValue, t = tr(v); if (t !== v) { if (HAS.test(v) && !/[A-Za-z0-9]/.test(v) && /^\s*[a-z]/.test(t)) t = t.replace(/[a-z]/, function (c) { return c.toUpperCase(); }); n.nodeValue = t; }
   }
   function attrs(e) {
     if (!e.getAttribute) return;
@@ -97,6 +97,7 @@
   function posFlip(w) { if (w === 'left') return 'right'; if (w === 'right') return 'left'; var m = /^(-?[\d.]+)%$/.exec(w); if (m) return (100 - m[1]) + '%'; return w; }
   function swap4(vals) { return vals.length === 4 ? [vals[0], vals[3], vals[2], vals[1]] : vals; }
   var SIDE = { 'left': 'right', 'right': 'left' };
+  var ltrRule = false, curSel = '';
   function mirrorDecl(n, v) {
     var ln = n.toLowerCase(), vs, i;
     if (ln === 'left' || ln === 'right') return [[SIDE[ln], v]];
@@ -109,6 +110,8 @@
       for (i = 0; i < halves.length; i++) { vs = words(halves[i]); if (vs.length === 1) outH.push(vs[0]); else if (vs.length === 2) outH.push(vs[1] + ' ' + vs[0]); else if (vs.length === 3) outH.push(vs[1] + ' ' + vs[0] + ' ' + vs[1] + ' ' + vs[2]); else if (vs.length === 4) outH.push(vs[1] + ' ' + vs[0] + ' ' + vs[3] + ' ' + vs[2]); else outH.push(halves[i]); }
       return [[n, outH.join(' / ')]];
     }
+    if ((ln === 'text-align') && /(^|[\s,>+~(])(input|textarea|select)\b|placeholder/i.test(curSel)) { var tv = v.trim().toLowerCase(); if (tv === 'right' || tv === 'left') return [[n, 'left']]; return null; } // فیلدها در انگلیسی همیشه از چپ
+    if ((ltrRule || /\[dir=["']?ltr/i.test(curSel)) && (ln === 'text-align' || ln === 'text-align-last')) return null; // محتوای ذاتا چپ‌به‌راست (عددها، لاتین) آینه نمی‌شه
     if (ln === 'text-align' || ln === 'text-align-last' || ln === 'float' || ln === 'clear') { var t = v.trim().toLowerCase(); if (t === 'left' || t === 'right') return [[n, SIDE[t]]]; return null; }
     if (ln === 'direction') { if (/^rtl$/i.test(v.trim())) return [[n, 'ltr']]; return null; }
     if (ln === 'transform' || ln === 'translate') { var nv = flipX(v); return nv !== v ? [[n, nv]] : null; }
@@ -126,6 +129,8 @@
   function mirrorStyleRule(r) {
     var t = r.style && r.style.cssText; if (!t) return;
     var ds = parseDecls(t), out = [], ch = false, i, j, mm;
+    curSel = r.selectorText || '';
+    ltrRule = false; for (i = 0; i < ds.length; i++) if (/^direction$/i.test(ds[i][0]) && /^ltr$/i.test(ds[i][1].trim())) ltrRule = true;
     for (i = 0; i < ds.length; i++) {
       var d = ds[i]; mm = null; try { mm = mirrorDecl(d[0], d[1]); } catch (e) { mm = null; }
       if (mm) { ch = true; for (j = 0; j < mm.length; j++) out.push([mm[j][0], mm[j][1], d[2]]); } else out.push(d);

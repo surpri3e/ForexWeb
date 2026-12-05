@@ -16,7 +16,7 @@ function btn(){
   document.body.appendChild(b);
 }
 document.addEventListener('DOMContentLoaded',btn);
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-sfx-lang]');if(t){e.preventDefault();var v=t.getAttribute('data-sfx-lang');if(v!==L)window.SFXLang.set(v)}});
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-sfx-set]');if(t){e.preventDefault();var v=t.getAttribute('data-sfx-set');if(v!==L)window.SFXLang.set(v)}});
 if(L!=='en')return;
 de.lang='en';de.dir='ltr';de.setAttribute('data-sfx-lang','en');
 document.write('<style>html[data-sfx-lang=en]:not(.sfx-lr) body{visibility:hidden}</style>');
@@ -1132,7 +1132,7 @@ window.SFXWall={check:check};
     </div>
         <div class="card" id="langCard">
       <div class="ctitle"><span>زبان</span></div>
-      <div class="chips" id="langChips"><button class="chip" type="button" data-sfx-lang="fa" data-sfx-skip>فارسی</button><button class="chip" type="button" data-sfx-lang="en" data-sfx-skip>English</button></div>
+      <div class="chips" id="langChips"><button class="chip" type="button" data-sfx-set="fa" data-sfx-skip>فارسی</button><button class="chip" type="button" data-sfx-set="en" data-sfx-skip>English</button></div>
     </div>
         <div class="card" id="themeCard">
       <div class="ctitle"><span>ظاهر و تم</span></div>
@@ -2756,6 +2756,7 @@ textarea.v3-in{height:auto;min-height:84px;padding:12px 14px;resize:vertical;lin
 .v3-m b.pu{color:var(--ac)}.v3-m b.pd{color:var(--red)}
 .v3-bars{display:flex;flex-direction:column;gap:12px}
 .v3-bar{display:flex;align-items:center;gap:10px;font-size:13px}
+html[data-sfx-lang=en] .v3-bar .n{width:92px!important}
 .v3-bar .n{width:70px;font-weight:600;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .v3-bar .t{flex:1;height:8px;border-radius:999px;background:var(--chip);direction:ltr;overflow:hidden}
 .v3-bar .t i{display:block;height:100%;border-radius:999px;background:var(--ac)}.v3-bar .t i.pd{background:var(--red)}
@@ -5942,7 +5943,7 @@ function loadAds(){fetch(API()+'/api/ads').then(function(r){return r.ok?r.json()
 function init(){mount();if(!root)return;ping();loadAds();setInterval(ping,45000);setInterval(loadAds,5*60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ping()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,400)});else setTimeout(init,400);
 })();</script>
-<script>(function(){try{var l=window.SFXLang?SFXLang.get():'fa';var c=document.querySelector('#langChips [data-sfx-lang="'+l+'"]');if(c)c.classList.add('on')}catch(e){}})();</script>
+<script>(function(){try{var l=window.SFXLang?SFXLang.get():'fa';var c=document.querySelector('#langChips [data-sfx-set="'+l+'"]');if(c)c.classList.add('on')}catch(e){}})();</script>
 </body>
 </html>
 
