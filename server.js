@@ -143,6 +143,7 @@ app.use('/api/sync', writes(400), syncRoutes);
 
 // نصب‌پذیری به‌صورت اپ: manifest و service worker و آیکن‌ها و مدرک اتصال به اپ اندروید
 app.use(pwaRoutes);
+app.use('/lang', cors(), express.static(path.join(__dirname, 'lang'), { maxAge: 0, etag: true })); // فرهنگ لغت و موتور زبان انگلیسی
 app.use('/icons', express.static(path.join(__dirname, 'icons'), { maxAge: '7d' }));
 
 app.get('/healthz', (req, res) => res.json({ ok: true, db: dbState.active === 'p' ? 'main' : 'standby', standby: dbx.s ? (dbState.seeded ? 'ready' : 'syncing') : 'off' }));
