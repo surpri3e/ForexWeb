@@ -9,11 +9,13 @@ var de=document.documentElement;
 function btn(){
   if(document.getElementById('sfxLangBtn'))return;
   var b=document.createElement('button');b.id='sfxLangBtn';b.type='button';b.setAttribute('data-sfx-skip','');
-  b.textContent=L==='en'?'\u0641\u0627\u0631\u0633\u06CC':'EN';
+  var t=L==='en'?'\u0641\u0627\u0631\u0633\u06CC':'EN';
+  b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span></span>';
+  b.lastChild.textContent=t;
   b.setAttribute('aria-label',L==='en'?'\u0641\u0627\u0631\u0633\u06CC':'English');
-  b.style.cssText='position:fixed;top:10px;'+(L==='en'?'right':'left')+':10px;z-index:2147482000;min-width:42px;height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(128,128,128,.4);background:rgba(20,20,20,.55);color:#fff;font:700 12px/1 Vazirmatn,Tahoma,sans-serif;letter-spacing:.3px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';
+  b.style.cssText='position:fixed!important;top:10px!important;bottom:auto!important;'+(L==='en'?'right':'left')+':10px!important;'+(L==='en'?'left':'right')+':auto!important;transform:none!important;z-index:2147482000;display:inline-flex;align-items:center;gap:6px;min-width:56px;height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #fff;background:linear-gradient(135deg,#ffffff 0%,#e4eeff 45%,#9ec1ff 100%);color:#1d4ed8;font:800 12px/1 Vazirmatn,Tahoma,sans-serif;letter-spacing:.4px;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.28),inset 0 1px 0 rgba(255,255,255,.9);-webkit-tap-highlight-color:transparent;touch-action:manipulation';
   b.addEventListener('click',function(){window.SFXLang.set(L==='en'?'fa':'en')});
-  document.body.appendChild(b);
+  (document.documentElement||document.body).appendChild(b);
 }
 document.addEventListener('DOMContentLoaded',btn);
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-sfx-set]');if(t){e.preventDefault();var v=t.getAttribute('data-sfx-set');if(v!==L)window.SFXLang.set(v)}});
