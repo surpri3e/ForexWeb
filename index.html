@@ -4043,17 +4043,17 @@ function openTrade(pos,parent){
   var days=[],showW={},cw0=curWeek(a);[cw0,cw0-1,S.c.weeks.length-1,pos.wi].forEach(function(x){if(x>=0)showW[x]=1});a.days.forEach(function(d){if(showW[d.wi])days.push(d)});
   var needT=!edit&&!todayPos(a),tdy=todayYmd(),tdn=y2d(tdy.y,tdy.m,tdy.d),selT=needT&&!given;
   var dayOpts=(needT?'<option value="T"'+(selT?' selected':'')+'>امروز · '+DNA[wdn(tdn)]+' '+esc(dtLabel(tdy))+'</option>':'')+days.slice().reverse().map(function(d){return '<option value="'+d.wi+'_'+d.di+'"'+(!selT&&d.wi===pos.wi&&d.di===pos.di?' selected':'')+'>'+DN[d.di]+' '+esc(dtLabel(d.dt))+' · هفته '+(d.wi+1)+'</option>'}).join('');
-  var html=
-   '<label class="v3-l" for="v3day" style="margin-top:4px">روز</label><select id="v3day" class="v3-in"'+(edit?' disabled':'')+'>'+dayOpts+'</select>'+
-   '<span class="v3-l">نتیجه</span><div class="v3-seg" id="v3r"><button data-r="TP">TP</button><button data-r="SL">SL</button><button data-r="BE">BE</button></div>'+
-   '<span class="v3-l">نماد</span><div class="v3-chips" id="v3p" dir="ltr">'+pairs.map(function(p){return '<button class="v3-chip" data-p="'+esc(p)+'">'+esc(p)+'</button>'}).join('')+'</div><input id="v3pc" class="v3-in" dir="ltr" maxlength="12" placeholder="یا نماد دیگه، مثلاً USDJPY" style="margin-top:10px;text-transform:uppercase">'+
-   '<div class="v3-row2" style="margin-top:6px"><div><label class="v3-l" for="v3f">کارمزد (اختیاری)</label><input id="v3f" class="v3-in" dir="ltr" inputmode="decimal" placeholder="0.00"></div><div></div></div>'+
+  var html='<div class="v3-fg">'+
+   '<label class="v3-l" for="v3day">روز</label><select id="v3day" class="v3-in"'+(edit?' disabled':'')+'>'+dayOpts+'</select>'+
+   '<span class="v3-l">نتیجه</span><div class="v3-seg" id="v3r"><button data-r="TP">TP</button><button data-r="SL">SL</button><button data-r="BE">BE</button></div></div>'+
+   '<div class="v3-fg"><span class="v3-l">نماد</span><div class="v3-chips" id="v3p" dir="ltr">'+pairs.map(function(p){return '<button class="v3-chip" data-p="'+esc(p)+'">'+esc(p)+'</button>'}).join('')+'</div><input id="v3pc" class="v3-in" dir="ltr" maxlength="12" placeholder="یا نماد دیگه، مثلاً USDJPY" style="margin-top:10px;text-transform:uppercase"></div>'+
+   '<div class="v3-fg"><div class="v3-row2" style="margin-top:0"><div><label class="v3-l" for="v3f" style="margin-top:0">کارمزد (اختیاری)</label><input id="v3f" class="v3-in" dir="ltr" inputmode="decimal" placeholder="0.00"></div><div></div></div>'+
    '<span class="v3-l">سشن</span><div class="v3-seg s" id="v3s"><button data-s="a">آسیا</button><button data-s="l">لندن</button><button data-s="n">نیویورک</button></div>'+
-   '<div class="v3-row2"><div><label class="v3-l" for="v3h">ساعت</label><input id="v3h" class="v3-in" type="time" dir="ltr"></div><div></div></div>'+
-   '<span class="v3-l">برچسب رفتاری</span><div class="v3-chips" id="v3tags">'+TAGS.map(function(g){return '<button class="v3-chip" data-g="'+esc(g)+'">'+esc(g)+'</button>'}).join('')+'</div><input id="v3g" class="v3-in" maxlength="20" placeholder="یادداشت کوتاه (تا ۲۰ حرف)" style="margin-top:10px">'+
-   '<span class="v3-l">استراتژی (ستاپ)</span><div class="v3-chips" id="v3sup">'+S.c.setups.map(function(g){return '<button class="v3-chip" data-y="'+esc(g)+'">'+esc(g)+'</button>'}).join('')+'</div><input id="v3y" class="v3-in" maxlength="24" placeholder="'+(S.c.setups.length?'یا استراتژی جدید':'اسم استراتژی، مثلاً ORB')+'" style="margin-top:10px">'+
-   '<div class="v3-row2" style="margin-top:6px"><div><label class="v3-l" for="v3z">حجم (لات)</label><input id="v3z" class="v3-in" dir="ltr" inputmode="decimal" placeholder="0.10"></div><div style="display:flex;align-items:flex-end"><button class="v3-ghost" style="margin:0;height:48px" data-v3="lotc">محاسبه لات</button></div></div>'+
-   '<span class="v3-l">عکس چارت</span><div id="v3img" class="v3-imgbox"></div><input type="file" id="v3file" accept="image/*" hidden>';
+   '<div class="v3-row2"><div><label class="v3-l" for="v3h">ساعت</label><input id="v3h" class="v3-in" type="time" dir="ltr"></div><div></div></div></div>'+
+   '<div class="v3-fg"><span class="v3-l" style="margin-top:0">برچسب رفتاری</span><div class="v3-chips" id="v3tags">'+TAGS.map(function(g){return '<button class="v3-chip" data-g="'+esc(g)+'">'+esc(g)+'</button>'}).join('')+'</div><input id="v3g" class="v3-in" maxlength="20" placeholder="یادداشت کوتاه (تا ۲۰ حرف)" style="margin-top:10px">'+
+   '<span class="v3-l">استراتژی (ستاپ)</span><div class="v3-chips" id="v3sup">'+S.c.setups.map(function(g){return '<button class="v3-chip" data-y="'+esc(g)+'">'+esc(g)+'</button>'}).join('')+'</div><input id="v3y" class="v3-in" maxlength="24" placeholder="'+(S.c.setups.length?'یا استراتژی جدید':'اسم استراتژی، مثلاً ORB')+'" style="margin-top:10px"></div>'+
+   '<div class="v3-fg"><div class="v3-row2" style="margin-top:0"><div><label class="v3-l" for="v3z" style="margin-top:0">حجم (لات)</label><input id="v3z" class="v3-in" dir="ltr" inputmode="decimal" placeholder="0.10"></div><div style="display:flex;align-items:flex-end"><button class="v3-ghost" style="margin:0;height:48px" data-v3="lotc">محاسبه لات</button></div></div>'+
+   '</div><div class="v3-fg"><span class="v3-l" style="margin-top:0">عکس چارت</span><div id="v3img" class="v3-imgbox"></div><input type="file" id="v3file" accept="image/*" hidden></div>';
   var foot=(edit?'<button class="v3-btn d" data-v3="del" aria-label="حذف معامله">'+ic('trash',18)+'</button>':'')+'<button class="v3-btn" data-v3="save">'+(edit?'ذخیره تغییرات':'ذخیره معامله')+'</button>';
   var o=sheet(edit?'ویرایش معامله':'ثبت معامله',html,foot,true);
   function imgBox(){var bx=$('v3img');if(!bx)return;if(st.i)bx.innerHTML='<button class="v3-thumb" data-v3="vimg" aria-label="نمایش عکس"><img src="'+esc(imgUrl(st.i))+'" alt="چارت معامله"></button><button class="v3-link" data-v3="rimg">حذف عکس</button>';else bx.innerHTML='<button class="v3-ghost" style="margin:0" data-v3="pimg">'+ic('img',18)+'افزودن عکس چارت</button>'}
@@ -4425,6 +4425,7 @@ function openDayEdit(wi,di){
   var cW=(!hasT&&dr.m==='d')?(+dr.tp||0):0,cL=(!hasT&&dr.m==='d')?(+dr.sl||0):0,cB=(!hasT&&dr.m==='d')?(+dr.be||0):0,useCnt=false,adT='w',added=[];
   if(dr.m==='d'){var pw=+dr.dw||0,pl=+dr.dl||0;if(pw>0||(cW>0&&!pl))added.push({t:'w',a:r2(pw),n:Math.max(1,cW)});if(pl>0||(cL>0&&!pw))added.push({t:'l',a:r2(pl),n:Math.max(1,cL)});if(cB>0)added.push({t:'b',a:0,n:cB})}
   var o=sheet(DN[di]+(t?' · '+esc(dtLabel(t)):''),
+   '<button class="v3-btn v3-addt" type="button" data-v3="addt">'+ic('plus',18,2.4)+'ثبت معامله با جزئیات<small>جفت‌ارز، ساعت، سشن، عکس چارت و یادداشت</small></button>'+
    '<div class="v3-card"><h4 style="margin:0 0 6px">بالانس پایان روز</h4><p class="v3-note" style="margin:0 0 8px">بالانس حسابت در پایان همین روز رو بنویس. خالی بذاری خودکار حساب می‌شه.</p>'+
    '<input id="blV" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 10250"><div class="v3-mini" id="blX" style="margin-top:8px"></div></div>'+
    '<div class="v3-card"><h4 style="margin:0 0 6px">ثبت سود و زیان دلار</h4><p class="v3-note" style="margin:0 0 8px">هر پوزیشن یا هر دسته پوزیشن رو جدا اضافه کن؛ جمع سود، جمع زیان و تعداد معامله‌ها خودکار حساب می‌شه و درصد روز هم درمیاد.'+(hasT?' این روز معامله‌های جزئی داره و ثبت دلاری جای نتیجهٔ اون‌ها می‌شینه.':'')+'</p>'+
@@ -4457,6 +4458,7 @@ function openDayEdit(wi,di){
     if(id==='blV'){balTxt=e.target.value.trim();if(balTxt!==''){wTxt='';lTxt='';$('plW').value='';$('plL').value='';cW=cL=cB=0;useCnt=false;added=[];cnt();adList()}pv()}
     if(id==='plW'||id==='plL'){if(id==='plW')wTxt=e.target.value.trim();else lTxt=e.target.value.trim();if(wTxt!==''||lTxt!==''){balTxt='';$('blV').value=''}pv()}});
   o.addEventListener('click',function(e){
+    if(e.target.closest('[data-v3="addt"]')){o._close();openTrade({wi:wi,di:di});return}
     var aty=e.target.closest('#adTy button');if(aty){adT=aty.getAttribute('data-at');[].forEach.call($('adTy').children,function(b){b.classList.toggle('on',b===aty)});$('adA').style.display=$('adAL').style.display=adT==='b'?'none':'';return}
     var adx=e.target.closest('[data-adx]');if(adx){var it=added.splice(+adx.getAttribute('data-adx'),1)[0];if(it){if(it.t==='w'){cW=Math.max(0,cW-it.n);wTxt=r2((numIn(wTxt)||0)-it.a)>0?String(r2((numIn(wTxt)||0)-it.a)):''}else if(it.t==='l'){cL=Math.max(0,cL-it.n);lTxt=r2((numIn(lTxt)||0)-it.a)>0?String(r2((numIn(lTxt)||0)-it.a)):''}else cB=Math.max(0,cB-it.n);useCnt=true;setTot()}return}
     if(e.target.closest('#adGo')){var am=numIn($('adA').value),nn=Math.floor(+$('adN').value.replace(/[^\d]/g,''))||0;
@@ -4850,7 +4852,6 @@ function build(){
   // ناوبری پایین
   var nv=document.querySelector('.nav .in');if(nv){nv.innerHTML=[['journal','ژورنال','book'],['stats','آمار','bars'],['more','بیشتر','dots']].map(function(x){return '<button data-tab="'+x[0]+'">'+ic(x[2],22)+'<span>'+x[1]+'</span></button>'}).join('')}
   // دکمهٔ اصلی
-  var fb=document.createElement('button');fb.className='v3-main-btn';fb.setAttribute('data-v3','add');fb.innerHTML=ic('plus',18,2.4)+'ثبت با جزئیات';document.body.appendChild(fb);
 }
 var MAIN={journal:1,stats:1,more:1};
 function ensureSubs(){[['tab-settings','تنظیمات و ظاهر'],['tab-news','بازار'],['tab-sessions','بازار']].forEach(function(x){var t=$(x[0]);if(!t||t.querySelector('.v3-sub'))return;var d=document.createElement('div');d.className='v3-sub';d.innerHTML='<button class="v3-x" data-tab="more" aria-label="بازگشت">'+ic('back')+'</button><h2>'+x[1]+'</h2>';t.insertBefore(d,t.firstChild);
@@ -6033,6 +6034,33 @@ html[data-theme=light] #cardUi #cardMake{background:linear-gradient(135deg,#0A4F
 .sfx-ads .sl.on{animation:sfxIn .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes sfxIn{0%{filter:blur(5px)}100%{filter:blur(0)}}
 @media (prefers-reduced-motion:reduce){.sfx-live .dot::after,.sfx-sell .ic,.sfx-ads,.sfx-ads::before,.sfx-ads .sl.on>img,.sfx-ads .sl.on::after,.sfx-ads .sl .go,.sfx-ads .sl.on{animation:none!important}.sfx-ads .sl+.sl{transition:none}}
+
+/* ===== v4: form groups, liquid buttons, animated frames ===== */
+.v3-fg{position:relative;margin-top:14px;padding:14px 14px 16px;border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 8px 24px -14px rgba(0,0,0,.5);overflow:hidden;animation:fgIn .5s cubic-bezier(.2,.8,.2,1) both}
+.v3-fg:nth-child(2){animation-delay:.05s}.v3-fg:nth-child(3){animation-delay:.1s}.v3-fg:nth-child(4){animation-delay:.15s}.v3-fg:nth-child(5){animation-delay:.2s}.v3-fg:nth-child(6){animation-delay:.25s}.v3-fg:nth-child(7){animation-delay:.3s}
+.v3-fg::before{content:"";position:absolute;inset-inline-start:0;top:16px;bottom:16px;width:3px;border-radius:3px;background:linear-gradient(180deg,#4aa8ff,#7c5cff);opacity:.8}
+.v3-fg .v3-l:first-child{margin-top:0}
+.v3-fg .v3-row2>div:empty{display:none}
+@keyframes fgIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* no double ring: outer container flat, tiles carry the border */
+#v3r.v3-seg,.v3-seg.s{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#v3r.v3-seg button,.v3-seg.s button{margin:0!important}
+/* liquid */
+.v3-addt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:64px;margin:0 0 14px;border:0;border-radius:20px;color:#fff;font-weight:800;font-size:16px;background:linear-gradient(135deg,#1d6fe8,#5b3df5);overflow:hidden;isolation:isolate}
+.v3-addt{padding:12px 16px;height:auto!important;flex:none!important;color:#fff!important}.v3-addt small{font-size:11.5px;font-weight:500;color:#fff;opacity:.9}.v3-addt svg{margin-bottom:2px}
+.lq{position:relative;overflow:hidden;overflow:clip;isolation:isolate}
+.lq::before,.lq::after{content:"";position:absolute;left:50%;width:240%;aspect-ratio:1;top:56%;margin-left:-120%;border-radius:42%;background:rgba(255,255,255,.13);animation:lqSpin 7s linear infinite;z-index:-1;pointer-events:none}
+.lq::after{top:62%;border-radius:38%;background:rgba(0,30,140,.2);animation-duration:11s;animation-direction:reverse}
+@keyframes lqSpin{to{transform:rotate(360deg)}}
+.lq:active::before,.lq:active::after{top:35%}
+.e-pen.lq{overflow:hidden}.e-pen.lq::before{background:rgba(74,168,255,.28)}.e-pen.lq::after{background:rgba(124,92,255,.26)}.e-pen.lq{box-shadow:0 0 0 1px rgba(74,168,255,.35),0 0 14px -4px rgba(74,168,255,.5)}
+@media (prefers-reduced-motion:reduce){.lq::before,.lq::after,.v3-fg{animation:none!important}}
+/* frames: sheen + lift */
+.v3-card,.e-sc,.e-tile,.e-th,.bn-t,.e-tl2,.a5-card,.stm-r{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.v3-card:active,.e-sc:active,.e-tile:active,.a5-card:active{transform:scale(.985)}
+.v3-card,.e-sc,.a5-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.05),0 10px 28px -16px rgba(0,0,0,.55)}
+.sfx-rv{opacity:0;translate:0 16px;transition:opacity .55s ease,translate .55s cubic-bezier(.2,.8,.2,1)}
+.sfx-rv.in{opacity:1;translate:0 0}
 </style>
 <script id="sfxTopJs">(function(){
 function API(){return String(window.SFX_API||'').replace(/\/+$/,'')}
@@ -6096,6 +6124,14 @@ function init(){mount();if(!root)return;ping();loadAds();setInterval(ping,45000)
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,400)});else setTimeout(init,400);
 })();</script>
 <script>(function(){try{var l=window.SFXLang?SFXLang.get():'fa';var c=document.querySelector('#langChips [data-sfx-set="'+l+'"]');if(c)c.classList.add('on')}catch(e){}})();</script>
+<script id="sfxV4">(function(){try{
+var LQ='.e-pen,.v3-addt,.bn-em button[data-v3="add"],.v3-sheet .v3-btn:not(.d):not(.g):not(.v3-ghost)';
+var RV='.v3-card,.e-sc,.a5-card,.stm-r';
+var io=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.06}):null;
+function scan(r){(r||document).querySelectorAll(LQ).forEach(function(b){if(!b.classList.contains('lq'))b.classList.add('lq')});
+if(!io)return;(r||document).querySelectorAll(RV).forEach(function(c){if(c.__rv)return;c.__rv=1;var b=c.getBoundingClientRect();if(b.top<innerHeight)return;c.classList.add('sfx-rv');io.observe(c)})}
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(scan,80)}).observe(document.documentElement,{childList:true,subtree:true});
+scan()}catch(e){}})();</script>
 </body>
 </html>
 
