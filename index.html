@@ -16,6 +16,13 @@ function btn(){
   b.style.cssText='position:fixed!important;top:10px!important;bottom:auto!important;'+(L==='en'?'right':'left')+':10px!important;'+(L==='en'?'left':'right')+':auto!important;transform:none!important;z-index:2147482000;display:inline-flex;align-items:center;gap:6px;min-width:56px;height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #fff;background:linear-gradient(135deg,#ffffff 0%,#e4eeff 45%,#9ec1ff 100%);color:#1d4ed8;font:800 12px/1 Vazirmatn,Tahoma,sans-serif;letter-spacing:.4px;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.28),inset 0 1px 0 rgba(255,255,255,.9);-webkit-tap-highlight-color:transparent;touch-action:manipulation';
   b.addEventListener('click',function(){window.SFXLang.set(L==='en'?'fa':'en')});
   (document.documentElement||document.body).appendChild(b);
+  /* اگه مرورگر یا وب‌ویوی گوشی fixed رو درست نگه نداره، موقعیت دکمه خودکار به همون ۱۰ پیکسل بالای صفحه برمی‌گرده */
+  var base=10,busy=0;
+  function fix(){try{var r=b.getBoundingClientRect(),vv=window.visualViewport,want=10+(vv?vv.offsetTop:0),d=want-r.top;if(Math.abs(d)>.8){base+=d;b.style.setProperty('top',base+'px','important')}}catch(e){}}
+  function burst(){fix();if(busy)return;busy=1;var n=0;(function f(){fix();if(++n<40)requestAnimationFrame(f);else busy=0})()}
+  ['scroll','touchmove','touchend','resize','orientationchange'].forEach(function(ev){window.addEventListener(ev,burst,{passive:true,capture:true})});
+  try{window.visualViewport.addEventListener('scroll',burst);window.visualViewport.addEventListener('resize',burst)}catch(e){}
+  setInterval(fix,400);
 }
 document.addEventListener('DOMContentLoaded',btn);
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-sfx-set]');if(t){e.preventDefault();var v=t.getAttribute('data-sfx-set');if(v!==L)window.SFXLang.set(v)}});
@@ -2082,11 +2089,40 @@ function mtParse(rep){
   var a=rep.account||{},t=String(a.type||'').toLowerCase();
   var ch=(rep.balance&&Array.isArray(rep.balance.chart)?rep.balance.chart:[]).map(function(p){return Array.isArray(p.y)?+p.y[p.y.length-1]:NaN}).filter(isFinite);
   return {broker:String(a.broker||'').slice(0,40),cur:String(a.currency||'USD').slice(0,6),num:String(a.account==null?'':a.account),
-    kind:/real|live/.test(t)?'live':'demo',days:days,net:net,tp:tp,sl:sl,gw:mtR2(gw),gl:mtR2(gl),start:start,end:mtR2(end),curve:ch}}
+    kind:/real|live/.test(t)?'live':'demo',days:days,net:net,tp:tp,sl:sl,gw:mtR2(gw),gl:mtR2(gl),start:start,end:mtR2(end),curve:ch,stats:mtStats(rep,tp,sl,days)}}
+/* آمار تکمیلی که خود گزارش متاتریدر نشون می‌ده (لانگ/شورت، برد و باخت پشت‌سرهم، شارپ، دراودان، جفت‌ارزها) */
+function mtN(v,lo,hi){v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):null}
+function mtAt(a,i){return Array.isArray(a)?a[i]:null}
+function mtSyms(r){var m={};
+  function eat(arr,key){if(!Array.isArray(arr))return;arr.forEach(function(e){var n,v;
+    if(Array.isArray(e)){n=e[0];v=e[1]}else if(e&&typeof e==='object'){n=e.symbol||e.name||e.x;v=e.value!=null?e.value:(Array.isArray(e.y)?e.y[0]:e.y)}else return;
+    n=String(n==null?'':n).replace(/[^\w.#-]/g,'').slice(0,14);v=mtN(v,-1e9,1e9);if(!n||v==null)return;(m[n]=m[n]||{n:n})[key]=Math.round(v*100)/100})}
+  var si=r.symbolIndicators||{};eat(si.profit_factor,'pf');eat(si.netto_profit,'net');eat(si.fees,'fee');
+  var tt=r.symbolsTotal&&r.symbolsTotal.total;if(Array.isArray(tt))tt.forEach(function(e){if(!Array.isArray(e))return;var n=String(e[0]==null?'':e[0]).replace(/[^\w.#-]/g,'').slice(0,14),c=mtN(e[2],0,1e7);if(!n||c==null)return;(m[n]=m[n]||{n:n}).cnt=Math.round(c);if(m[n].net==null){var nv=mtN(e[1],-1e9,1e9);if(nv!=null)m[n].net=Math.round(nv*100)/100}});
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(x,y){return Math.abs(y.net||0)-Math.abs(x.net||0)}).slice(0,10)}
+function mtStats(r,tp,sl,days){
+  var ls=r.longShortIndicators||{},ri=r.risksIndicators||{},si=r.summaryIndicators||{},pt=r.profitTotal||{};
+  function side(i){return {n:mtN(mtAt(ls.trades,i),0,1e7),w:mtN(mtAt(ls.win_trades,i),0,1e7),net:mtN(mtAt(ls.netto_pl,i),-1e9,1e9),avg:mtN(mtAt(ls.average_pl,i),-1e9,1e9),cm:mtN(mtAt(ls.commissions,i),-1e9,1e9)}}
+  var L=side(0),Sh=side(1),tr=(L.n||0)+(Sh.n||0),wt=(L.w||0)+(Sh.w||0);
+  if(!tr){tr=tp+sl;wt=tp}
+  var st={v:1,at:Date.now(),tr:Math.round(tr),wt:Math.round(wt),L:L,S:Sh,
+    cw:mtN(mtAt(ri.max_consecutive_trades,0),0,1e5),cl:mtN(mtAt(ri.max_consecutive_trades,1),0,1e5),
+    mw:mtN(mtAt(ri.max_consecutive_profit,0),0,1e9),ml:mtN(mtAt(ri.max_consecutive_profit,1),-1e9,1e9),
+    bt:mtN(mtAt(ri.profit,0),-1e9,1e9),wr:mtN(mtAt(ri.profit,1),-1e9,1e9),
+    pf:mtN(si.profit_factor,0,1e6),sh:mtN(si.sharp_ratio,-1e3,1e3),rf:mtN(si.recovery_factor,-1e6,1e6),
+    dd:mtN(si.drawdown,0,10),dl:mtN(si.deposit_load,0,1e3),tw:mtN(si.trades_per_week,0,1e5),ht:mtN(si.hold_time,0,1e9),
+    gp:mtN(pt.profit_gross,-1e9,1e9),gl:mtN(pt.loss_gross,-1e9,1e9),sw:mtN(pt.profit_swap,-1e9,1e9),cm:mtN(pt.loss_commission,-1e9,1e9),
+    gain:mtN(r.summary&&r.summary.gain,-100,1e4),
+    ap:mtN(r.risksMfeMaeMoney&&r.risksMfeMaeMoney.max_avg_profit,-1e9,1e9),al:mtN(r.risksMfeMaeMoney&&r.risksMfeMaeMoney.min_avg_loss,-1e9,1e9),
+    mfe:mtN(r.risksMfeMaeMoney&&r.risksMfeMaeMoney.max_avg_mfe,-1e9,1e9),mae:mtN(r.risksMfeMaeMoney&&r.risksMfeMaeMoney.min_avg_mae,-1e9,1e9),
+    sym:mtSyms(r)};
+  if(days&&days.length){st.from=days[0].k;st.to=days[days.length-1].k}
+  return st}
 function mtHash(p){var s=String(p.num)+'|'+String(p.broker).toLowerCase(),h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)+s.length.toString(36)}
 /* روزها رو توی هفته‌های ژورنال می‌ذاره؛ روز موجود با عدد گزارش جایگزین می‌شه (یادداشتش می‌مونه) */
 function mtApply(c,p,Gt){
   var cr=c.mk==='cr',added=0,changed=0,same=0;
+  if(p.stats)c.mts=p.stats;
   function dayShape(dt){return {tp:0,sl:0,be:0,date:dt,note:'',m:'a',v:'',t:[],u:0}}
   p.days.forEach(function(x){
     var dt=new Date(x.y,x.m-1,x.d),wd=dt.getDay(),back=cr?(wd+1)%7:(wd+6)%7,st=new Date(x.y,x.m-1,x.d-back),
@@ -2128,6 +2164,12 @@ function mtFail(t){var o=sheet('<div class="sfa-h"><h3>گزارش متاترید
   o.querySelector('#mtAgain').addEventListener('click',function(){o._close();mtPickFile()})}
 function mtGuide(){return '<div class="mt-step"><i>1</i><span>توی متاتریدر اندروید، گزارش حساب رو برای بازهٔ دلخواه بگیر و به‌صورت فایل ذخیره یا اشتراک‌گذاری کن.</span></div><div class="mt-step"><i>2</i><span>همین‌جا فایل رو انتخاب کن و نتیجه رو ببین.</span></div><div class="mt-step"><i>3</i><span>یه بار «ثبت» رو بزن؛ همهٔ روزها خودکار وارد ژورنال می‌شن.</span></div>'}
 function mtFind(p){var r=load(),h=mtHash(p);return r.list.filter(function(a){return a.mh===h})[0]||null}
+function mtExtra(p){var x=p.stats;if(!x)return '';
+  function t(l,v){return '<div class="mt-t"><small>'+l+'</small><b>'+v+'</b></div>'}
+  var h=t('تعداد معامله',mtFa(x.tr||0));
+  if(x.cw!=null||x.cl!=null){h+=t('بیشترین برد پشت‌سرهم',mtFa(x.cw||0))+t('بیشترین باخت پشت‌سرهم',mtFa(x.cl||0))}
+  if(x.dd!=null&&x.dd>0)h+=t('حداکثر دراودان',mtFa((x.dd*100).toFixed(1))+'٪');
+  return h}
 function mtPreview(p){var s=S();if(!s)return;var r=load(),ex=mtFind(p),upd=null;
   if(ex){var act=ex.id===r.active;try{var cc;if(act)cc=JSON.parse(JSON.stringify(s.c));else{var raw=localStorage.getItem(PRE+ex.id);cc=s.qt(raw?JSON.parse(raw):s.ge())}upd=mtApply(cc,p,s.Gt)}catch(e){upd=null}}
   var wr=(p.tp+p.sl)?Math.round(p.tp/(p.tp+p.sl)*100):0,pf=p.gl>0?(p.gw/p.gl).toFixed(2):'—';
@@ -2137,7 +2179,7 @@ function mtPreview(p){var s=S();if(!s)return;var r=load(),ex=mtFind(p),upd=null;
   var o=sheet('<div class="sfa-h"><h3>گزارش متاتریدر</h3><button class="sfa-x" data-x type="button" aria-label="بستن">✕</button></div><div class="sfa-b">'+
     '<div class="mt-hero"><div><b>'+esc(p.broker||'حساب متاتریدر')+'</b><small>'+(p.kind==='live'?'ریل':'دمو')+' · شمارهٔ حساب ••••'+esc(p.num.slice(-4))+'</small></div></div>'+st+
     mtCurve(p.curve)+
-    '<div class="mt-grid"><div class="mt-t"><small>سود خالص</small><b class="'+(p.net>0?'sfa-pos':p.net<0?'sfa-neg':'')+'">'+(p.net>0?'+':'')+fmt(p.net)+'</b></div><div class="mt-t"><small>بالانس فعلی</small><b>'+fmt(p.end)+'</b></div><div class="mt-t"><small>نرخ برد</small><b>'+mtFa(wr)+'٪</b></div><div class="mt-t"><small>ضریب سود</small><b>'+pf+'</b></div></div>'+
+    '<div class="mt-grid"><div class="mt-t"><small>سود خالص</small><b class="'+(p.net>0?'sfa-pos':p.net<0?'sfa-neg':'')+'">'+(p.net>0?'+':'')+fmt(p.net)+'</b></div><div class="mt-t"><small>بالانس فعلی</small><b>'+fmt(p.end)+'</b></div><div class="mt-t"><small>نرخ برد</small><b>'+mtFa(wr)+'٪</b></div><div class="mt-t"><small>ضریب سود</small><b>'+pf+'</b></div>'+mtExtra(p)+'</div>'+
     '<div class="mt-days">'+rows+'</div>'+info+'</div>'+
     '<div class="sfa-f"><button class="sfa-btn g" data-x type="button">انصراف</button><button class="sfa-btn" id="mtOk" type="button">ثبت در ژورنال</button></div>');
   o.querySelector('#mtOk').addEventListener('click',function(){var b=this;b.disabled=true;var res=mtCommit(p);if(res){o._close();toast(res)}else b.disabled=false})}
@@ -3351,6 +3393,8 @@ html:not([data-theme=light]) .v3-ib{color:var(--text)}
 .bn-bal .bn-n small{font-size:20px;font-weight:600;opacity:.7}
 .bn-bal .bn-pc{position:absolute;top:14px;left:14px;background:var(--lime);color:var(--limeink);border-radius:12px;padding:4px 10px;font-size:12px;font-weight:800;direction:ltr}
 .bn-bal .bn-pc.pd{background:#FFD9D2;color:#8E2B1E}
+html[data-sfx-lang=en] .bn-bal .bn-n{text-align:start!important}
+html[data-sfx-lang=en] .bn-bal .bn-pc{white-space:nowrap}
 .bn-bal .e-sp{position:absolute;left:0;right:0;bottom:0;width:100%;height:58px;opacity:.95}
 .bn-bal .e-sp .dt{fill:var(--hero)}
 .bn-kv{display:flex;gap:16px;margin-top:8px;position:relative;z-index:1}
@@ -4104,6 +4148,43 @@ function agg(a,days){
   return r}
 function bars(rows,fmtv){var mx=Math.max.apply(null,rows.map(function(x){return Math.abs(x.v)}).concat([0.0001]));return '<div class="v3-bars">'+rows.map(function(x){return '<div class="v3-bar"><span class="n">'+esc(x.n)+'</span><span class="t"><i class="'+(x.v<0?'pd':'')+'" style="width:'+Math.max(4,Math.abs(x.v)/mx*100)+'%"></i></span><span class="v '+cls(x.v)+'">'+fmtv(x.v)+'</span></div>'}).join('')+'</div>'}
 function chartSvg(s){return sparkSvg(s,350,130).replace('class="v3-spark"','class="v3-chart"')}
+function mtDur(sec){sec=Math.round(+sec||0);if(sec<=0)return '—';if(sec<60)return sec+' ثانیه';var mi=Math.round(sec/60);if(mi<60)return mi+' دقیقه';var h=Math.floor(mi/60);mi%=60;if(h<48)return h+' ساعت'+(mi?' '+mi+' دقیقه':'');return Math.round(h/24)+' روز'}
+function mtCard(){var x=S.c.mts;if(!x||!(x.tr>0||x.pf!=null))return '';
+  function n2(v){return v==null?'—':(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})}
+  function mn(v){return v==null?'—':money(v,1)}
+  var t=[];
+  t.push(m('تعداد معامله',x.tr+' ('+x.wt+' برد)'));
+  t.push(m('نرخ برد',x.tr?Math.round(x.wt/x.tr*100)+'%':'—'));
+  if(x.cw!=null)t.push(m('بیشترین برد پشت‌سرهم',x.cw,'pu'));
+  if(x.cl!=null)t.push(m('بیشترین باخت پشت‌سرهم',x.cl,x.cl>2?'pd':''));
+  if(x.mw!=null&&x.mw>0)t.push(m('بیشترین سود پشت‌سرهم',mn(x.mw),'pu'));
+  if(x.ml!=null&&x.ml!==0)t.push(m('بیشترین ضرر پشت‌سرهم',mn(-Math.abs(x.ml)),'pd'));
+  if(x.bt!=null&&x.bt!==0)t.push(m('بهترین معامله',mn(x.bt),'pu'));
+  if(x.wr!=null&&x.wr!==0)t.push(m('بدترین معامله',mn(-Math.abs(x.wr)),'pd'));
+  if(x.gain!=null&&x.gain!==0)t.push(m('رشد حساب',(x.gain>0?'+':'')+n2(x.gain*100)+'%',x.gain>0?'pu':'pd'));
+  if(x.pf!=null&&x.pf>0)t.push(m('پرافیت فکتور',n2(x.pf)));
+  if(x.sh!=null&&x.sh!==0)t.push(m('ضریب شارپ',n2(x.sh)));
+  if(x.rf!=null&&x.rf!==0)t.push(m('ضریب ریکاوری',n2(x.rf)));
+  if(x.dd!=null&&x.dd>0)t.push(m('حداکثر دراودان',n2(x.dd*100)+'%','pd'));
+  if(x.dl!=null&&x.dl>0)t.push(m('بیشترین بار سپرده',n2(x.dl*100)+'%'));
+  if(x.tw!=null&&x.tw>0)t.push(m('معامله در هفته',n2(x.tw)));
+  if(x.ht!=null&&x.ht>0)t.push(m('میانگین زمان نگهداری',mtDur(x.ht)));
+  if(x.ap!=null&&x.ap>0)t.push(m('میانگین سود معامله‌های برنده',mn(x.ap),'pu'));
+  if(x.al!=null&&x.al!==0)t.push(m('میانگین ضرر معامله‌های بازنده',mn(-Math.abs(x.al)),'pd'));
+  if(x.mfe!=null&&x.mfe>0)t.push(m('بیشترین سود شناور (MFE)',mn(x.mfe),'pu'));
+  if(x.mae!=null&&x.mae!==0)t.push(m('بیشترین افت شناور (MAE)',mn(-Math.abs(x.mae)),'pd'));
+  var fin=[];
+  if(x.gp!=null&&x.gp!==0)fin.push(m('سود ناخالص',mn(x.gp),'pu'));
+  if(x.gl!=null&&x.gl!==0)fin.push(m('زیان ناخالص',mn(-Math.abs(x.gl)),'pd'));
+  if(x.sw!=null&&x.sw!==0)fin.push(m('سواپ',mn(x.sw),x.sw<0?'pd':''));
+  if(x.cm!=null&&x.cm!==0)fin.push(m('کمیسیون',mn(-Math.abs(x.cm)),'pd'));
+  var ls='';if(x.L&&x.S&&((x.L.n||0)+(x.S.n||0))>0){
+    function row(nm,q){return '<tr><td>'+nm+'</td><td>'+(q.n||0)+'</td><td>'+(q.n?Math.round((q.w||0)/q.n*100)+'%':'—')+'</td><td class="'+cls(q.net||0)+'" dir="ltr" style="text-align:right">'+mn(q.net||0)+'</td></tr>'}
+    ls='<h4 style="margin:14px 0 6px">خرید و فروش</h4><table class="v3-tbl"><tr><th>نوع</th><th>تعداد</th><th>وین‌ریت</th><th>سود</th></tr>'+row('خرید (Long)',x.L)+row('فروش (Short)',x.S)+'</table>'}
+  var sy='';if(x.sym&&x.sym.length){
+    sy='<h4 style="margin:14px 0 6px">جفت‌ارزها</h4><table class="v3-tbl"><tr><th>نماد</th><th>تعداد</th><th>سود خالص</th><th>پرافیت فکتور</th></tr>'+x.sym.map(function(q){return '<tr><td dir="ltr" style="text-align:right">'+esc(q.n)+'</td><td>'+(q.cnt==null?'—':q.cnt)+'</td><td class="'+cls(q.net||0)+'" dir="ltr" style="text-align:right">'+(q.net==null?'—':money(q.net,1))+'</td><td dir="ltr" style="text-align:right">'+(q.pf==null||q.pf<=0?'—':n2(q.pf))+'</td></tr>'}).join('')+'</table>'}
+  var per=x.from&&x.to?'<p class="v3-note" style="margin:0 0 8px">بازهٔ گزارش: <bdi dir="ltr">\u2066'+esc(x.from)+' – '+esc(x.to)+'\u2069</bdi></p>':'';
+  return '<div class="v3-card"><h4>گزارش متاتریدر</h4>'+per+'<div class="v3-grid">'+t.join('')+'</div>'+(fin.length?'<div class="v3-grid" style="margin-top:8px">'+fin.join('')+'</div>':'')+ls+sy+'</div>'}
 function renderStats(){
   var host=$('v3Stats');if(!host)return;
   var a=A(),days=periodDays(a),g=agg(a,days);
@@ -4131,6 +4212,7 @@ function renderStats(){
      '<div class="e-sc"><h4>تقویم سود و زیان · ۸ هفتهٔ اخیر</h4><div class="e-hm">'+hm+'</div></div>'+
      '<div class="e-sc"><h4>ساعت‌های معامله</h4>'+(hasH?'<div class="e-hr" dir="ltr">'+hb+'</div><div class="e-hl" dir="ltr"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>':'<p class="v3-note" style="margin:0">ساعت معامله‌ها رو توی «ثبت با جزئیات» وارد کن تا اینجا نمودارش ساخته بشه.</p>')+'</div>'+
      (rows.length?'<div class="v3-card"><h4>بر اساس نماد</h4>'+bars(rows,function(v){return money(v,1)})+'</div>':'')+
+     mtCard()+
      '<div id="v3pd" class="v3-pd"></div><button class="v3-ghost" data-v3="card">'+ic('img',18)+'ساخت کارت نتیجه</button>';
   }else if(st.tab==='p'){
     var wd=[0,0,0,0,0,0,0],wc=[0,0,0,0,0,0,0];g.traded.forEach(function(d){wd[d.di]+=d.pnl;wc[d.di]++});
@@ -4148,12 +4230,13 @@ function renderStats(){
   }else{
     var seq=[];days.forEach(function(d){var dr=S.c.weeks[d.wi].d[d.di];if(dr.t.length)dr.t.forEach(function(t){if(t.r!=='BE')seq.push(t.r)});else{for(var i=0;i<d.tp;i++)seq.push('TP');for(var j=0;j<d.sl;j++)seq.push('SL')}});
     var best=0,worst=0,cw=0,cl=0;seq.forEach(function(r){if(r==='TP'){cw++;cl=0;if(cw>best)best=cw}else{cl++;cw=0;if(cl>worst)worst=cl}});
+    if(S.c.mts&&st.per==='a'){if(S.c.mts.cw!=null)best=Math.max(best,S.c.mts.cw);if(S.c.mts.cl!=null)worst=Math.max(worst,S.c.mts.cl)}
     var cur=seq.length?(seq[seq.length-1]==='TP'?cw:cl):0,curT=seq.length?(seq[seq.length-1]==='TP'?'برد':'باخت'):'—';
     var tr=g.traded.slice().sort(function(x,y){return y.pnl-x.pnl}),bd=tr[0],wd2=tr[tr.length-1];
     var tg={};g.trades.forEach(function(x){var k=x.t.g;if(!k)return;var q=tg[k]=tg[k]||{n:0,tp:0,sl:0,net:0};q.n++;if(x.t.r==='TP')q.tp++;if(x.t.r==='SL')q.sl++;q.net+=x.pnl});
     var tk=Object.keys(tg).sort(function(x,y){return tg[y].n-tg[x].n}).slice(0,8);
     var hr={};g.trades.forEach(function(x){if(!x.t.h)return;var k=x.t.h.split(':')[0];hr[k]=(hr[k]||0)+x.pnl});var hk=Object.keys(hr).sort(function(x,y){return hr[y]-hr[x]});
-    body='<div class="v3-grid">'+m('بیشترین برد پشت‌سرهم',best)+m('بیشترین باخت پشت‌سرهم',worst,worst>2?'pd':'')+m('روند فعلی',cur?cur+' '+curT:'—')+m('میانگین معامله در روز',g.traded.length?(g.count/g.traded.length).toFixed(1):'—')+
+    body='<div class="v3-grid">'+m('بیشترین برد پشت‌سرهم',best)+m('بیشترین باخت پشت‌سرهم',worst,worst>2?'pd':'')+m('روند فعلی',cur?cur+' '+curT:'—')+m('میانگین معامله در روز',g.traded.length?(g.count/g.traded.length).toFixed(1):'—')+m('کل معامله‌ها',g.count)+m('روزهای معاملاتی',g.traded.length)+
      m('بهترین روز',bd&&bd.pnl>0?money(bd.pnl,1):'—',bd&&bd.pnl>0?'pu':'')+m('بدترین روز',wd2&&wd2.pnl<0?money(wd2.pnl,1):'—',wd2&&wd2.pnl<0?'pd':'')+'</div>'+
      '<div class="v3-card"><h4>برچسب‌های رفتاری</h4>'+(tk.length?'<table class="v3-tbl"><tr><th>برچسب</th><th>تعداد</th><th>وین‌ریت</th><th>سود</th></tr>'+tk.map(function(k){var q=tg[k],t=q.tp+q.sl;return '<tr><td>'+esc(k)+'</td><td>'+q.n+'</td><td>'+(t?Math.round(q.tp/t*100)+'%':'—')+'</td><td class="'+cls(q.net)+'" dir="ltr" style="text-align:right">'+money(q.net,1)+'</td></tr>'}).join('')+'</table>':'<p class="v3-note">موقع ثبت معامله یه برچسب (مثلاً FOMO یا طبق پلن) بزن تا اینجا ببینی کدوم رفتار برات گرون تموم می‌شه.</p>')+'</div>'+
      (hk.length>1?'<div class="v3-card"><h4>ساعت‌ها</h4><p class="v3-note" style="margin:0;font-size:13.5px">بهترین ساعت: <b dir="ltr">'+hk[0]+':00</b> ('+money(hr[hk[0]],1)+')<br>ضعیف‌ترین ساعت: <b dir="ltr">'+hk[hk.length-1]+':00</b> ('+money(hr[hk[hk.length-1]],1)+')</p></div>':'');
@@ -4289,7 +4372,8 @@ function r2(x){return Math.round((+x||0)*100)/100}
 function openDayEdit(wi,di){
   var w0=S.c.weeks[wi];if(!w0||!w0.d[di])return;var dr=w0.d[di],hasT=dr.t&&dr.t.length>0,t=wdate(w0,di);
   var origM=dr.m,balTxt=(dr.m==='b'&&dr.v!=='')?String(dr.v):'',
-      wTxt=(dr.m==='d'&&dr.dw>0)?String(dr.dw):'',lTxt=(dr.m==='d'&&dr.dl>0)?String(dr.dl):'';
+      wTxt=(dr.m==='d'&&dr.dw>0)?String(dr.dw):'',lTxt=(dr.m==='d'&&dr.dl>0)?String(dr.dl):'',
+      cTp=(!hasT&&dr.tp>0)?String(dr.tp):'',cSl=(!hasT&&dr.sl>0)?String(dr.sl):'',cBe=(!hasT&&dr.be>0)?String(dr.be):'';
   var o=sheet(DN[di]+(t?' · '+esc(dtLabel(t)):''),
    '<div class="v3-card"><h4 style="margin:0 0 6px">بالانس پایان روز</h4><p class="v3-note" style="margin:0 0 8px">بالانس حسابت در پایان همین روز رو بنویس. خالی بذاری خودکار حساب می‌شه.</p>'+
    '<input id="blV" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 10250"><div class="v3-mini" id="blX" style="margin-top:8px"></div></div>'+
@@ -4297,21 +4381,28 @@ function openDayEdit(wi,di){
    '<span class="v3-l" style="margin-top:0">سود (دلار)</span><input id="plW" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 120">'+
    '<span class="v3-l">زیان (دلار)</span><input id="plL" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 45">'+
    '<div class="v3-mini" id="pvX" style="margin-top:10px"></div></div>'+
+   (hasT?'':'<div class="v3-card"><h4 style="margin:0 0 6px">تعداد پوزیشن‌های این روز</h4><p class="v3-note" style="margin:0 0 8px">چند پوزیشن باز کردی؟ تعداد هرکدوم رو بنویس تا تعداد معامله، وین‌ریت و برد و باخت پشت‌سرهم درست حساب بشه. اگه روز سودده‌ست حداقل یک پوزیشن برد بنویس.</p>'+
+   '<span class="v3-l" style="margin-top:0">پوزیشن برد (TP)</span><input id="cTp" class="v3-in" dir="ltr" inputmode="numeric" placeholder="مثلاً 3">'+
+   '<span class="v3-l">پوزیشن باخت (SL)</span><input id="cSl" class="v3-in" dir="ltr" inputmode="numeric" placeholder="مثلاً 1">'+
+   '<span class="v3-l">پوزیشن سر به سر (BE)</span><input id="cBe" class="v3-in" dir="ltr" inputmode="numeric" placeholder="مثلاً 0">'+
+   '<div class="v3-mini" id="cnX" style="margin-top:10px"></div></div>')+
    '<button class="v3-ghost" data-v3="clr" style="width:100%">برگرداندن این روز به حالت خودکار</button>',
    '<button class="v3-btn" data-v3="go" style="width:100%">ثبت</button>');
   function apply(cl){var y=cl.weeks[wi].d[di],bv=numIn(balTxt),wv=numIn(wTxt),lv=numIn(lTxt),hasD=(wTxt!==''||lTxt!=='');
     if(hasD){y.m='d';y.v='';var a=isFinite(wv)&&wv>0?r2(wv):0,b=isFinite(lv)&&lv>0?r2(lv):0;if(a)y.dw=a;else delete y.dw;if(b)y.dl=b;else delete y.dl}
     else if(balTxt!==''&&isFinite(bv)&&bv>=0){y.m='b';y.v=bv;delete y.dw;delete y.dl}
     else if(origM==='b'||origM==='d'){y.m='a';y.v='';delete y.dw;delete y.dl}
+    if(!hasT){var ci=function(t){var q=Math.floor(+String(t).replace(/[^\d.]/g,''));return isFinite(q)&&q>0?Math.min(999,q):0};y.tp=ci(cTp);y.sl=ci(cSl);y.be=ci(cBe)}
     return y}
   function sim(){var keep=S.c,res=null;try{var cl=JSON.parse(JSON.stringify(keep));apply(cl);S.c=S.qt(cl);var a=S.we();res={d:a.days[a.wo[wi]+di],bal:a.bal}}catch(e){res=null}finally{S.c=keep}return res}
   function pv(){var r=sim(),el=$('pvX'),bx=$('blX');if(!r||!r.d){el.textContent='';bx.textContent='';return}
     var p=r.d.before>0?r.d.pnl/r.d.before*100:0;
     bx.innerHTML='بالانس قبل از این روز: <b dir="ltr">'+money(r.d.before)+'</b>';
     el.innerHTML='نتیجهٔ این روز: <b dir="ltr" class="'+cls(r.d.pnl)+'">'+money(r.d.pnl,1)+' ('+pct(p,2)+')</b><br>بالانس بعد از این روز: <b dir="ltr">'+money(r.d.bal)+'</b>'+(r.bal!==r.d.bal?'<br>بالانس کل ژورنال: <b dir="ltr">'+money(r.bal)+'</b>':'')}
-  $('blV').value=balTxt;$('plW').value=wTxt;$('plL').value=lTxt;pv();
+  $('blV').value=balTxt;$('plW').value=wTxt;$('plL').value=lTxt;if($('cTp')){$('cTp').value=cTp;$('cSl').value=cSl;$('cBe').value=cBe}pv();
   o.addEventListener('input',function(e){var id=e.target.id;
     if(id==='blV'){balTxt=e.target.value.trim();if(balTxt!==''){wTxt='';lTxt='';$('plW').value='';$('plL').value=''}pv()}
+    if(id==='cTp'||id==='cSl'||id==='cBe'){var vv=e.target.value.replace(/[^\d]/g,'').slice(0,3);if(vv!==e.target.value)e.target.value=vv;if(id==='cTp')cTp=vv;else if(id==='cSl')cSl=vv;else cBe=vv;var cx=$('cnX');if(cx){var tt=(+cTp||0)+(+cSl||0)+(+cBe||0);cx.innerHTML=tt?'مجموع پوزیشن‌ها: <b dir="ltr">'+tt+'</b>':''}pv()}
     if(id==='plW'||id==='plL'){if(id==='plW')wTxt=e.target.value.trim();else lTxt=e.target.value.trim();if(wTxt!==''||lTxt!==''){balTxt='';$('blV').value=''}pv()}});
   o.addEventListener('click',function(e){
     if(e.target.closest('[data-v3="clr"]')){var x=S.c.weeks[wi].d[di];x.m='a';x.v='';delete x.rk;delete x.rw;delete x.dw;delete x.dl;x.u=Date.now();S.c=S.qt(S.c);sv();o._close();toast('این روز به حالت خودکار برگشت');return}
