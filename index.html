@@ -3926,8 +3926,8 @@ function bentoHome(a,ser,mnet,mp,wr,pf,tc,bal,dot){
   var rows=pos?a.trades.filter(function(x){return x.wi===pos.wi&&x.di===pos.di}):[];
   var list='';
   if(rows.length)list='<div class="bn-t s2 bn-tl"><h4>معامله‌های '+esc(dl)+'<small>'+rows.length+' مورد</small></h4>'+rows.slice(-4).reverse().map(function(x){var t=x.t;return '<button class="bn-r" data-v3="day" data-w="'+pos.wi+'" data-d="'+pos.di+'">'+bdg(t.r)+'<span class="p">'+esc(t.p||'—')+'</span><span class="rr">'+(t.rr!==''&&t.rr!=null?'RR '+esc(t.rr):'')+'</span><span class="v '+cls(x.pnl)+'">'+money(x.pnl,1)+'</span></button>'}).join('')+'</div>';
-  else if(dd&&dd.tp+dd.sl+dd.be>0)list='<div class="bn-t s2 bn-tl"><h4>'+esc(dl)+'<small>بدون جزئیات</small></h4><div class="bn-ct">'+(dd.tp?'<span class="nb w">TP '+dd.tp+'</span>':'')+(dd.sl?'<span class="nb l">SL '+dd.sl+'</span>':'')+(dd.be?'<span class="nb e">BE '+dd.be+'</span>':'')+'</div><div class="bn-em" style="padding-top:0">برای ثبت جفت‌ارز، ساعت و عکس چارت، «ثبت با جزئیات» را بزن.</div></div>';
-  else list='<div class="bn-t s2 bn-tl"><h4>'+esc(dl)+'<small>معامله‌ای نیست</small></h4><div class="bn-em">با دکمه‌های TP و SL نتیجه را ثبت کن، یا معامله را با جزئیات و عکس چارت بنویس.<br><button data-v3="add">'+ic('plus',16,2.4)+'ثبت با جزئیات</button></div></div>';
+  else if(dd&&dd.tp+dd.sl+dd.be>0)list='<div class="bn-t s2 bn-tl"><h4>'+esc(dl)+'<small>بدون جزئیات</small></h4><div class="bn-ct">'+(dd.tp?'<span class="nb w">TP '+dd.tp+'</span>':'')+(dd.sl?'<span class="nb l">SL '+dd.sl+'</span>':'')+(dd.be?'<span class="nb e">BE '+dd.be+'</span>':'')+'</div><div class="bn-em" style="padding-top:0">برای ثبت جفت‌ارز، ساعت و عکس چارت، مدادک را بزن.</div></div>';
+  else list='<div class="bn-t s2 bn-tl"><h4>'+esc(dl)+'<small>معامله‌ای نیست</small></h4><div class="bn-em">نتیجه را با دکمه‌های بالا ثبت کن.</div></div>';
   return '<div class="bn">'+
    '<div class="bn-t s2 bn-bal"><span class="bn-l">بالانس فعلی</span><span class="bn-n">'+bal.slice(0,dot)+'<small>'+bal.slice(dot)+'</small></span>'+
    '<span class="bn-pc '+cls(mnet)+'" dir="ltr">'+pct(mp)+' این ماه</span><div class="bn-kv"><span>پرافیت فکتور<b>'+pf+'</b></span><span>معامله<b>'+tc+'</b></span></div>'+heroSpark(ser,330,58)+'</div>'+
@@ -6049,8 +6049,8 @@ html[data-theme=light] #cardUi #cardMake{background:linear-gradient(135deg,#0A4F
 .v3-addt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:64px;margin:0 0 14px;border:0;border-radius:20px;color:#fff;font-weight:800;font-size:16px;background:linear-gradient(135deg,#1d6fe8,#5b3df5);overflow:hidden;isolation:isolate}
 .v3-addt{padding:12px 16px;height:auto!important;flex:none!important;color:#fff!important}.v3-addt small{font-size:11.5px;font-weight:500;color:#fff;opacity:.9}.v3-addt svg{margin-bottom:2px}
 .lq{position:relative;overflow:hidden;overflow:clip;isolation:isolate}
-.lq::before,.lq::after{content:"";position:absolute;left:50%;width:240%;aspect-ratio:1;top:56%;margin-left:-120%;border-radius:42%;background:rgba(255,255,255,.13);animation:lqSpin 7s linear infinite;z-index:-1;pointer-events:none}
-.lq::after{top:62%;border-radius:38%;background:rgba(0,30,140,.2);animation-duration:11s;animation-direction:reverse}
+.lq::before,.lq::after{content:"";position:absolute;left:50%;width:240%;aspect-ratio:1;top:56%;margin-left:-120%;border-radius:42%;background:rgba(255,255,255,.13);animation:lqSpin 18s linear infinite;z-index:-1;pointer-events:none}
+.lq::after{top:62%;border-radius:38%;background:rgba(0,30,140,.2);animation-duration:28s;animation-direction:reverse}
 @keyframes lqSpin{to{transform:rotate(360deg)}}
 .lq:active::before,.lq:active::after{top:35%}
 .e-pen.lq{overflow:hidden}.e-pen.lq::before{background:rgba(74,168,255,.28)}.e-pen.lq::after{background:rgba(124,92,255,.26)}.e-pen.lq{box-shadow:0 0 0 1px rgba(74,168,255,.35),0 0 14px -4px rgba(74,168,255,.5)}
@@ -6125,7 +6125,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();</script>
 <script>(function(){try{var l=window.SFXLang?SFXLang.get():'fa';var c=document.querySelector('#langChips [data-sfx-set="'+l+'"]');if(c)c.classList.add('on')}catch(e){}})();</script>
 <script id="sfxV4">(function(){try{
-var LQ='.e-pen,.v3-addt,.bn-em button[data-v3="add"],.v3-sheet .v3-btn:not(.d):not(.g):not(.v3-ghost)';
+var LQ='.e-pen';
 var RV='.v3-card,.e-sc,.a5-card,.stm-r';
 var io=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.06}):null;
 function scan(r){(r||document).querySelectorAll(LQ).forEach(function(b){if(!b.classList.contains('lq'))b.classList.add('lq')});
