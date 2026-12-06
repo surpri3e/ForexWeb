@@ -4355,12 +4355,20 @@ function openDayEdit(wi,di){
   var w0=S.c.weeks[wi];if(!w0||!w0.d[di])return;var dr=w0.d[di],hasT=dr.t&&dr.t.length>0,t=wdate(w0,di);
   var origM=dr.m,balTxt=(dr.m==='b'&&dr.v!=='')?String(dr.v):'',
       wTxt=(dr.m==='d'&&dr.dw>0)?String(dr.dw):'',lTxt=(dr.m==='d'&&dr.dl>0)?String(dr.dl):'';
+  var cW=(!hasT&&dr.m==='d')?(+dr.tp||0):0,cL=(!hasT&&dr.m==='d')?(+dr.sl||0):0,cB=(!hasT&&dr.m==='d')?(+dr.be||0):0,useCnt=false,adT='w',added=[];
   var o=sheet(DN[di]+(t?' · '+esc(dtLabel(t)):''),
    '<div class="v3-card"><h4 style="margin:0 0 6px">بالانس پایان روز</h4><p class="v3-note" style="margin:0 0 8px">بالانس حسابت در پایان همین روز رو بنویس. خالی بذاری خودکار حساب می‌شه.</p>'+
    '<input id="blV" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 10250"><div class="v3-mini" id="blX" style="margin-top:8px"></div></div>'+
    '<div class="v3-card"><h4 style="margin:0 0 6px">ثبت سود و زیان دلار</h4><p class="v3-note" style="margin:0 0 8px">چند دلار سود کردی و چند دلار ضرر؟ فقط عدد رو بنویس؛ سایت خودش حساب می‌کنه، به‌عنوان عملکرد همین روز ثبت می‌کنه و درصد روز رو هم درمیاره.'+(hasT?' این روز معامله‌های جزئی داره و ثبت دلاری جای نتیجهٔ اون‌ها می‌شینه.':'')+'</p>'+
    '<span class="v3-l" style="margin-top:0">سود (دلار)</span><input id="plW" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 120">'+
    '<span class="v3-l">زیان (دلار)</span><input id="plL" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 45">'+
+   (hasT?'':'<button class="v3-ghost" id="adTog" type="button" style="width:100%;margin-top:12px">+ ثبت تک‌تک پوزیشن‌ها (سود، ضرر، تعداد)</button>'+
+   '<div id="adBox" hidden style="margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:14px"><p class="v3-note" style="margin:0 0 8px">هر پوزیشن یا هر دسته پوزیشن رو جدا اضافه کن؛ جمع سود و زیان و تعداد خودکار حساب می‌شه.</p>'+
+   '<div class="v3-seg s" id="adTy"><button type="button" data-at="w" class="on">سود</button><button type="button" data-at="l">ضرر</button><button type="button" data-at="b">سر به سر</button></div>'+
+   '<span class="v3-l" id="adAL">مجموع مبلغ (دلار)</span><input id="adA" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 25">'+
+   '<span class="v3-l">تعداد پوزیشن</span><input id="adN" class="v3-in" dir="ltr" inputmode="numeric" value="1">'+
+   '<button class="v3-btn" id="adGo" type="button" style="width:100%;margin-top:10px">+ افزودن</button><div id="adL" style="margin-top:8px"></div></div>')+
+   '<div class="v3-mini" id="cnX" style="margin-top:10px"></div>'+
    '<div class="v3-mini" id="pvX" style="margin-top:10px"></div></div>'+
    '<button class="v3-ghost" data-v3="clr" style="width:100%">برگرداندن این روز به حالت خودکار</button>',
    '<button class="v3-btn" data-v3="go" style="width:100%">ثبت</button>');
@@ -4368,17 +4376,29 @@ function openDayEdit(wi,di){
     if(hasD){y.m='d';y.v='';var a=isFinite(wv)&&wv>0?r2(wv):0,b=isFinite(lv)&&lv>0?r2(lv):0;if(a)y.dw=a;else delete y.dw;if(b)y.dl=b;else delete y.dl}
     else if(balTxt!==''&&isFinite(bv)&&bv>=0){y.m='b';y.v=bv;delete y.dw;delete y.dl}
     else if(origM==='b'||origM==='d'){y.m='a';y.v='';delete y.dw;delete y.dl}
+    if(useCnt&&!hasT){y.tp=Math.min(999,cW);y.sl=Math.min(999,cL);y.be=Math.min(999,cB)}
     return y}
+  function cnt(){var x=$('cnX');if(!x)return;var t=cW+cL+cB;x.innerHTML=t?'پوزیشن‌ها: <b dir="ltr">'+cW+' برد</b> · <b dir="ltr">'+cL+' باخت</b>'+(cB?' · <b dir="ltr">'+cB+' سر به سر</b>':'')+' · مجموع: <b dir="ltr">'+t+'</b>':''}
+  function adList(){var l=$('adL');if(!l)return;l.innerHTML=added.map(function(a,i){var nm=a.t==='w'?'سود':a.t==='l'?'ضرر':'سر به سر';return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1">'+nm+(a.t==='b'?'':' <b dir="ltr">'+money(a.a)+'</b>')+' · <b dir="ltr">'+a.n+'</b> پوزیشن</span><button type="button" data-adx="'+i+'" style="border:0;background:none;color:var(--red,#c0392b);font-size:18px;line-height:1;cursor:pointer" aria-label="حذف">×</button></div>'}).join('')}
+  function setTot(){$('plW').value=wTxt;$('plL').value=lTxt;if(wTxt!==''||lTxt!==''){balTxt='';$('blV').value=''}cnt();adList();pv()}
   function sim(){var keep=S.c,res=null;try{var cl=JSON.parse(JSON.stringify(keep));apply(cl);S.c=S.qt(cl);var a=S.we();res={d:a.days[a.wo[wi]+di],bal:a.bal}}catch(e){res=null}finally{S.c=keep}return res}
   function pv(){var r=sim(),el=$('pvX'),bx=$('blX');if(!r||!r.d){el.textContent='';bx.textContent='';return}
     var p=r.d.before>0?r.d.pnl/r.d.before*100:0;
     bx.innerHTML='بالانس قبل از این روز: <b dir="ltr">'+money(r.d.before)+'</b>';
     el.innerHTML='نتیجهٔ این روز: <b dir="ltr" class="'+cls(r.d.pnl)+'">'+money(r.d.pnl,1)+' ('+pct(p,2)+')</b><br>بالانس بعد از این روز: <b dir="ltr">'+money(r.d.bal)+'</b>'+(r.bal!==r.d.bal?'<br>بالانس کل ژورنال: <b dir="ltr">'+money(r.bal)+'</b>':'')}
-  $('blV').value=balTxt;$('plW').value=wTxt;$('plL').value=lTxt;pv();
+  $('blV').value=balTxt;$('plW').value=wTxt;$('plL').value=lTxt;cnt();pv();
   o.addEventListener('input',function(e){var id=e.target.id;
-    if(id==='blV'){balTxt=e.target.value.trim();if(balTxt!==''){wTxt='';lTxt='';$('plW').value='';$('plL').value=''}pv()}
+    if(id==='blV'){balTxt=e.target.value.trim();if(balTxt!==''){wTxt='';lTxt='';$('plW').value='';$('plL').value='';cW=cL=cB=0;useCnt=false;added=[];cnt();adList()}pv()}
     if(id==='plW'||id==='plL'){if(id==='plW')wTxt=e.target.value.trim();else lTxt=e.target.value.trim();if(wTxt!==''||lTxt!==''){balTxt='';$('blV').value=''}pv()}});
   o.addEventListener('click',function(e){
+    if(e.target.closest('#adTog')){var bx=$('adBox');bx.hidden=!bx.hidden;return}
+    var aty=e.target.closest('#adTy button');if(aty){adT=aty.getAttribute('data-at');[].forEach.call($('adTy').children,function(b){b.classList.toggle('on',b===aty)});$('adA').style.display=$('adAL').style.display=adT==='b'?'none':'';return}
+    var adx=e.target.closest('[data-adx]');if(adx){var it=added.splice(+adx.getAttribute('data-adx'),1)[0];if(it){if(it.t==='w'){cW=Math.max(0,cW-it.n);wTxt=r2((numIn(wTxt)||0)-it.a)>0?String(r2((numIn(wTxt)||0)-it.a)):''}else if(it.t==='l'){cL=Math.max(0,cL-it.n);lTxt=r2((numIn(lTxt)||0)-it.a)>0?String(r2((numIn(lTxt)||0)-it.a)):''}else cB=Math.max(0,cB-it.n);useCnt=true;setTot()}return}
+    if(e.target.closest('#adGo')){var am=numIn($('adA').value),nn=Math.floor(+$('adN').value.replace(/[^\d]/g,''))||0;
+      if(nn<1||nn>99){toast('تعداد پوزیشن رو بین ۱ تا ۹۹ بنویس');return}
+      if(adT!=='b'&&(!isFinite(am)||am<=0)){toast('مبلغ رو به‌صورت عدد مثبت بنویس');return}
+      if(adT==='w'){wTxt=String(r2((numIn(wTxt)||0)+am));cW+=nn}else if(adT==='l'){lTxt=String(r2((numIn(lTxt)||0)+am));cL+=nn}else cB+=nn;
+      added.push({t:adT,a:adT==='b'?0:r2(am),n:nn});useCnt=true;$('adA').value='';$('adN').value='1';setTot();return}
     if(e.target.closest('[data-v3="clr"]')){var x=S.c.weeks[wi].d[di];x.m='a';x.v='';delete x.rk;delete x.rw;delete x.dw;delete x.dl;x.u=Date.now();S.c=S.qt(S.c);sv();o._close();toast('این روز به حالت خودکار برگشت');return}
     if(e.target.closest('[data-v3="go"]')){
       var bv=numIn(balTxt),wv=numIn(wTxt),lv=numIn(lTxt);
