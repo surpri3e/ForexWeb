@@ -6,25 +6,6 @@
 var L='fa';try{L=localStorage.getItem('sfx_lang')==='en'?'en':'fa'}catch(e){}
 window.SFXLang={get:function(){return L},set:function(l){l=l==='en'?'en':'fa';try{localStorage.setItem('sfx_lang',l)}catch(e){}try{location.reload()}catch(e){}}};
 var de=document.documentElement;
-function btn(){
-  if(document.getElementById('sfxLangBtn'))return;
-  var b=document.createElement('button');b.id='sfxLangBtn';b.type='button';b.setAttribute('data-sfx-skip','');
-  var t=L==='en'?'\u0641\u0627\u0631\u0633\u06CC':'EN';
-  b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span></span>';
-  b.lastChild.textContent=t;
-  b.setAttribute('aria-label',L==='en'?'\u0641\u0627\u0631\u0633\u06CC':'English');
-  b.style.cssText='position:fixed!important;top:10px!important;bottom:auto!important;'+(L==='en'?'right':'left')+':10px!important;'+(L==='en'?'left':'right')+':auto!important;transform:none!important;z-index:2147482000;display:inline-flex;align-items:center;gap:6px;min-width:56px;height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #fff;background:linear-gradient(135deg,#ffffff 0%,#e4eeff 45%,#9ec1ff 100%);color:#1d4ed8;font:800 12px/1 Vazirmatn,Tahoma,sans-serif;letter-spacing:.4px;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.28),inset 0 1px 0 rgba(255,255,255,.9);-webkit-tap-highlight-color:transparent;touch-action:manipulation';
-  b.addEventListener('click',function(){window.SFXLang.set(L==='en'?'fa':'en')});
-  (document.documentElement||document.body).appendChild(b);
-  /* اگه مرورگر یا وب‌ویوی گوشی fixed رو درست نگه نداره، موقعیت دکمه خودکار به همون ۱۰ پیکسل بالای صفحه برمی‌گرده */
-  var base=10,busy=0;
-  function fix(){try{var r=b.getBoundingClientRect(),vv=window.visualViewport,want=10+(vv?vv.offsetTop:0),d=want-r.top;if(Math.abs(d)>.8){base+=d;b.style.setProperty('top',base+'px','important')}}catch(e){}}
-  function burst(){fix();if(busy)return;busy=1;var n=0;(function f(){fix();if(++n<40)requestAnimationFrame(f);else busy=0})()}
-  ['scroll','touchmove','touchend','resize','orientationchange'].forEach(function(ev){window.addEventListener(ev,burst,{passive:true,capture:true})});
-  try{window.visualViewport.addEventListener('scroll',burst);window.visualViewport.addEventListener('resize',burst)}catch(e){}
-  setInterval(fix,400);
-}
-document.addEventListener('DOMContentLoaded',btn);
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-sfx-set]');if(t){e.preventDefault();var v=t.getAttribute('data-sfx-set');if(v!==L)window.SFXLang.set(v)}});
 if(L!=='en')return;
 de.lang='en';de.dir='ltr';de.setAttribute('data-sfx-lang','en');
@@ -4261,6 +4242,7 @@ function renderMore(){
    '<div class="e-g"><small>ژورنال</small><div class="e-tiles">'+tl('checks','مرور هفته','review')+tl('flask','بکتست','backtest')+tl('target','استراتژی‌ها و قوانین','setups',S.c.setups.length+' استراتژی')+tl('calc','محاسبه‌گر لات','lot')+tl('book','همهٔ هفته‌ها','weeks',S.c.weeks.length+' هفته')+tl('target','نوع بازار','market',S.c.mk==='cr'?'کریپتو':'فارکس')+'</div></div>'+
    '<div class="e-g"><small>ابزارها</small><div class="e-tiles">'+tl('spark','دستیار هوش مصنوعی','ai')+tl('img','تحلیل استیتمنت (عکس)','stmt')+tl('news','تقویم اخبار','news')+(propAcc()?tl('target','داشبورد پراپ','prop'):'')+tl('bars','نرخ ارز و طلا','rates')+tl('book','آموزش انگلیسی','english','هر روز ۵ کلمه')+tl('clock','سشن‌های بازار','sessions')+tl('img','ساخت کارت نتیجه','card')+'</div></div>'+
    '<div class="e-g"><small>حساب و داده</small><div class="e-tiles">'+tl('wallet','حساب‌های ژورنال','accts',ac+' حساب')+tl('cloud','بکاپ ابری','settings',bk)+tl('send','ربات تلگرام','bot')+tl('download','خروجی CSV','csv')+tl('trash','ریست کل حساب','resetacct')+'</div></div>'+
+   '<div class="e-g"><small>زبان</small><div class="e-tiles"><button class="e-tl2" type="button" data-sfx-set="'+(window.SFXLang&&window.SFXLang.get()==='en'?'fa':'en')+'"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span><em data-sfx-skip>'+(window.SFXLang&&window.SFXLang.get()==='en'?'فارسی':'English')+'</em><b>تغییر زبان</b></button></div></div>'+
    '<div class="e-g"><small>ظاهر</small><div class="e-th"><div class="e-seg" id="eTh">'+[['light','روشن'],['dark','تاریک'],['night','نیمه‌شب'],['gold','طلایی'],['auto','خودکار']].map(function(x){return '<button data-th="'+x[0]+'" class="'+(tm===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div></div></div>'+
    '<div class="e-g"><small>پشتیبانی</small><div class="e-tiles">'+tl('help','پشتیبانی و تیکت','support')+tl('heart','حمایت مالی','donate')+tl('sliders','تنظیمات','settings')+(isAdm?tl('lock','مدیریت','admin','فقط ادمین'):'')+'</div></div>'+
    '<div class="v3-ver">Surpri3eFX · نسخه ۳</div>'}
@@ -4372,8 +4354,7 @@ function r2(x){return Math.round((+x||0)*100)/100}
 function openDayEdit(wi,di){
   var w0=S.c.weeks[wi];if(!w0||!w0.d[di])return;var dr=w0.d[di],hasT=dr.t&&dr.t.length>0,t=wdate(w0,di);
   var origM=dr.m,balTxt=(dr.m==='b'&&dr.v!=='')?String(dr.v):'',
-      wTxt=(dr.m==='d'&&dr.dw>0)?String(dr.dw):'',lTxt=(dr.m==='d'&&dr.dl>0)?String(dr.dl):'',
-      cTp=(!hasT&&dr.tp>0)?String(dr.tp):'',cSl=(!hasT&&dr.sl>0)?String(dr.sl):'',cBe=(!hasT&&dr.be>0)?String(dr.be):'';
+      wTxt=(dr.m==='d'&&dr.dw>0)?String(dr.dw):'',lTxt=(dr.m==='d'&&dr.dl>0)?String(dr.dl):'';
   var o=sheet(DN[di]+(t?' · '+esc(dtLabel(t)):''),
    '<div class="v3-card"><h4 style="margin:0 0 6px">بالانس پایان روز</h4><p class="v3-note" style="margin:0 0 8px">بالانس حسابت در پایان همین روز رو بنویس. خالی بذاری خودکار حساب می‌شه.</p>'+
    '<input id="blV" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 10250"><div class="v3-mini" id="blX" style="margin-top:8px"></div></div>'+
@@ -4381,28 +4362,21 @@ function openDayEdit(wi,di){
    '<span class="v3-l" style="margin-top:0">سود (دلار)</span><input id="plW" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 120">'+
    '<span class="v3-l">زیان (دلار)</span><input id="plL" class="v3-in" dir="ltr" inputmode="decimal" placeholder="مثلاً 45">'+
    '<div class="v3-mini" id="pvX" style="margin-top:10px"></div></div>'+
-   (hasT?'':'<div class="v3-card"><h4 style="margin:0 0 6px">تعداد پوزیشن‌های این روز</h4><p class="v3-note" style="margin:0 0 8px">چند پوزیشن باز کردی؟ تعداد هرکدوم رو بنویس تا تعداد معامله، وین‌ریت و برد و باخت پشت‌سرهم درست حساب بشه. اگه روز سودده‌ست حداقل یک پوزیشن برد بنویس.</p>'+
-   '<span class="v3-l" style="margin-top:0">پوزیشن برد (TP)</span><input id="cTp" class="v3-in" dir="ltr" inputmode="numeric" placeholder="مثلاً 3">'+
-   '<span class="v3-l">پوزیشن باخت (SL)</span><input id="cSl" class="v3-in" dir="ltr" inputmode="numeric" placeholder="مثلاً 1">'+
-   '<span class="v3-l">پوزیشن سر به سر (BE)</span><input id="cBe" class="v3-in" dir="ltr" inputmode="numeric" placeholder="مثلاً 0">'+
-   '<div class="v3-mini" id="cnX" style="margin-top:10px"></div></div>')+
    '<button class="v3-ghost" data-v3="clr" style="width:100%">برگرداندن این روز به حالت خودکار</button>',
    '<button class="v3-btn" data-v3="go" style="width:100%">ثبت</button>');
   function apply(cl){var y=cl.weeks[wi].d[di],bv=numIn(balTxt),wv=numIn(wTxt),lv=numIn(lTxt),hasD=(wTxt!==''||lTxt!=='');
     if(hasD){y.m='d';y.v='';var a=isFinite(wv)&&wv>0?r2(wv):0,b=isFinite(lv)&&lv>0?r2(lv):0;if(a)y.dw=a;else delete y.dw;if(b)y.dl=b;else delete y.dl}
     else if(balTxt!==''&&isFinite(bv)&&bv>=0){y.m='b';y.v=bv;delete y.dw;delete y.dl}
     else if(origM==='b'||origM==='d'){y.m='a';y.v='';delete y.dw;delete y.dl}
-    if(!hasT){var ci=function(t){var q=Math.floor(+String(t).replace(/[^\d.]/g,''));return isFinite(q)&&q>0?Math.min(999,q):0};y.tp=ci(cTp);y.sl=ci(cSl);y.be=ci(cBe)}
     return y}
   function sim(){var keep=S.c,res=null;try{var cl=JSON.parse(JSON.stringify(keep));apply(cl);S.c=S.qt(cl);var a=S.we();res={d:a.days[a.wo[wi]+di],bal:a.bal}}catch(e){res=null}finally{S.c=keep}return res}
   function pv(){var r=sim(),el=$('pvX'),bx=$('blX');if(!r||!r.d){el.textContent='';bx.textContent='';return}
     var p=r.d.before>0?r.d.pnl/r.d.before*100:0;
     bx.innerHTML='بالانس قبل از این روز: <b dir="ltr">'+money(r.d.before)+'</b>';
     el.innerHTML='نتیجهٔ این روز: <b dir="ltr" class="'+cls(r.d.pnl)+'">'+money(r.d.pnl,1)+' ('+pct(p,2)+')</b><br>بالانس بعد از این روز: <b dir="ltr">'+money(r.d.bal)+'</b>'+(r.bal!==r.d.bal?'<br>بالانس کل ژورنال: <b dir="ltr">'+money(r.bal)+'</b>':'')}
-  $('blV').value=balTxt;$('plW').value=wTxt;$('plL').value=lTxt;if($('cTp')){$('cTp').value=cTp;$('cSl').value=cSl;$('cBe').value=cBe}pv();
+  $('blV').value=balTxt;$('plW').value=wTxt;$('plL').value=lTxt;pv();
   o.addEventListener('input',function(e){var id=e.target.id;
     if(id==='blV'){balTxt=e.target.value.trim();if(balTxt!==''){wTxt='';lTxt='';$('plW').value='';$('plL').value=''}pv()}
-    if(id==='cTp'||id==='cSl'||id==='cBe'){var vv=e.target.value.replace(/[^\d]/g,'').slice(0,3);if(vv!==e.target.value)e.target.value=vv;if(id==='cTp')cTp=vv;else if(id==='cSl')cSl=vv;else cBe=vv;var cx=$('cnX');if(cx){var tt=(+cTp||0)+(+cSl||0)+(+cBe||0);cx.innerHTML=tt?'مجموع پوزیشن‌ها: <b dir="ltr">'+tt+'</b>':''}pv()}
     if(id==='plW'||id==='plL'){if(id==='plW')wTxt=e.target.value.trim();else lTxt=e.target.value.trim();if(wTxt!==''||lTxt!==''){balTxt='';$('blV').value=''}pv()}});
   o.addEventListener('click',function(e){
     if(e.target.closest('[data-v3="clr"]')){var x=S.c.weeks[wi].d[di];x.m='a';x.v='';delete x.rk;delete x.rw;delete x.dw;delete x.dl;x.u=Date.now();S.c=S.qt(S.c);sv();o._close();toast('این روز به حالت خودکار برگشت');return}
