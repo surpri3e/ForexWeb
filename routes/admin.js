@@ -6,7 +6,6 @@ import { groupsSvc, tgApi } from './telegram.js';
 import { getRates, ratesStatus, getManualUsd, getRatesConfig, CATALOG, FIAT_LIST, GOLD_LIST } from '../lib/rates.js';
 import { aiStatus, getAiConfig, setAiConfig, verifyKey, pingModel, keyKind, envNameFor } from '../lib/aicore.js';
 import { setEnv, renderConfigured } from '../lib/envsync.js';
-import * as GV from '../lib/gv.js';
 
 if (process.env.ADMIN_KEY && process.env.ADMIN_KEY.length < 24) console.warn('ADMIN_KEY is short; use 32+ random characters');
 const router = express.Router();
@@ -387,35 +386,6 @@ router.post('/ai/key', async (req, res) => {
 });
 router.post('/ai/test', async (req, res) => {
   try { res.json(await pingModel()); } catch (e) { res.status(500).json({ error: 'server' }); }
-});
-
-// ---------- قرعه‌کشی: روزشمار و نتایج سایت + متن و دکمه‌های ربات ----------
-async function gvView() {
-  const [site, ui, cfg] = await Promise.all([GV.getSite(), GV.getUi(), GV.getCfg()]);
-  let entries = null, refs = null;
-  try { entries = await GV.countEntries(); } catch (e) { /* ignore */ }
-  try { refs = await GV.refStats(); } catch (e) { /* ignore */ }
-  return { site, ui, cfg: { open: !!cfg.open, refOpen: !!cfg.refOpen, title: cfg.title }, entries, refs, defaults: GV.UI_DEF, now: Date.now() };
-}
-router.get('/gv', async (req, res) => { try { res.json(await gvView()); } catch (e) { res.status(500).json({ error: 'server' }); } });
-router.post('/gv', async (req, res) => {
-  try {
-    const b = req.body || {};
-    if (b.site && typeof b.site === 'object') await GV.setSite(b.site);
-    if (b.ui && typeof b.ui === 'object') await GV.setUi(b.ui);
-    if (b.cfg && typeof b.cfg === 'object') {
-      const p = {};
-      if ('open' in b.cfg) p.open = !!b.cfg.open;
-      if ('refOpen' in b.cfg) p.refOpen = !!b.cfg.refOpen;
-      if ('title' in b.cfg) p.title = String(b.cfg.title || '').replace(/[<>]/g, '').trim().slice(0, 60) || 'قرعه‌کشی حساب پراپ';
-      await GV.setCfg(p);
-    }
-    res.json(await gvView());
-  } catch (e) { res.status(500).json({ error: 'server' }); }
-});
-router.post('/gv/pick', async (req, res) => {
-  try { res.json(await GV.pickRandom(parseInt((req.body || {}).k, 10) || 1)); }
-  catch (e) { res.status(503).json({ error: 'db' }); }
 });
 
 export default router;
