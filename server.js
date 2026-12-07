@@ -15,6 +15,7 @@ import englishRoutes from './routes/english.js';
 import syncRoutes from './routes/sync.js';
 import newsRoutes, { startNewsRefresh } from './routes/news.js';
 import adsRoutes from './routes/ads.js';
+import gvRoutes from './routes/gv.js';
 import ratesRoutes from './routes/rates.js';
 import forexRoutes from './routes/forex.js';
 import statementRoutes from './routes/statement.js';
@@ -134,6 +135,7 @@ app.use('/api/support', express.json({ limit: '20kb' }), supportRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/rates', ratesRoutes);
 app.use('/api/forex', forexRoutes);
+app.use('/api/gv', gvRoutes); // روزشمار و گردونهٔ قرعه‌کشی
 app.use('/api', adsRoutes); // نوار تبلیغات و شمارندهٔ آنلاین
 app.use('/api/ai', express.json({ limit: '60kb' }), aiRoutes);
 app.use('/api/statement', express.json({ limit: '3mb' }), statementRoutes); // تحلیل استیتمنت از عکس
@@ -144,6 +146,7 @@ app.use('/api/sync', writes(400), syncRoutes);
 // نصب‌پذیری به‌صورت اپ: manifest و service worker و آیکن‌ها و مدرک اتصال به اپ اندروید
 app.use(pwaRoutes);
 app.use('/lang', cors(), express.static(path.join(__dirname, 'lang'), { maxAge: 0, etag: true })); // فرهنگ لغت و موتور زبان انگلیسی
+app.use('/assets', express.static(path.join(__dirname, 'assets'), { maxAge: '7d' }));
 app.use('/icons', express.static(path.join(__dirname, 'icons'), { maxAge: '7d' }));
 
 app.get('/healthz', (req, res) => res.json({ ok: true, db: dbState.active === 'p' ? 'main' : 'standby', standby: dbx.s ? (dbState.seeded ? 'ready' : 'syncing') : 'off' }));
