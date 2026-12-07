@@ -9,7 +9,7 @@ import adminDep from '../lib/botadmin.js';
 import { renderGrammar, renderWords } from '../lib/englishimg.js';
 import { renderNews, renderSessions, renderRates, engineInfo, setBrand } from '../lib/render.js';
 import { getRates, getRatesConfig, ratesStatus, startRatesWarmer } from '../lib/rates.js';
-import { renderCard, renderGvTimer } from '../lib/render.js';
+import { renderCard } from '../lib/render.js';
 import { sql } from '../lib/db.js';
 import { loadDoc } from '../lib/store.js';
 import { statsFor, cardText } from '../lib/card.js';
@@ -212,7 +212,6 @@ const renderDep = {
   news: (o) => (getRatesConfig().newsImage === false ? Promise.resolve(null) : renderNews(o)),
   sessions: (o) => (getRatesConfig().newsImage === false ? Promise.resolve(null) : renderSessions(o)),
   card: renderCard,
-  gvTimer: renderGvTimer,
   info: engineInfo
 };
 const reminderSvc = createReminders({ tg: tgApi, max: () => getLimits().remindersMax, after: (tgId, chat) => getBot().pushMenu(tgId, chat) });
