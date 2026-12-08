@@ -6,6 +6,7 @@ import { groupsSvc, tgApi } from './telegram.js';
 import { getRates, ratesStatus, getManualUsd, getRatesConfig, CATALOG, FIAT_LIST, GOLD_LIST } from '../lib/rates.js';
 import { aiStatus, getAiConfig, setAiConfig, verifyKey, pingModel, keyKind, envNameFor } from '../lib/aicore.js';
 import { setEnv, renderConfigured } from '../lib/envsync.js';
+import * as GV from '../lib/gv.js';
 
 if (process.env.ADMIN_KEY && process.env.ADMIN_KEY.length < 24) console.warn('ADMIN_KEY is short; use 32+ random characters');
 const router = express.Router();
@@ -348,6 +349,42 @@ router.delete('/bot/groups/:id', async (req, res) => {
   } catch (e) { res.status(500).json({ error: 'server' }); }
 });
 // وضعیت منابع قیمت + نرخ دستی دلار (فقط وقتی منبع خودکار قطعه استفاده می‌شه)
+// ---- بخش قرعه‌کشی سایت: تنظیمات + برنده‌های دستی ----
+const cleanWin = (w) => {
+  const name = String((w && w.name) || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String((w && w.email) || '').trim()) ? String(w.email).trim().toLowerCase().slice(0, 80) : '';
+  const FA = '۰۱۲۳۴۵۶۷۸۹', AR = '٠١٢٣٤٥٦٧٨٩';
+  const d = String((w && w.phone) || '').replace(/[۰-۹]/g, (x) => FA.indexOf(x)).replace(/[٠-٩]/g, (x) => AR.indexOf(x)).replace(/\D/g, '');
+  const phone = d.length >= 8 && d.length <= 15 ? d : '';
+  return name || email || phone ? { name, email, phone } : null;
+};
+async function gvAdminView() {
+  const [site, wn, tm, count] = await Promise.all([GV.getSite(), GV.getWinners(), GV.getTimer(), GV.countEntries().catch(() => 0)]);
+  return { site, winners: { list: wn.list, pub: wn.pub }, timer: { startAt: tm.startAt || 0 }, count, def: GV.SITE_DEF };
+}
+router.get('/gv', async (req, res) => {
+  try { res.json(await gvAdminView()); } catch (e) { console.error('admin gv:', e && e.message); res.status(500).json({ error: 'server_error' }); }
+});
+router.post('/gv', async (req, res) => {
+  try {
+    const b = req.body || {};
+    if (b.site && typeof b.site === 'object') await GV.setSite(b.site);
+    const w = b.winners;
+    if (w && typeof w === 'object') {
+      const p = {};
+      if (Array.isArray(w.list)) p.list = w.list.map(cleanWin).filter(Boolean);
+      if (typeof w.bulk === 'string' && w.bulk.trim()) {
+        const add = GV.parseWinners(w.bulk).map(cleanWin).filter(Boolean);
+        p.list = (w.replace ? [] : (p.list || (await GV.getWinners()).list)).concat(add).slice(0, 100);
+      }
+      if (p.list) p.list = p.list.slice(0, 100);
+      if ('pub' in w) p.pub = !!w.pub;
+      if (Object.keys(p).length) await GV.setWinners(p);
+    }
+    res.json(await gvAdminView());
+  } catch (e) { console.error('admin gv save:', e && e.message); res.status(500).json({ error: 'server_error' }); }
+});
+
 router.get('/rates/status', async (req, res) => {
   try {
     const d = await getRates({ force: req.query.force === '1' });

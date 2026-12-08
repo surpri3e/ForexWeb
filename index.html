@@ -2703,6 +2703,22 @@ body{-webkit-font-smoothing:antialiased}
 .v3-day.today{border:1.5px solid var(--ac);background:rgba(var(--acrgb),.07)}
 .v3-day.off{opacity:.5;border-style:dashed;background:transparent}
 .v3-empty{margin-top:16px;padding:16px;border-radius:18px;background:var(--soft);border:1px dashed var(--line);text-align:center;color:var(--muted);font-size:13.5px;line-height:1.9}
+/* بخش قرعه‌کشی (تب آمار) */
+.gvs-card{margin-top:14px;padding:18px 14px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:center;position:relative;overflow:hidden}
+.gvs-card h3{margin:0;font-size:19px;font-weight:800;line-height:1.5}
+.gvs-badge{display:inline-block;margin-bottom:8px;padding:4px 11px;border-radius:99px;background:var(--chip);color:var(--muted);font-size:11.5px;font-weight:700}
+.gvs-prize{margin:4px 0 0;color:var(--ac);font-size:14px;font-weight:700}
+.gvs-sub{margin:12px 0 0;font-size:14px;font-weight:700}
+.gvs-when{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+.gvs-cnt{margin:10px 0 0;color:var(--muted);font-size:13px}.gvs-cnt b{color:var(--text);font-size:15px}
+.gvs-note{margin:12px 0 0;color:var(--muted);font-size:12.5px;line-height:1.9;white-space:pre-wrap}
+.gvs-btn{margin-top:14px;width:100%;height:50px;border:0;border-radius:16px;background:var(--ac);color:var(--onac);font:800 15px/1 inherit;cursor:pointer}
+#gvCd{margin-top:10px}
+.gvs-list{margin-top:14px;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.gvs-list h4{margin:0 0 8px;font-size:14px}
+.gvs-w{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.gvs-w:first-of-type{border-top:0}
+.gvs-w .n{flex:none;min-width:34px;height:34px;border-radius:17px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.gvs-w div{flex:1;min-width:0}.gvs-w b{display:block;font-size:15px}.gvs-w small{display:block;color:var(--muted);font-size:12px;text-align:right}
 .v3-main-btn{position:fixed;left:20px;right:20px;bottom:92px;z-index:25;height:52px;border:0;border-radius:16px;background:var(--ac);color:var(--onac);font:700 16px/1 inherit;cursor:pointer;display:none;align-items:center;justify-content:center;gap:8px;max-width:520px;margin:0 auto;box-shadow:0 8px 20px rgba(var(--acrgb),.25)}
 body.v3-t-journal .v3-main-btn{display:flex}
 html[data-theme=dark] .v3-main-btn{box-shadow:none}
@@ -3653,7 +3669,7 @@ function ago(s){if(!s)return '—';var d=Math.max(0,Date.now()/1000-s);if(d<3600
 function toast(t){var d=document.createElement('div');d.className='v3-toast';d.textContent=t;d.style.zIndex=2147483647;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
 var IC={back:'<path d="M9 6l6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',chev:'<path d="M15 6l-6 6 6 6"/>'};
 function ic(n,s){s=s||20;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
-var TABS=[['ov','نمای کلی'],['us','کاربران'],['tk','تیکت‌ها'],['ms','پیام‌ها'],['nw','اخبار'],['bt','ربات']];
+var TABS=[['ov','نمای کلی'],['us','کاربران'],['tk','تیکت‌ها'],['ms','پیام‌ها'],['nw','اخبار'],['bt','ربات'],['gv','قرعه‌کشی']];
 var root=null,tab='ov',cache={};
 function open(){
   if(root){root.remove();root=null}
@@ -3705,8 +3721,77 @@ var VIEW={
     b.innerHTML=h})},
   nw:function(b){return api('/news/status').then(function(s){
     b.innerHTML='<div class="a5-card pad"><div class="a5-kv"><span>رویدادها</span><b dir="ltr">'+s.count+'</b></div><div class="a5-kv"><span>آخرین به‌روزرسانی</span><b>'+ago(s.updatedAt)+'</b></div><div class="a5-kv"><span>منبع</span><b dir="ltr">'+esc(s.source||'—')+'</b></div><div class="a5-kv"><span>وضعیت</span><b class="'+(s.stale?'am':'gn')+'">'+(s.stale?'قدیمی':'تازه')+'</b></div>'+(s.lastError?'<div class="a5-kv"><span>آخرین خطا</span><b dir="ltr" class="rd">'+esc(String(s.lastError).slice(0,80))+'</b></div>':'')+'<button class="a5-btn" data-a5="newsr">بازخوانی اخبار</button></div>'+
-    '<h4 class="a5-h">ایمپورت دستی</h4><div class="a5-card pad"><p class="a5-mu" style="margin:0 0 8px">اگه منبع خودکار قطع بود، فید JSON رو اینجا بچسبون.</p><textarea class="v3-in" id="a5fd" rows="5" dir="ltr" style="height:auto"></textarea><button class="a5-btn g" data-a5="newsi">ایمپورت</button></div>'})}
+    '<h4 class="a5-h">ایمپورت دستی</h4><div class="a5-card pad"><p class="a5-mu" style="margin:0 0 8px">اگه منبع خودکار قطع بود، فید JSON رو اینجا بچسبون.</p><textarea class="v3-in" id="a5fd" rows="5" dir="ltr" style="height:auto"></textarea><button class="a5-btn g" data-a5="newsi">ایمپورت</button></div>'})},
+  gv:function(b){return api('/gv').then(function(r){GVA=r;b.innerHTML=gvHtml(r)})}
 };
+/* ---- قرعه‌کشی سایت ---- */
+var GVA=null;
+function gvFa(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})}
+function gvMask(p){var d=String(p||'').replace(/\D/g,'');if(d.length>=10){var t=d.slice(-10);return t.slice(0,3)+'***'+t.slice(-4)}return d.length>=7?d.slice(0,3)+'***'+d.slice(-3):''}
+function gvTime(ms){if(!ms)return '';var d=new Date(ms-new Date(ms).getTimezoneOffset()*60000);return d.toISOString().slice(0,16)}
+function gvRow(w,i){w=w||{};return '<div class="a5-card pad gvw"><div style="display:flex;align-items:center;gap:8px"><span class="a5-pill" style="flex:1;text-align:right">برندهٔ '+gvFa(i+1)+'</span>'+
+  '<button class="a5-ib sm" data-a5="gvwup" aria-label="بالا">↑</button><button class="a5-ib sm" data-a5="gvwdn" aria-label="پایین">↓</button><button class="a5-ib sm" data-a5="gvwdel" aria-label="حذف">'+ic('x',16)+'</button></div>'+
+  '<label class="v3-l">اسم</label><input class="v3-in" data-w="name" maxlength="40" value="'+esc(w.name||'')+'">'+
+  '<div class="a5-two"><div><label class="v3-l">شماره</label><input class="v3-in" data-w="phone" dir="ltr" inputmode="tel" value="'+esc(w.phone||'')+'"></div><div><label class="v3-l">ایمیل (اختیاری)</label><input class="v3-in" data-w="email" dir="ltr" value="'+esc(w.email||'')+'"></div></div>'+
+  '<p class="a5-mu gvm" dir="ltr" style="margin:6px 0 0;text-align:right">'+(w.phone?'به بقیه نشون داده می‌شه: '+esc(gvMask(w.phone)):'')+'</p></div>'}
+function gvRows(list){return list.length?list.map(gvRow).join(''):'<p class="a5-mu" style="margin:0">هنوز برنده‌ای وارد نشده.</p>'}
+function gvCollect(){var out=[];root.querySelectorAll('.gvw').forEach(function(r){var g=function(k){var e=r.querySelector('[data-w="'+k+'"]');return e?e.value.trim():''};var o={name:g('name'),phone:g('phone'),email:g('email')};if(o.name||o.phone||o.email)out.push(o)});return out}
+function gvVals(){var g=function(k){var e=root.querySelector('[data-gvf="'+k+'"]');return e?(e.type==='checkbox'?e.checked:e.value):undefined},o={};
+  ['label','title','prize','sub','doneSub','note','drawLabel','accent','speed'].forEach(function(k){o[k]=g(k)});
+  o.units=+g('units')===3?3:4;['sync','showTimer','showDraw','showCount','showList','namesOn','autoPlay'].forEach(function(k){o[k]=!!g(k)});
+  var w=g('when');o.startAt=w?new Date(w).getTime():0;if(isNaN(o.startAt))o.startAt=0;return o}
+function gvHtml(r){var s=r.site,w=r.winners,vis={off:'مخفی',me:'فقط من',all:'همه'},ch=function(k,l){return '<label class="a5-chk"><input type="checkbox" data-gvf="'+k+'"'+(s[k]?' checked':'')+'> '+l+'</label>'},
+  tx=function(k,l,m){return '<label class="v3-l">'+l+'</label><input class="v3-in" data-gvf="'+k+'" maxlength="'+m+'" value="'+esc(s[k])+'">'},
+  sel=function(k,l,arr){return '<div><label class="v3-l">'+l+'</label><select class="v3-in" data-gvf="'+k+'">'+arr.map(function(x){return '<option value="'+x[0]+'"'+(String(x[0])===String(s[k])?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'},
+  botT=r.timer.startAt?new Date(r.timer.startAt).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'medium',timeStyle:'short'}):'تنظیم نشده';
+  return '<h4 class="a5-h" style="margin-top:0">نمایش بخش توی تب آمار</h4><div class="a5-card pad">'+
+   '<p class="a5-mu" style="margin:0 0 4px">الان: <b>'+vis[s.vis]+'</b>'+(s.vis==='off'?' (هیچ‌کس نمی‌بینه)':s.vis==='me'?' (فقط تو با این کلید مدیریت می‌بینی)':' (همه می‌بینن)')+'</p>'+
+   '<div class="a5-seg">'+['off','me','all'].map(function(k){return '<button data-a5="gvvis" data-id="'+k+'" class="'+(s.vis===k?'on':'')+'">'+vis[k]+'</button>'}).join('')+'</div>'+
+   '<label class="v3-l">جای تب بین تب‌های آمار</label><div class="a5-seg">'+[['first','اول'],['last','آخر']].map(function(x){return '<button data-a5="gvpos" data-id="'+x[0]+'" class="'+(s.pos===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
+   '<p class="a5-mu" style="margin:0">مخفی یعنی تب کلاً از آمار برمی‌داشته می‌شه. بعد از عوض کردن، کاربرها حداکثر تا چند دقیقه بعد تغییر رو می‌بینن.</p></div>'+
+  '<h4 class="a5-h">زمان قرعه‌کشی</h4><div class="a5-card pad">'+
+   '<label class="a5-chk" style="margin-top:0"><input type="checkbox" data-gvf="sync"'+(s.sync?' checked':'')+'> همون زمان ربات (الان: '+esc(botT)+')</label>'+
+   '<label class="v3-l">یا زمان مخصوص سایت (به وقت گوشی خودت)</label><input class="v3-in" type="datetime-local" data-gvf="when" dir="ltr" value="'+gvTime(s.startAt)+'">'+
+   '<p class="a5-mu" style="margin:8px 0 0">اگه «همون زمان ربات» روشن باشه این فیلد استفاده نمی‌شه. زمان ربات رو از پنل لوموس ربات عوض کن.</p></div>'+
+  '<h4 class="a5-h">متن‌ها و ظاهر</h4><div class="a5-card pad">'+tx('label','اسم تب',16)+tx('title','عنوان',60)+tx('prize','جایزه (زیر عنوان)',80)+tx('sub','متن زیر شمارنده',60)+tx('doneSub','متن بعد از تموم شدن زمان، وقتی برنده منتشر نشده',80)+tx('drawLabel','نوشتهٔ دکمهٔ رولت',30)+
+   '<label class="v3-l">یادداشت پایین کارت (اختیاری)</label><textarea class="v3-in" data-gvf="note" rows="3" maxlength="400" style="height:auto">'+esc(s.note)+'</textarea>'+
+   '<div class="a5-two">'+sel('accent','رنگ',[['blue','آبی'],['gold','طلایی'],['green','سبز'],['violet','بنفش'],['rose','صورتی']])+sel('speed','سرعت رولت',[['fast','سریع'],['normal','معمولی'],['slow','آهسته']])+'</div>'+
+   '<div class="a5-two">'+sel('units','شمارندهٔ سه‌بعدی',[[4,'با ثانیه'],[3,'بدون ثانیه']])+'<div></div></div></div>'+
+  '<h4 class="a5-h">چی نشون داده بشه</h4><div class="a5-card pad"><div class="a5-rowc" style="flex-direction:column">'+
+   ch('showTimer','شمارندهٔ سه‌بعدی')+ch('showDraw','دکمهٔ رولت (وقتی برنده‌ها منتشر شدن)')+ch('showCount','تعداد شرکت‌کننده‌ها')+ch('showList','فهرست برنده‌ها (اسم و شمارهٔ ماسک‌شده)')+
+   ch('namesOn','اسم شرکت‌کننده‌ها توی رولت بچرخه')+ch('autoPlay','بعد از پایان زمان، رولت یک بار خودش برای هر بیننده پخش بشه')+'</div>'+
+   '<button class="a5-btn" data-a5="gvsave">ذخیرهٔ تنظیمات</button></div>'+
+  '<h4 class="a5-h">برنده‌ها (فقط دستی)</h4><div class="a5-card pad">'+
+   '<p class="a5-mu" style="margin:0 0 10px;line-height:1.9">هیچ قرعهٔ خودکار یا تصادفی انجام نمی‌شه. رولت فقط روی همین اسم‌هایی که تو وارد می‌کنی می‌ایسته. این فهرست همونیه که ربات هم استفاده می‌کنه. تعداد ثبت‌نامی‌ها: '+gvFa(r.count||0)+'</p>'+
+   '<div id="gvwl">'+gvRows(w.list)+'</div>'+
+   '<div class="a5-two"><button class="a5-btn g" data-a5="gvwadd">افزودن ردیف</button><button class="a5-btn" data-a5="gvwsave">ذخیرهٔ فهرست</button></div>'+
+   '<label class="v3-l">چسباندن گروهی؛ هر خط یک نفر: اسم، شماره، ایمیل</label><textarea class="v3-in" id="gvbulk" rows="4" dir="rtl" style="height:auto" placeholder="علی رضایی، 09121234567&#10;sara@mail.com سارا محمدی 09351112233"></textarea>'+
+   '<div class="a5-two"><button class="a5-btn g" data-a5="gvbulk" data-id="add">اضافه به فهرست</button><button class="a5-btn g" data-a5="gvbulk" data-id="rep">جایگزین کل فهرست</button></div></div>'+
+  '<h4 class="a5-h">انتشار نتایج</h4><div class="a5-card pad">'+
+   '<p class="a5-mu" style="margin:0 0 6px">الان: <b class="'+(w.pub?'gn':'am')+'">'+(w.pub?'منتشر شده؛ همه می‌تونن رولت رو ببینن':'منتشر نشده؛ کاربرها برنده‌ای نمی‌بینن')+'</b></p>'+
+   '<div class="a5-seg"><button data-a5="gvpub" data-id="0" class="'+(w.pub?'':'on')+'">منتشر نشده</button><button data-a5="gvpub" data-id="1" class="'+(w.pub?'on':'')+'">منتشر بشه</button></div>'+
+   '<button class="a5-btn g" data-a5="gvtest">اجرای آزمایشی رولت (فقط برای خودم)</button>'+
+   '<p class="a5-mu" style="margin:8px 0 0">آزمایشی با همین ردیف‌های روی صفحه اجرا می‌شه، حتی اگه هنوز ذخیره نکرده باشی.</p></div>'}
+function gvSaveAll(extra,msg){var body=Object.assign({site:gvVals()},extra||{});return api('/gv',{method:'POST',body:body}).then(function(r){GVA=r;var b=$('#a5b',root);if(b&&tab==='gv')b.innerHTML=gvHtml(r);if(window.sfxGvRefresh)window.sfxGvRefresh();toast(msg||'ذخیره شد')}).catch(function(){toast('ذخیره نشد')})}
+function gvClick(k,t,id){
+  var L=function(){return $('#gvwl',root)};
+  if(k==='gvvis'||k==='gvpos'){var p=k==='gvvis'?{vis:id}:{pos:id};api('/gv',{method:'POST',body:{site:p}}).then(function(r){GVA=r;$('#a5b',root).innerHTML=gvHtml(r);if(window.sfxGvRefresh)window.sfxGvRefresh();toast(k==='gvvis'?'وضعیت نمایش عوض شد':'جای تب عوض شد')}).catch(function(){toast('ذخیره نشد')});return true}
+  if(k==='gvsave'){t.disabled=true;gvSaveAll().then(function(){t.disabled=false});return true}
+  if(k==='gvwadd'){var l=gvCollect();l.push({});L().innerHTML=gvRows(l);return true}
+  if(k==='gvwdel'){var rows=gvCollect(),idx=Array.prototype.indexOf.call(root.querySelectorAll('.gvw'),t.closest('.gvw'));var all=[];root.querySelectorAll('.gvw').forEach(function(r){all.push({name:r.querySelector('[data-w="name"]').value.trim(),phone:r.querySelector('[data-w="phone"]').value.trim(),email:r.querySelector('[data-w="email"]').value.trim()})});all.splice(idx,1);L().innerHTML=gvRows(all);return true}
+  if(k==='gvwup'||k==='gvwdn'){var al=[];root.querySelectorAll('.gvw').forEach(function(r){al.push({name:r.querySelector('[data-w="name"]').value.trim(),phone:r.querySelector('[data-w="phone"]').value.trim(),email:r.querySelector('[data-w="email"]').value.trim()})});var i=Array.prototype.indexOf.call(root.querySelectorAll('.gvw'),t.closest('.gvw')),j=k==='gvwup'?i-1:i+1;if(j<0||j>=al.length)return true;var tmp=al[i];al[i]=al[j];al[j]=tmp;L().innerHTML=gvRows(al);return true}
+  if(k==='gvwsave'){t.disabled=true;api('/gv',{method:'POST',body:{winners:{list:gvCollect()}}}).then(function(r){GVA=r;$('#a5b',root).innerHTML=gvHtml(r);if(window.sfxGvRefresh)window.sfxGvRefresh();toast('فهرست برنده‌ها ذخیره شد ('+r.winners.list.length+' نفر)')}).catch(function(){toast('ذخیره نشد');t.disabled=false});return true}
+  if(k==='gvbulk'){var tx=($('#gvbulk',root).value||'').trim();if(!tx){toast('متنی نوشته نشده');return true}var cur=gvCollect();t.disabled=true;
+    api('/gv',{method:'POST',body:{winners:{list:id==='rep'?[]:cur,bulk:tx,replace:id==='rep'}}}).then(function(r){GVA=r;$('#a5b',root).innerHTML=gvHtml(r);if(window.sfxGvRefresh)window.sfxGvRefresh();toast('فهرست ذخیره شد ('+r.winners.list.length+' نفر)')}).catch(function(){toast('ذخیره نشد');t.disabled=false});return true}
+  if(k==='gvpub'){var on=id==='1',cl=gvCollect();if(on&&!cl.length){toast('اول برنده‌ها رو وارد کن');return true}
+    if(on&&!confirm('نتایج منتشر بشه و همه برنده‌ها رو ببینن؟'))return true;
+    api('/gv',{method:'POST',body:{winners:{list:cl,pub:on}}}).then(function(r){GVA=r;$('#a5b',root).innerHTML=gvHtml(r);if(window.sfxGvRefresh)window.sfxGvRefresh();toast(on?'نتایج منتشر شد':'نتایج از دید کاربرها برداشته شد')}).catch(function(){toast('ذخیره نشد')});return true}
+  if(k==='gvtest'){var ws=gvCollect().filter(function(x){return x.name}),v=gvVals(),sample=!ws.length;if(sample)ws=[{name:'نمونه یک'},{name:'نمونه دو'},{name:'نمونه سه'}];
+    fetch(base()+'/api/gv/names',{headers:{'X-Admin-Key':key()},cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return{names:[],total:0}}).then(function(n){
+      var run=function(){window.GV3D.draw({names:n.names||[],winners:ws.map(function(x){return{name:x.name,phone:gvMask(x.phone)}}),total:Math.max(n.total||0,GVA?GVA.count:0),title:v.title,accent:v.accent,speed:v.speed})};
+      if(sample)toast('برنده‌ای وارد نشده؛ با اسم نمونه اجرا شد');
+      if(window.sfxGvLib)window.sfxGvLib(run);else toast('بارگذاری نشد')});return true}
+  return false}
 function ticket(id){var b=$('#a5b',root);b.innerHTML='<p class="a5-mu">در حال بارگذاری…</p>';
   api('/tickets/'+id).then(function(r){var t=r.ticket;b.innerHTML='<button class="a5-link" data-a5tab="tk">'+ic('back',14)+' بازگشت به تیکت‌ها</button><div class="a5-card pad"><b>'+esc(t.subject)+'</b><small class="a5-mu" dir="ltr" style="display:block">'+esc(t.email)+'</small></div>'+
     '<div class="a5-chat">'+r.messages.map(function(m){return '<div class="a5-msg'+(m.from_admin?' me':'')+'"><p>'+esc(m.body)+'</p><small>'+ago(m.created_at)+'</small></div>'}).join('')+'</div>'+
@@ -3763,6 +3848,7 @@ function onClick(e){var t;
   if(t=e.target.closest('[data-a5tk]')){ticket(t.getAttribute('data-a5tk'));return}
   t=e.target.closest('[data-a5]');if(!t)return;var k=t.getAttribute('data-a5'),id=t.getAttribute('data-id');
   var done=function(msg,fn){return function(){toast(msg);fn&&fn()}},fail=function(){toast('انجام نشد')};
+  if(k.indexOf('gv')===0&&gvClick(k,t,id))return;
   if(k==='close')close();
   else if(k==='out'){try{localStorage.removeItem('sfx_admin')}catch(x){}close();document.body.classList.remove('admin');toast('از حالت مدیریت خارج شدی')}
   else if(k==='old'){close(true);var nb=document.querySelector('.nav [data-tab="settings"]')||document.querySelector('[data-tab="settings"]');if(nb)nb.click();setTimeout(function(){document.body.classList.add('adm-open');var a=document.getElementById('adminCard');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},300)}
@@ -4114,6 +4200,69 @@ function openAccts(){
     if(k==='mt'){o._close();if(window.SFXAccounts&&window.SFXAccounts.importMt)window.SFXAccounts.importMt()}
     if(k==='edit'){o._close();var on=document.querySelector('#acctChips .sfa-chip.on');if(on)on.click()}
     if(k==='ov'){o._close();if(window.SFXAccounts)window.SFXAccounts.open()}})}
+/* ---------- قرعه‌کشی (تب آمار) ---------- */
+var GVS={d:null,at:0,busy:false,off:0,lib:0,cd:null,iv:0,ended:0,playing:0};
+function gvBase(){return String(window.SFX_API||'').replace(/\/+$/,'')}
+function gvKey(){try{return localStorage.getItem('sfx_admin')||''}catch(e){return''}}
+function gvFa(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})}
+function gvToast(t){var d=document.createElement('div');d.className='v3-toast';d.textContent=t;d.style.zIndex=2147483647;document.body.appendChild(d);setTimeout(function(){d.remove()},2400)}
+function gvLib(cb){if(window.GV3D)return cb();if(GVS.lib){GVS.lib.push(cb);return}GVS.lib=[cb];
+  var s=document.createElement('script');s.src=gvBase()+'/gv3d.js';
+  s.onload=function(){var q=GVS.lib||[];GVS.lib=0;q.forEach(function(f){f()})};
+  s.onerror=function(){GVS.lib=0;gvToast('بارگذاری نشد؛ اینترنتت رو چک کن')};document.head.appendChild(s)}
+window.sfxGvLib=gvLib;
+window.sfxGvRefresh=function(){GVS.at=0;GVS.d=null};
+function gvSig(d){return d===null?'init':d&&d.on?[d.cfg.label,d.cfg.pos,d.trial?1:0].join('|'):'off'}
+function gvFetch(force,cb){
+  if(GVS.busy)return;if(!force&&GVS.at&&Date.now()-GVS.at<120000)return;GVS.busy=true;
+  var h={},k=gvKey();if(k)h['X-Admin-Key']=k;var before=gvSig(GVS.d);
+  fetch(gvBase()+'/api/gv/site',{headers:h,cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    GVS.d=d&&d.on?d:{on:false};GVS.at=Date.now();GVS.off=(d&&d.now?d.now:Date.now())-Date.now();
+  }).catch(function(){if(GVS.d===null)GVS.d={on:false};GVS.at=Date.now()-90000}).then(function(){
+    GVS.busy=false;if(cb)cb();if(gvSig(GVS.d)!==before&&$('v3Stats')&&$('v3Stats').offsetParent!==null)renderStats()})}
+function gvOn(){return !!(GVS.d&&GVS.d.on)}
+function gvTabs(){
+  var t=[['o','نمای کلی'],['p','عملکرد'],['b','رفتار']];
+  if(gvOn()||(st.tab==='g'&&!GVS.d)){var c=GVS.d&&GVS.d.cfg||{};var g=['g',(c.label||'قرعه‌کشی')+(GVS.d&&GVS.d.trial?' (فقط تو)':'')];if(c.pos==='first')t.unshift(g);else t.push(g)}
+  return t}
+function gvStop(){if(GVS.iv){clearInterval(GVS.iv);GVS.iv=0}if(GVS.cd){try{GVS.cd.destroy()}catch(e){}GVS.cd=null}}
+function gvLeft(){var d=GVS.d;return d&&d.startAt?d.startAt-(Date.now()+GVS.off):0}
+function gvPlayable(){var d=GVS.d;return !!(d&&d.on&&d.cfg.showDraw&&d.winners.length&&(d.pub||d.admin))}
+function gvMount(){
+  gvStop();var box=$('gvBox');if(!box)return;var d=GVS.d;
+  if(!d){box.innerHTML='<div class="v3-empty">در حال بارگذاری…</div>';return}
+  if(!d.on){box.innerHTML='';return}
+  var c=d.cfg,left=gvLeft(),ended=!!d.startAt&&left<=0,pl=gvPlayable();
+  var when=d.startAt?new Date(d.startAt).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'medium',timeStyle:'short'}):'';
+  var h='<div class="gvs-card gvs-'+esc(c.accent)+'">'+
+    (d.trial?'<span class="gvs-badge">نمایش آزمایشی؛ فقط تو این بخش رو می‌بینی</span>':'')+
+    '<h3>'+esc(c.title)+'</h3>'+(c.prize?'<p class="gvs-prize">'+esc(c.prize)+'</p>':'');
+  if(c.showTimer&&d.startAt)h+='<div id="gvCd"></div>';
+  h+='<p class="gvs-sub">'+(!d.startAt?'زمان قرعه‌کشی هنوز اعلام نشده':ended?(pl&&d.pub?'قرعه‌کشی انجام شد':esc(c.doneSub)):esc(c.sub))+'</p>';
+  if(when&&!ended)h+='<p class="gvs-when">'+esc(when)+'</p>';
+  if(c.showCount&&d.count)h+='<p class="gvs-cnt"><b>'+gvFa(d.count)+'</b> شرکت‌کننده</p>';
+  if(pl)h+='<button class="gvs-btn" id="gvPlay" type="button">'+esc(d.pub?c.drawLabel:'اجرای آزمایشی (فقط تو می‌بینی)')+'</button>';
+  if(c.note)h+='<p class="gvs-note">'+esc(c.note)+'</p>';
+  h+='</div>';
+  if(c.showList&&d.winners.length&&(d.pub||d.admin)){
+    h+='<div class="gvs-list"><h4>برنده‌ها'+(d.pub?'':' (آزمایشی)')+'</h4>'+d.winners.map(function(w,i){return '<div class="gvs-w"><span class="n">'+gvFa(i+1)+'</span><div><b>'+esc(w.name||'—')+'</b>'+(w.phone?'<small dir="ltr">'+esc(w.phone)+'</small>':'')+'</div></div>'}).join('')+'</div>'}
+  box.innerHTML=h;
+  var pb=$('gvPlay');if(pb)pb.onclick=function(){gvPlay()};
+  if(c.showTimer&&d.startAt)gvLib(function(){
+    var host=$('gvCd');if(!host||GVS.cd)return;GVS.cd=GV3D.cd(host,{units:c.units});GVS.cd.theme(c.accent);
+    var first=true,tick=function(){
+      if(!$('gvBox')||!document.body.contains(host)){gvStop();return}
+      var l=gvLeft();GVS.cd.set(Math.max(0,l),!first);first=false;
+      if(l<=0&&!GVS.ended){GVS.ended=1;gvFetch(true,function(){if($('gvBox'))gvMount()})}};
+    GVS.ended=left<=0?1:0;tick();GVS.iv=setInterval(tick,1000)});
+  if(c.autoPlay&&pl&&d.pub&&ended){var k='gv_seen_'+d.rev;try{if(localStorage.getItem(k)!=='1'){localStorage.setItem(k,'1');setTimeout(gvPlay,600)}}catch(e){}}
+}
+function gvPlay(){
+  var d=GVS.d;if(!d||!gvPlayable()||GVS.playing)return;GVS.playing=1;
+  var h={},k=gvKey();if(k)h['X-Admin-Key']=k;
+  var names=fetch(gvBase()+'/api/gv/names',{headers:h,cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return{names:[],total:0}});
+  names.then(function(n){gvLib(function(){
+    var c=d.cfg;GV3D.draw({names:n.names||[],winners:d.winners,total:Math.max(n.total||0,d.count||0),title:c.title,accent:c.accent,speed:c.speed,onClose:function(){GVS.playing=0}})})})}
 /* ---------- آمار ---------- */
 var st={tab:'o',per:'m'};try{var sp=JSON.parse(localStorage.getItem('sfx_v3_stats')||'null');if(sp){st.tab=sp.tab||'o';st.per=sp.per||'m'}}catch(e){}
 function periodDays(a){var n=now(),tw=curWeek(a);return a.days.filter(function(d){if(!d.dt)return st.per==='a';
@@ -4224,14 +4373,17 @@ function bindGrowth(){var w=$('gcW');if(!w||!GC)return;var g=GC,tip=$('gcTip'),l
   w.addEventListener('pointerdown',show);w.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.buttons||e.pointerType==='touch')show(e)});w.addEventListener('pointerleave',hide);w.addEventListener('pointerup',function(e){if(e.pointerType==='touch')setTimeout(hide,1400)})}
 function renderStats(){
   var host=$('v3Stats');if(!host)return;
+  gvFetch();if(st.tab==='g'&&GVS.d&&!GVS.d.on)st.tab='o';
   var a=A(),days=periodDays(a),g=agg(a,days);
   var pl={w:'هفته',m:'ماه',y:'سال',a:'همه'};
   var head='<div class="v3-pagehead"><h2>آمار</h2><button class="v3-acct" data-v3="accts"><i style="--c:'+esc(acct().color||'var(--ac)')+'"></i><span>'+esc(acct().name)+'</span>'+ic('down',14,2)+'</button></div>'+
    '<div class="v3-tabs" id="v3per" style="margin-top:14px">'+['w','m','y','a'].map(function(k){return '<button data-per="'+k+'" class="'+(st.per===k?'on':'')+'">'+pl[k]+'</button>'}).join('')+'</div>'+
-   '<div class="v3-mk" id="v3tab" style="margin-top:10px">'+[['o','نمای کلی'],['p','عملکرد'],['b','رفتار']].map(function(x){return '<button data-tab3="'+x[0]+'" class="'+(st.tab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+   '<div class="v3-mk" id="v3tab" style="margin-top:10px">'+gvTabs().map(function(x){return '<button data-tab3="'+x[0]+'" class="'+(st.tab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
   var body='';
-  if(!g.count&&!g.traded.length){var anyD=st.per!=='a'&&a.days.some(function(d){return d.traded});
+  if(st.tab==='g')head=head.replace(/<div class="v3-tabs" id="v3per".*?<\/div>/,'');
+  if(st.tab!=='g'&&!g.count&&!g.traded.length){var anyD=st.per!=='a'&&a.days.some(function(d){return d.traded});
     body='<div class="v3-empty" style="margin-top:20px">برای این بازه هنوز داده‌ای نیست.<br>'+(anyD?'توی بازه‌های دیگه داده داری.':'معامله‌ها رو از صفحهٔ ژورنال ثبت کن.')+'</div>'+(anyD?'<button class="v3-ghost" style="width:100%;margin-top:10px" data-per-all="1">نمایش همهٔ داده‌ها</button>':'')+'<div id="v3pd" class="v3-pd"></div>';}
+  else if(st.tab==='g'){body='<div id="gvBox"></div>'}
   else if(st.tab==='o'){
     var netp=g.start>0?g.net/g.start*100:0;
     var sym={};g.trades.forEach(function(x){var k=x.t.p||'—';sym[k]=(sym[k]||0)+x.pnl});
@@ -4282,6 +4434,7 @@ function renderStats(){
   var pd0=$('pdCard');if(pd0&&host.contains(pd0)){var hd0=$('v3Hold');if(hd0)hd0.appendChild(pd0)}
   host.innerHTML=head+body;
   if(st.tab==='o')bindGrowth();
+  if(st.tab==='g')gvMount();else gvStop();
   var slot=$('v3pd'),pd=$('pdCard');if(slot&&pd&&pd.parentNode!==slot){slot.appendChild(pd)}
   if(pd&&!slot)keepPd(pd)}
 function keepPd(pd){var st0=$('v3Stats');if(st0&&pd.parentNode===st0)return;var hold=$('v3Hold');if(hold&&pd.parentNode!==hold)hold.appendChild(pd)}

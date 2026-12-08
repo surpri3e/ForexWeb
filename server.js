@@ -15,6 +15,7 @@ import englishRoutes from './routes/english.js';
 import syncRoutes from './routes/sync.js';
 import newsRoutes, { startNewsRefresh } from './routes/news.js';
 import adsRoutes from './routes/ads.js';
+import gvRoutes from './routes/gv.js';
 import ratesRoutes from './routes/rates.js';
 import forexRoutes from './routes/forex.js';
 import statementRoutes from './routes/statement.js';
@@ -134,6 +135,7 @@ app.use('/api/support', express.json({ limit: '20kb' }), supportRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/rates', ratesRoutes);
 app.use('/api/forex', forexRoutes);
+app.use('/api/gv', gvRoutes); // بخش قرعه‌کشی سایت
 app.use('/api', adsRoutes); // نوار تبلیغات و شمارندهٔ آنلاین
 app.use('/api/ai', express.json({ limit: '60kb' }), aiRoutes);
 app.use('/api/statement', express.json({ limit: '3mb' }), statementRoutes); // تحلیل استیتمنت از عکس
@@ -148,6 +150,7 @@ app.use('/icons', express.static(path.join(__dirname, 'icons'), { maxAge: '7d' }
 
 app.get('/healthz', (req, res) => res.json({ ok: true, db: dbState.active === 'p' ? 'main' : 'standby', standby: dbx.s ? (dbState.seeded ? 'ready' : 'syncing') : 'off' }));
 // صفحهٔ تستی روزشمار و رولت سه‌بعدی قرعه‌کشی (لینک‌دار نیست و ایندکس نمی‌شه)
+app.get('/gv3d.js', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.type('application/javascript').sendFile(path.join(__dirname, 'gv3d.js')); });
 app.get('/draw-test', (req, res) => { res.set('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'draw3d.html')); });
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/index.html', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
