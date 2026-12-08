@@ -3739,7 +3739,7 @@ function gvCollect(){var out=[];root.querySelectorAll('.gvw').forEach(function(r
 function gvVals(){var g=function(k){var e=root.querySelector('[data-gvf="'+k+'"]');return e?(e.type==='checkbox'?e.checked:e.value):undefined},o={};
   ['label','title','prize','sub','doneSub','note','drawLabel','accent','speed'].forEach(function(k){o[k]=g(k)});
   o.units=+g('units')===3?3:4;['sync','showTimer','showDraw','showCount','showList','namesOn','autoPlay'].forEach(function(k){o[k]=!!g(k)});
-  var w=g('when');o.startAt=w?new Date(w).getTime():0;if(isNaN(o.startAt))o.startAt=0;return o}
+  var cmv=String(g('countManual')||'').replace(/[۰-۹]/g,function(x){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(x)}).replace(/\D/g,'');o.countManual=cmv?parseInt(cmv,10):0;var w=g('when');o.startAt=w?new Date(w).getTime():0;if(isNaN(o.startAt))o.startAt=0;return o}
 function gvHtml(r){var s=r.site,w=r.winners,vis={off:'مخفی',me:'فقط من',all:'همه'},ch=function(k,l){return '<label class="a5-chk"><input type="checkbox" data-gvf="'+k+'"'+(s[k]?' checked':'')+'> '+l+'</label>'},
   tx=function(k,l,m){return '<label class="v3-l">'+l+'</label><input class="v3-in" data-gvf="'+k+'" maxlength="'+m+'" value="'+esc(s[k])+'">'},
   sel=function(k,l,arr){return '<div><label class="v3-l">'+l+'</label><select class="v3-in" data-gvf="'+k+'">'+arr.map(function(x){return '<option value="'+x[0]+'"'+(String(x[0])===String(s[k])?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'},
@@ -3755,6 +3755,7 @@ function gvHtml(r){var s=r.site,w=r.winners,vis={off:'مخفی',me:'فقط من'
    '<p class="a5-mu" style="margin:8px 0 0">اگه «همون زمان ربات» روشن باشه این فیلد استفاده نمی‌شه. زمان ربات رو از پنل لوموس ربات عوض کن.</p></div>'+
   '<h4 class="a5-h">متن‌ها و ظاهر</h4><div class="a5-card pad">'+tx('label','اسم دکمه و عنوان صفحه (کوتاه بنویس)',12)+tx('title','عنوان',60)+tx('prize','جایزه (زیر عنوان)',80)+tx('sub','متن زیر شمارنده',60)+tx('doneSub','متن بعد از تموم شدن زمان، وقتی برنده منتشر نشده',80)+tx('drawLabel','نوشتهٔ دکمهٔ رولت',30)+
    '<label class="v3-l">یادداشت پایین کارت (اختیاری)</label><textarea class="v3-in" data-gvf="note" rows="3" maxlength="400" style="height:auto">'+esc(s.note)+'</textarea>'+
+   '<label class="v3-l">تعداد شرکت‌کننده‌ها (دستی)؛ همین عدد توی کارت و نتیجهٔ رولت نشون داده می‌شه. خالی = عدد واقعی ثبت‌نامی‌ها ('+gvFa(r.count||0)+')</label><input class="v3-in" data-gvf="countManual" dir="ltr" inputmode="numeric" maxlength="7" placeholder="مثلاً 250" value="'+(s.countManual||'')+'">'+
    '<div class="a5-two">'+sel('accent','رنگ',[['blue','آبی'],['gold','طلایی'],['green','سبز'],['violet','بنفش'],['rose','صورتی']])+sel('speed','سرعت رولت',[['fast','سریع'],['normal','معمولی'],['slow','آهسته']])+'</div>'+
    '<div class="a5-two">'+sel('units','شمارندهٔ سه‌بعدی',[[4,'با ثانیه'],[3,'بدون ثانیه']])+'<div></div></div></div>'+
   '<h4 class="a5-h">چی نشون داده بشه</h4><div class="a5-card pad"><div class="a5-rowc" style="flex-direction:column">'+
@@ -3788,7 +3789,7 @@ function gvClick(k,t,id){
     api('/gv',{method:'POST',body:{winners:{list:cl,pub:on}}}).then(function(r){GVA=r;$('#a5b',root).innerHTML=gvHtml(r);if(window.sfxGvRefresh)window.sfxGvRefresh();toast(on?'نتایج منتشر شد':'نتایج از دید کاربرها برداشته شد')}).catch(function(){toast('ذخیره نشد')});return true}
   if(k==='gvtest'){var ws=gvCollect().filter(function(x){return x.name}),v=gvVals(),sample=!ws.length;if(sample)ws=[{name:'نمونه یک'},{name:'نمونه دو'},{name:'نمونه سه'}];
     fetch(base()+'/api/gv/names',{headers:{'X-Admin-Key':key()},cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return{names:[],total:0}}).then(function(n){
-      var run=function(){window.GV3D.draw({names:n.names||[],winners:ws.map(function(x){return{name:x.name,phone:gvMask(x.phone)}}),total:Math.max(n.total||0,GVA?GVA.count:0),title:v.title,accent:v.accent,speed:v.speed})};
+      var run=function(){window.GV3D.draw({names:n.names||[],winners:ws.map(function(x){return{name:x.name,phone:gvMask(x.phone)}}),total:v.countManual||(GVA?GVA.count:0)||n.total||0,title:v.title,accent:v.accent,speed:v.speed})};
       if(sample)toast('برنده‌ای وارد نشده؛ با اسم نمونه اجرا شد');
       if(window.sfxGvLib)window.sfxGvLib(run);else toast('بارگذاری نشد')});return true}
   return false}
@@ -4273,7 +4274,7 @@ function gvPlay(){
   var h={},k=gvKey();if(k)h['X-Admin-Key']=k;
   var names=fetch(gvBase()+'/api/gv/names',{headers:h,cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return{names:[],total:0}});
   names.then(function(n){gvLib(function(){
-    var c=d.cfg;GV3D.draw({names:n.names||[],winners:d.winners,total:Math.max(n.total||0,d.count||0),title:c.title,accent:c.accent,speed:c.speed,onClose:function(){GVS.playing=0}})})})}
+    var c=d.cfg;GV3D.draw({names:n.names||[],winners:d.winners,total:d.total||n.total||0,title:c.title,accent:c.accent,speed:c.speed,onClose:function(){GVS.playing=0}})})})}
 /* ---------- آمار ---------- */
 var st={tab:'o',per:'m'};try{var sp=JSON.parse(localStorage.getItem('sfx_v3_stats')||'null');if(sp){st.tab=sp.tab==='g'?'o':(sp.tab||'o');st.per=sp.per||'m'}}catch(e){}
 function periodDays(a){var n=now(),tw=curWeek(a);return a.days.filter(function(d){if(!d.dt)return st.per==='a';

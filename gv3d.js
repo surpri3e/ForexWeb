@@ -145,7 +145,7 @@
       used[k] = 1; winIdx.push(k);
     });
     while (people.length < 12) { people.push('—'); }
-    var N = people.length, total = Math.max(N, +o.total || 0), W = wins.length;
+    var N = people.length, total = +o.total > 0 ? +o.total : N, W = wins.length;
     var root = document.createElement('div'); root.className = 'g3-ov'; theme(root, o.accent);
     root.innerHTML = '<canvas class="g3-cv"></canvas><div class="g3-top"><small></small><b></b></div><div class="g3-win"><small></small><b></b></div><div class="g3-rack"></div><div class="g3-res"></div>' +
       '<button class="g3-x" type="button" aria-label="بستن">✕</button><button class="g3-skip" type="button">رد کردن و دیدن نتیجه</button>';
