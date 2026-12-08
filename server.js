@@ -147,6 +147,8 @@ app.use('/lang', cors(), express.static(path.join(__dirname, 'lang'), { maxAge: 
 app.use('/icons', express.static(path.join(__dirname, 'icons'), { maxAge: '7d' }));
 
 app.get('/healthz', (req, res) => res.json({ ok: true, db: dbState.active === 'p' ? 'main' : 'standby', standby: dbx.s ? (dbState.seeded ? 'ready' : 'syncing') : 'off' }));
+// صفحهٔ تستی روزشمار و رولت سه‌بعدی قرعه‌کشی (لینک‌دار نیست و ایندکس نمی‌شه)
+app.get('/draw-test', (req, res) => { res.set('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'draw3d.html')); });
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/index.html', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
