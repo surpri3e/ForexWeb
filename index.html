@@ -3744,16 +3744,16 @@ function gvHtml(r){var s=r.site,w=r.winners,vis={off:'مخفی',me:'فقط من'
   tx=function(k,l,m){return '<label class="v3-l">'+l+'</label><input class="v3-in" data-gvf="'+k+'" maxlength="'+m+'" value="'+esc(s[k])+'">'},
   sel=function(k,l,arr){return '<div><label class="v3-l">'+l+'</label><select class="v3-in" data-gvf="'+k+'">'+arr.map(function(x){return '<option value="'+x[0]+'"'+(String(x[0])===String(s[k])?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'},
   botT=r.timer.startAt?new Date(r.timer.startAt).toLocaleString('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'medium',timeStyle:'short'}):'تنظیم نشده';
-  return '<h4 class="a5-h" style="margin-top:0">نمایش بخش توی تب آمار</h4><div class="a5-card pad">'+
+  return '<h4 class="a5-h" style="margin-top:0">نمایش بخش قرعه‌کشی</h4><div class="a5-card pad">'+
    '<p class="a5-mu" style="margin:0 0 4px">الان: <b>'+vis[s.vis]+'</b>'+(s.vis==='off'?' (هیچ‌کس نمی‌بینه)':s.vis==='me'?' (فقط تو با این کلید مدیریت می‌بینی)':' (همه می‌بینن)')+'</p>'+
    '<div class="a5-seg">'+['off','me','all'].map(function(k){return '<button data-a5="gvvis" data-id="'+k+'" class="'+(s.vis===k?'on':'')+'">'+vis[k]+'</button>'}).join('')+'</div>'+
-   '<label class="v3-l">جای تب بین تب‌های آمار</label><div class="a5-seg">'+[['first','اول'],['last','آخر']].map(function(x){return '<button data-a5="gvpos" data-id="'+x[0]+'" class="'+(s.pos===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
-   '<p class="a5-mu" style="margin:0">مخفی یعنی تب کلاً از آمار برمی‌داشته می‌شه. بعد از عوض کردن، کاربرها حداکثر تا چند دقیقه بعد تغییر رو می‌بینن.</p></div>'+
+   '<label class="v3-l">جای دکمه بین دکمه‌های پایین صفحه</label><div class="a5-seg">'+[['first','اول'],['last','آخر']].map(function(x){return '<button data-a5="gvpos" data-id="'+x[0]+'" class="'+(s.pos===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
+   '<p class="a5-mu" style="margin:0">مخفی یعنی دکمهٔ قرعه‌کشی و کل این بخش از پایین صفحه برداشته می‌شه. بعد از عوض کردن، کاربرها حداکثر تا چند دقیقه بعد تغییر رو می‌بینن.</p></div>'+
   '<h4 class="a5-h">زمان قرعه‌کشی</h4><div class="a5-card pad">'+
    '<label class="a5-chk" style="margin-top:0"><input type="checkbox" data-gvf="sync"'+(s.sync?' checked':'')+'> همون زمان ربات (الان: '+esc(botT)+')</label>'+
    '<label class="v3-l">یا زمان مخصوص سایت (به وقت گوشی خودت)</label><input class="v3-in" type="datetime-local" data-gvf="when" dir="ltr" value="'+gvTime(s.startAt)+'">'+
    '<p class="a5-mu" style="margin:8px 0 0">اگه «همون زمان ربات» روشن باشه این فیلد استفاده نمی‌شه. زمان ربات رو از پنل لوموس ربات عوض کن.</p></div>'+
-  '<h4 class="a5-h">متن‌ها و ظاهر</h4><div class="a5-card pad">'+tx('label','اسم تب',16)+tx('title','عنوان',60)+tx('prize','جایزه (زیر عنوان)',80)+tx('sub','متن زیر شمارنده',60)+tx('doneSub','متن بعد از تموم شدن زمان، وقتی برنده منتشر نشده',80)+tx('drawLabel','نوشتهٔ دکمهٔ رولت',30)+
+  '<h4 class="a5-h">متن‌ها و ظاهر</h4><div class="a5-card pad">'+tx('label','اسم دکمه و عنوان صفحه (کوتاه بنویس)',12)+tx('title','عنوان',60)+tx('prize','جایزه (زیر عنوان)',80)+tx('sub','متن زیر شمارنده',60)+tx('doneSub','متن بعد از تموم شدن زمان، وقتی برنده منتشر نشده',80)+tx('drawLabel','نوشتهٔ دکمهٔ رولت',30)+
    '<label class="v3-l">یادداشت پایین کارت (اختیاری)</label><textarea class="v3-in" data-gvf="note" rows="3" maxlength="400" style="height:auto">'+esc(s.note)+'</textarea>'+
    '<div class="a5-two">'+sel('accent','رنگ',[['blue','آبی'],['gold','طلایی'],['green','سبز'],['violet','بنفش'],['rose','صورتی']])+sel('speed','سرعت رولت',[['fast','سریع'],['normal','معمولی'],['slow','آهسته']])+'</div>'+
    '<div class="a5-two">'+sel('units','شمارندهٔ سه‌بعدی',[[4,'با ثانیه'],[3,'بدون ثانیه']])+'<div></div></div></div>'+
@@ -3917,7 +3917,8 @@ var P={
  checks:'<path d="M4 7l2 2 3.5-4M4 17l2 2 3.5-4M13 7h7M13 17h7"/>',
  download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
  send:'<path d="M21 4L3 11l6 2.5L11.5 20 21 4z"/><path d="M9 13.5L21 4"/>',
- calendar:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+ calendar:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ gift:'<rect x="3.5" y="8.5" width="17" height="4" rx="1.5"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5C10 8.5 7.5 8 7.5 6S9.5 3.5 12 8.5zM12 8.5c2 0 4.5-.5 4.5-2.5S14.5 3.5 12 8.5z"/>'
 };
 function ic(n,s,w){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.75)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>'}
 var DNA=['دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه','یکشنبه'];var DN=window.__dnP?window.__dnP(DNA.slice()):DNA;
@@ -4219,12 +4220,22 @@ function gvFetch(force,cb){
   fetch(gvBase()+'/api/gv/site',{headers:h,cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
     GVS.d=d&&d.on?d:{on:false};GVS.at=Date.now();GVS.off=(d&&d.now?d.now:Date.now())-Date.now();
   }).catch(function(){if(GVS.d===null)GVS.d={on:false};GVS.at=Date.now()-90000}).then(function(){
-    GVS.busy=false;if(cb)cb();if(gvSig(GVS.d)!==before&&$('v3Stats')&&$('v3Stats').offsetParent!==null)renderStats()})}
+    GVS.busy=false;if(cb)cb();if(gvSig(GVS.d)!==before)render()})}
 function gvOn(){return !!(GVS.d&&GVS.d.on)}
-function gvTabs(){
-  var t=[['o','نمای کلی'],['p','عملکرد'],['b','رفتار']];
-  if(gvOn()||(st.tab==='g'&&!GVS.d)){var c=GVS.d&&GVS.d.cfg||{};var g=['g',(c.label||'قرعه‌کشی')+(GVS.d&&GVS.d.trial?' (فقط تو)':'')];if(c.pos==='first')t.unshift(g);else t.push(g)}
-  return t}
+function gvNav(){
+  var nv=document.querySelector('.nav .in');if(!nv)return;var b=nv.querySelector('[data-tab="gv"]');if(!b)return;
+  var on=gvOn(),c=GVS.d&&GVS.d.cfg||{};b.style.display=on?'':'none';
+  var sp=b.querySelector('span');if(sp&&on&&sp.textContent!==(c.label||'قرعه‌کشی'))sp.textContent=c.label||'قرعه‌کشی';
+  if(on){if(c.pos==='first'){if(nv.firstChild!==b)nv.insertBefore(b,nv.firstChild)}else if(nv.lastChild!==b)nv.appendChild(b)}}
+function renderGv(){
+  var host=$('v3Gv'),tg=$('tab-gv');if(!host||!tg)return;gvFetch();gvNav();
+  if(tg.hidden){gvStop();host.setAttribute('data-m','');return}
+  if(GVS.d&&!GVS.d.on){go('journal');return}
+  var sig=gvSig(GVS.d);
+  if(host.getAttribute('data-m')===sig&&$('gvBox'))return;
+  host.setAttribute('data-m',sig);var c=GVS.d&&GVS.d.cfg||{};
+  host.innerHTML='<div class="v3-pagehead"><h2>'+esc(c.label||'قرعه‌کشی')+'</h2></div><div id="gvBox"></div>';gvMount();
+  if(GVS.d&&Date.now()-GVS.at>30000)gvFetch(true,function(){var h=$('v3Gv');if(h&&!$('tab-gv').hidden){h.setAttribute('data-m','');renderGv()}})}
 function gvStop(){if(GVS.iv){clearInterval(GVS.iv);GVS.iv=0}if(GVS.cd){try{GVS.cd.destroy()}catch(e){}GVS.cd=null}}
 function gvLeft(){var d=GVS.d;return d&&d.startAt?d.startAt-(Date.now()+GVS.off):0}
 function gvPlayable(){var d=GVS.d;return !!(d&&d.on&&d.cfg.showDraw&&d.winners.length&&(d.pub||d.admin))}
@@ -4264,7 +4275,7 @@ function gvPlay(){
   names.then(function(n){gvLib(function(){
     var c=d.cfg;GV3D.draw({names:n.names||[],winners:d.winners,total:Math.max(n.total||0,d.count||0),title:c.title,accent:c.accent,speed:c.speed,onClose:function(){GVS.playing=0}})})})}
 /* ---------- آمار ---------- */
-var st={tab:'o',per:'m'};try{var sp=JSON.parse(localStorage.getItem('sfx_v3_stats')||'null');if(sp){st.tab=sp.tab||'o';st.per=sp.per||'m'}}catch(e){}
+var st={tab:'o',per:'m'};try{var sp=JSON.parse(localStorage.getItem('sfx_v3_stats')||'null');if(sp){st.tab=sp.tab==='g'?'o':(sp.tab||'o');st.per=sp.per||'m'}}catch(e){}
 function periodDays(a){var n=now(),tw=curWeek(a);return a.days.filter(function(d){if(!d.dt)return st.per==='a';
   if(st.per==='w')return d.wi===tw;if(st.per==='m')return d.dt.y===n.getFullYear()&&d.dt.m===n.getMonth();if(st.per==='y')return d.dt.y===n.getFullYear();return true})}
 function agg(a,days){
@@ -4373,17 +4384,14 @@ function bindGrowth(){var w=$('gcW');if(!w||!GC)return;var g=GC,tip=$('gcTip'),l
   w.addEventListener('pointerdown',show);w.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.buttons||e.pointerType==='touch')show(e)});w.addEventListener('pointerleave',hide);w.addEventListener('pointerup',function(e){if(e.pointerType==='touch')setTimeout(hide,1400)})}
 function renderStats(){
   var host=$('v3Stats');if(!host)return;
-  gvFetch();if(st.tab==='g'&&GVS.d&&!GVS.d.on)st.tab='o';
   var a=A(),days=periodDays(a),g=agg(a,days);
   var pl={w:'هفته',m:'ماه',y:'سال',a:'همه'};
   var head='<div class="v3-pagehead"><h2>آمار</h2><button class="v3-acct" data-v3="accts"><i style="--c:'+esc(acct().color||'var(--ac)')+'"></i><span>'+esc(acct().name)+'</span>'+ic('down',14,2)+'</button></div>'+
    '<div class="v3-tabs" id="v3per" style="margin-top:14px">'+['w','m','y','a'].map(function(k){return '<button data-per="'+k+'" class="'+(st.per===k?'on':'')+'">'+pl[k]+'</button>'}).join('')+'</div>'+
-   '<div class="v3-mk" id="v3tab" style="margin-top:10px">'+gvTabs().map(function(x){return '<button data-tab3="'+x[0]+'" class="'+(st.tab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+   '<div class="v3-mk" id="v3tab" style="margin-top:10px">'+[['o','نمای کلی'],['p','عملکرد'],['b','رفتار']].map(function(x){return '<button data-tab3="'+x[0]+'" class="'+(st.tab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
   var body='';
-  if(st.tab==='g')head=head.replace(/<div class="v3-tabs" id="v3per".*?<\/div>/,'');
-  if(st.tab!=='g'&&!g.count&&!g.traded.length){var anyD=st.per!=='a'&&a.days.some(function(d){return d.traded});
+  if(!g.count&&!g.traded.length){var anyD=st.per!=='a'&&a.days.some(function(d){return d.traded});
     body='<div class="v3-empty" style="margin-top:20px">برای این بازه هنوز داده‌ای نیست.<br>'+(anyD?'توی بازه‌های دیگه داده داری.':'معامله‌ها رو از صفحهٔ ژورنال ثبت کن.')+'</div>'+(anyD?'<button class="v3-ghost" style="width:100%;margin-top:10px" data-per-all="1">نمایش همهٔ داده‌ها</button>':'')+'<div id="v3pd" class="v3-pd"></div>';}
-  else if(st.tab==='g'){body='<div id="gvBox"></div>'}
   else if(st.tab==='o'){
     var netp=g.start>0?g.net/g.start*100:0;
     var sym={};g.trades.forEach(function(x){var k=x.t.p||'—';sym[k]=(sym[k]||0)+x.pnl});
@@ -4434,7 +4442,6 @@ function renderStats(){
   var pd0=$('pdCard');if(pd0&&host.contains(pd0)){var hd0=$('v3Hold');if(hd0)hd0.appendChild(pd0)}
   host.innerHTML=head+body;
   if(st.tab==='o')bindGrowth();
-  if(st.tab==='g')gvMount();else gvStop();
   var slot=$('v3pd'),pd=$('pdCard');if(slot&&pd&&pd.parentNode!==slot){slot.appendChild(pd)}
   if(pd&&!slot)keepPd(pd)}
 function keepPd(pd){var st0=$('v3Stats');if(st0&&pd.parentNode===st0)return;var hold=$('v3Hold');if(hold&&pd.parentNode!==hold)hold.appendChild(pd)}
@@ -5031,22 +5038,23 @@ function build(){
   // کارت نتیجه
   var tc=document.createElement('section');tc.className='tab';tc.id='tab-card';tc.hidden=true;tc.innerHTML='<div class="v3-sub"><button class="v3-x" data-tab="more" aria-label="بازگشت">'+ic('back')+'</button><h2>ساخت کارت نتیجه</h2></div>';
   tm.parentNode.insertBefore(tc,tm.nextSibling);
+  var tg=document.createElement('section');tg.className='tab';tg.id='tab-gv';tg.hidden=true;tg.innerHTML='<div id="v3Gv"></div>';tm.parentNode.insertBefore(tg,tm.nextSibling);
   var cm=$('cardMake'),det=cm&&cm.closest('details');if(det){det.open=true;tc.appendChild(det)}
   // هدر زیرصفحه‌ها
   [['tab-settings','تنظیمات و ظاهر'],['tab-news','بازار'],['tab-sessions','بازار']].forEach(function(x){var t=$(x[0]);if(!t||t.querySelector('.v3-sub'))return;var d=document.createElement('div');d.className='v3-sub';d.innerHTML='<button class="v3-x" data-tab="more" aria-label="بازگشت">'+ic('back')+'</button><h2>'+x[1]+'</h2>';t.insertBefore(d,t.firstChild);
     if(x[0]!=='tab-settings'){var mk=document.createElement('div');mk.className='v3-mk';mk.setAttribute('data-mk','1');mk.innerHTML='<button data-tab="news" class="'+(x[0]==='tab-news'?'on':'')+'">اخبار</button><button data-tab="sessions" class="'+(x[0]==='tab-sessions'?'on':'')+'">سشن‌ها</button>';d.after(mk)}});
   // ناوبری پایین
-  var nv=document.querySelector('.nav .in');if(nv){nv.innerHTML=[['journal','ژورنال','book'],['stats','آمار','bars'],['more','بیشتر','dots']].map(function(x){return '<button data-tab="'+x[0]+'">'+ic(x[2],22)+'<span>'+x[1]+'</span></button>'}).join('')}
+  var nv=document.querySelector('.nav .in');if(nv){nv.innerHTML=[['journal','ژورنال','book'],['stats','آمار','bars'],['more','بیشتر','dots'],['gv','قرعه‌کشی','gift']].map(function(x){return '<button data-tab="'+x[0]+'"'+(x[0]==='gv'?' style="display:none"':'')+'>'+ic(x[2],22)+'<span>'+x[1]+'</span></button>'}).join('')}
   // دکمهٔ اصلی
 }
-var MAIN={journal:1,stats:1,more:1};
+var MAIN={journal:1,stats:1,more:1,gv:1};
 function ensureSubs(){[['tab-settings','تنظیمات و ظاهر'],['tab-news','بازار'],['tab-sessions','بازار']].forEach(function(x){var t=$(x[0]);if(!t||t.querySelector('.v3-sub'))return;var d=document.createElement('div');d.className='v3-sub';d.innerHTML='<button class="v3-x" data-tab="more" aria-label="بازگشت">'+ic('back')+'</button><h2>'+x[1]+'</h2>';t.insertBefore(d,t.firstChild);
     if(x[0]!=='tab-settings'){var mk=document.createElement('div');mk.className='v3-mk';mk.setAttribute('data-mk','1');mk.innerHTML='<button data-tab="news" class="'+(x[0]==='tab-news'?'on':'')+'">اخبار</button><button data-tab="sessions" class="'+(x[0]==='tab-sessions'?'on':'')+'">سشن‌ها</button>';d.after(mk)}})}
 function onTab(){ensureSubs();var t=document.querySelector('.tab:not([hidden])'),id=t?t.id.replace('tab-',''):'journal';
   document.body.className=document.body.className.replace(/\bv3-t-\S+/g,'').trim()+' v3-t-'+id;
   var nv=document.querySelectorAll('.nav .in button');nv.forEach(function(b){var k=b.getAttribute('data-tab');b.classList.toggle('on',MAIN[id]?k===id:k==='more')});
   render()}
-var raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){try{renderHome();renderStats();renderMore()}catch(e){console.error('v3',e)}})}
+var raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){try{renderHome();renderStats();renderMore();renderGv()}catch(e){console.error('v3',e)}})}
 build();onTab();
 new MutationObserver(onTab).observe(document.querySelector('.wrap'),{attributes:true,attributeFilter:['hidden'],subtree:true});
 var last='';setInterval(function(){if(document.hidden)return;var k=(localStorage.getItem('surpri3efx_journal_v2')||'')+(localStorage.getItem('sfx_accts_v1')||'')+((($('msgBadge')||{}).textContent)||'');if(k!==last){last=k;render()}},600);
