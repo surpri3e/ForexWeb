@@ -41,7 +41,7 @@
     '.g3-unit label{font:800 clamp(10px,3cqw,13px)/1 Vazirmatn,system-ui,sans-serif;color:var(--g3-s,#7fd0ff);letter-spacing:.3px}',
     /* صحنهٔ تمام‌صفحه */
     '.g3-ov{position:fixed;inset:0;z-index:2147483000;color:#eaf4ff;font-family:Vazirmatn,system-ui,sans-serif;direction:rtl;overflow:hidden;background:radial-gradient(120% 80% at 50% -10%,var(--g3-g0) 0%,var(--g3-g1) 52%,var(--g3-g2) 100%);animation:g3in .5s ease both;touch-action:none;-webkit-user-select:none;user-select:none}',
-    '@keyframes g3in{from{opacity:0}to{opacity:1}}',
+    '@keyframes g3in{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}',
     '.g3-ov::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 18% 28%,rgba(var(--g3-glow),.2),transparent 38%),radial-gradient(circle at 82% 72%,rgba(140,100,255,.16),transparent 42%);animation:g3glow 14s ease-in-out infinite alternate;pointer-events:none}',
     '@keyframes g3glow{to{transform:scale(1.18) rotate(7deg)}}',
     '.g3-ov canvas{position:absolute;inset:0;width:100%;height:100%;display:block}',
@@ -49,6 +49,9 @@
     '.g3-skip{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;border:0;border-radius:99px;padding:8px 16px;font:700 12px/1 Vazirmatn,system-ui,sans-serif;color:#cfe8ff;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);cursor:pointer}',
     '.g3-top{position:absolute;top:calc(22px + env(safe-area-inset-top));left:0;right:0;z-index:12;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s;padding:0 56px}',
     '.g3-top.on{opacity:1}',
+    '.g3-big{position:absolute;left:0;right:0;top:36%;z-index:16;text-align:center;pointer-events:none;font:900 clamp(84px,30vw,150px)/1 Vazirmatn,system-ui,sans-serif;color:#fff;text-shadow:0 6px 40px rgba(var(--g3-glow),1),0 0 80px rgba(var(--g3-glow),.8);opacity:0}',
+    '.g3-big.pop{animation:g3pop .85s ease both}',
+    '@keyframes g3pop{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(.96)}100%{opacity:0;transform:scale(.7)}}',
     '.g3-top small{display:block;color:var(--g3-s);font:700 clamp(11px,3vw,14px)/1.2 Vazirmatn,system-ui,sans-serif;letter-spacing:.3px}',
     '.g3-top b{display:block;margin-top:6px;font:900 clamp(20px,5.6vw,30px)/1.25 Vazirmatn,system-ui,sans-serif;text-shadow:0 3px 22px rgba(var(--g3-glow),.9)}',
     '.g3-rack{position:absolute;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom));z-index:12;display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;padding:0 8px;pointer-events:none;overflow:hidden}',
@@ -134,7 +137,7 @@
 
   function draw(o) {
     css(); o = o || {};
-    var rs = Math.random, SP = ({ fast: .7, slow: 1.4 })[o.speed] || 1;
+    var forced = !!o.forced, rs = Math.random, SP = ({ fast: .7, slow: 1.4 })[o.speed] || 1;
     var names = (o.names || []).map(function (x) { return String(x || '').trim(); }).filter(Boolean).slice(0, 400);
     var wins = (o.winners || []).slice(0, 10).map(function (w) { return { name: String(w.name || '').trim() || '—', phone: w.phone || '' }; });
     if (!wins.length) { wins = [{ name: 'برنده‌ای ثبت نشده', phone: '' }]; }
@@ -147,17 +150,17 @@
     while (people.length < 12) { people.push('—'); }
     var N = people.length, total = +o.total > 0 ? +o.total : N, W = wins.length;
     var root = document.createElement('div'); root.className = 'g3-ov'; theme(root, o.accent);
-    root.innerHTML = '<canvas class="g3-cv"></canvas><div class="g3-top"><small></small><b></b></div><div class="g3-win"><small></small><b></b></div><div class="g3-rack"></div><div class="g3-res"></div>' +
-      '<button class="g3-x" type="button" aria-label="بستن">✕</button><button class="g3-skip" type="button">رد کردن و دیدن نتیجه</button>';
+    root.innerHTML = '<canvas class="g3-cv"></canvas><div class="g3-big"></div><div class="g3-top"><small></small><b></b></div><div class="g3-win"><small></small><b></b></div><div class="g3-rack"></div><div class="g3-res"></div>' +
+      (forced ? '' : '<button class="g3-x" type="button" aria-label="بستن">✕</button>') + (o.allowSkip ? '<button class="g3-skip" type="button">رد کردن و دیدن نتیجه</button>' : '');
     document.body.appendChild(root);
     var cv = root.querySelector('canvas'), cx = cv.getContext('2d'), $ = function (s) { return root.querySelector(s); };
     $('.g3-top small').textContent = o.title || 'قرعه‌کشی';
     var dead = false, timers = [], raf = 0, VW = 0, VH = 0, DPR = 1, F = 800, CXs = 0, CYs = 0, slow = false;
     var R = 1, BR = Math.min(.17, Math.pow(.26 / N, 1 / 3)), G = 7.5, balls = [], agit = 1.1, swirl = 1, EXIT = { x: 0, y: -R + BR * .25, z: 0 };
-    var cam = { yaw: 0, pitch: .3, D: 6.2, tx: 0, ty: -.12, tz: 0 }, camT = { yaw: 0, pitch: .16, D: 4.7, tx: 0, ty: -.12, tz: 0 }, shotName = 'over', T0 = performance.now(), camRight = { x: 1, y: 0, z: 0 }, camUp = { x: 0, y: 1, z: 0 }, camFwd = { x: 0, y: 0, z: -1 }, camPos = { x: 0, y: 0, z: 5 };
+    var cam = { yaw: .9, pitch: .95, D: 13, tx: 0, ty: -.3, tz: 0 }, camT = { yaw: 0, pitch: .16, D: 4.7, tx: 0, ty: -.12, tz: 0 }, shotName = 'over', T0 = performance.now(), camRight = { x: 1, y: 0, z: 0 }, camUp = { x: 0, y: 1, z: 0 }, camFwd = { x: 0, y: 0, z: -1 }, camPos = { x: 0, y: 0, z: 5 };
     var parts = [], rackN = 0, onOut = null, grid = new Map(), SPR = sprites();
     function sleep(ms) { return new Promise(function (r) { timers.push(setTimeout(r, ms * SP)); }); }
-    function nb(i) { var a = rs() * 6.28, d = Math.pow(rs(), .5) * .7, b = { n: i + 1, i: i, x: Math.cos(a) * d, y: -.2 + (rs() - .5) * .9, z: Math.sin(a) * d, vx: 0, vy: 0, vz: 0, px: rs() - .5, py: rs() - .5, pz: rs() - .5, c: i % PAL.length, st: 'in', sc: 0, t: 0 }; var l = Math.hypot(b.px, b.py, b.pz) || 1; b.px /= l; b.py /= l; b.pz /= l; return b; }
+    function nb(i) { var a = rs() * 6.28, d = Math.pow(rs(), .5) * .7, b = { n: i + 1, i: i, x: Math.cos(a) * d, y: -.2 + (rs() - .5) * .9, z: Math.sin(a) * d, vx: 0, vy: 0, vz: 0, px: rs() - .5, py: rs() - .5, pz: rs() - .5, c: i % PAL.length, st: 'in', sc: -(i / N) * 2.2, t: 0 }; var l = Math.hypot(b.px, b.py, b.pz) || 1; b.px /= l; b.py /= l; b.pz /= l; return b; }
     for (var bi = 0; bi < N; bi++) balls.push(nb(bi));
     function shot(n) { shotName = n; if (n === 'over') { camT.pitch = .16; camT.D = 4.7; camT.ty = -.12; } else if (n === 'exit') { camT.pitch = .08; camT.D = 3.9; camT.ty = -.62; } }
     function camUpdate(dt, t) {
@@ -238,7 +241,7 @@
       var bg = cx.createRadialGradient(c0.x, c0.y, sr * .1, c0.x, c0.y, sr); bg.addColorStop(0, 'rgba(110,180,255,.12)'); bg.addColorStop(1, 'rgba(30,80,200,.3)'); cx.fillStyle = bg; cx.beginPath(); cx.arc(c0.x, c0.y, sr, 0, 6.2832); cx.fill();
       var vis = []; for (var i = 0; i < balls.length; i++) { var b = balls[i]; if (b.st === 'out') continue; var z = (b.x - camPos.x) * camFwd.x + (b.y - camPos.y) * camFwd.y + (b.z - camPos.z) * camFwd.z; vis.push([z, b]); }
       vis.sort(function (a, b) { return b[0] - a[0]; });
-      for (var j = 0; j < vis.length; j++) { var bb = vis[j][1], fog = Math.max(0, Math.min(.5, (vis[j][0] - c0.z) * .22)), m = 1; if (bb.sc < 1) { bb.sc = Math.min(1, bb.sc + dt * 2.2); m = .3 + .7 * (1 - Math.pow(1 - bb.sc, 3)); } drawBall(bb, bb.x, bb.y, bb.z, m, fog); }
+      for (var j = 0; j < vis.length; j++) { var bb = vis[j][1]; if (bb.sc < 0) { bb.sc = Math.min(1, bb.sc + dt * 2.2); if (bb.sc < 0) continue; } var fog = Math.max(0, Math.min(.5, (vis[j][0] - c0.z) * .22)), m = 1; if (bb.sc < 1) { bb.sc = Math.min(1, bb.sc + dt * 2.2); m = .3 + .7 * (1 - Math.pow(1 - bb.sc, 3)); } drawBall(bb, bb.x, bb.y, bb.z, m, fog); }
       var later = [];
       balls.forEach(function (b) {
         if (b.st !== 'out') return; var x, y, z, mult = 1;
@@ -271,13 +274,17 @@
       var h = '<h2>برندگان قرعه‌کشی</h2><p>' + esc(o.title || '') + '</p>' + (total > 1 ? '<p>از ' + fa(total) + ' شرکت‌کننده</p>' : '');
       winIdx.forEach(function (i, k) { h += '<div class="g3-li" style="--i:' + k + ';--c:' + PAL[i % PAL.length][0] + '"><span class="n">' + fa(i + 1) + '</span><div><b>' + esc(wins[k].name) + '</b>' + (wins[k].phone ? '<small>' + esc(wins[k].phone) + '</small>' : '') + '</div><span class="r">برندهٔ ' + fa(k + 1) + '</span></div>'; });
       h += '<button class="g3-btn" type="button" data-c>بستن</button>'; var rr = $('.g3-res'); rr.innerHTML = h; rr.classList.add('on'); rr.querySelector('[data-c]').onclick = close;
-      $('.g3-skip').hidden = true;
+      var sk = $('.g3-skip'); if (sk) sk.hidden = true;
+      if (o.onDone) try { o.onDone(); } catch (e) { /* ignore */ }
       for (var q = 0; q < 5; q++) timers.push(setTimeout(function () { sparks(rs() * VW, VH * .2, 40, 400); }, q * 350));
     }
     var running = true;
     async function run() {
       try {
-        $('.g3-top').classList.add('on'); shot('over'); agit = 1.1; $('.g3-top b').textContent = 'ماشین قرعه‌کشی روشن شد'; await sleep(2600); if (dead) return;
+        $('.g3-top').classList.add('on'); shot('over'); agit = .7; $('.g3-top b').textContent = 'ماشین قرعه‌کشی داره روشن می‌شه'; await sleep(2300); if (dead) return;
+        var big = $('.g3-big'), seq = ['۳', '۲', '۱'];
+        for (var q0 = 0; q0 < seq.length; q0++) { big.textContent = seq[q0]; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); agit = 1 + q0 * .35; await sleep(900); if (dead) return; }
+        big.textContent = 'شروع!'; big.style.fontSize = 'clamp(56px,20vw,100px)'; big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); agit = 2; $('.g3-top b').textContent = 'قرعه‌کشی شروع شد'; await sleep(900); if (dead) return;
         for (var j = 0; j < W; j++) {
           $('.g3-top b').textContent = 'قرعهٔ ' + fa(j + 1) + ' از ' + fa(W);
           shot('over'); agit = 2; await sleep(2900); if (dead) return;
@@ -304,10 +311,10 @@
       camUpdate(dt, (ts - T0) / 1000); paint((ts - T0) / 1000, dt);
     }
     function close() { if (dead) return; dead = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); window.removeEventListener('resize', size); document.removeEventListener('keydown', onKey); root.remove(); if (o.onClose) try { o.onClose(); } catch (e) { /* ignore */ } }
-    function onKey(e) { if (e.key === 'Escape') close(); }
+    function onKey(e) { if (e.key === 'Escape' && !forced) close(); }
     window.addEventListener('resize', size); document.addEventListener('keydown', onKey);
-    $('.g3-x').onclick = close;
-    $('.g3-skip').onclick = function () { if (dead || $('.g3-res').classList.contains('on')) return; dead = true; timers.forEach(clearTimeout); dead = false; showResults(); /* موتور می‌ایستد؛ فقط نتیجه */ running = false; balls = []; };
+    var bx = $('.g3-x'); if (bx) bx.onclick = close;
+    var bs = $('.g3-skip'); if (bs) bs.onclick = function () { if (dead || $('.g3-res').classList.contains('on')) return; dead = true; timers.forEach(clearTimeout); dead = false; showResults(); /* موتور می‌ایستد؛ فقط نتیجه */ running = false; balls = []; };
     size(); camUpdate(.5, 0); raf = requestAnimationFrame(loop);
     timers.push(setTimeout(run, 900));
     return { close: close };

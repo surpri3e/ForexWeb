@@ -385,6 +385,13 @@ router.post('/gv', async (req, res) => {
   } catch (e) { console.error('admin gv save:', e && e.message); res.status(500).json({ error: 'server_error' }); }
 });
 
+router.post('/gv/mirror', async (req, res) => {
+  try {
+    const M = await import('../lib/gvmirror.js');
+    if (req.body && req.body.action === 'sync') { const r = await M.syncFull({ standby: true }); return res.json({ r, st: await M.status() }); }
+    res.json({ st: await M.status() });
+  } catch (e) { console.error('admin gv mirror:', e && e.message); res.status(500).json({ error: 'server_error' }); }
+});
 router.get('/rates/status', async (req, res) => {
   try {
     const d = await getRates({ force: req.query.force === '1' });

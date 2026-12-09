@@ -167,6 +167,7 @@ const PORT = process.env.PORT || 3000;
 try { await ensureSchema(); } catch (e) { console.error('schema setup failed:', e); }
 try { await splitInit(); } catch (e) { console.error('db split failed:', e && e.message); } // جدول‌های ربات ← دیتابیس سوم (اگه DATABASE_URL_3 باشه)
 startMirror().catch(() => {});
+import('./lib/gvmirror.js').then((m) => m.start()).catch(() => {}); // پشتیبان ثبت‌نامی‌های قرعه‌کشی روی دیتابیس اصلی و یدک
 try { await loadAiConfig(); await loadAiUsage(); } catch (e) { console.error('ai config load failed:', e && e.message); }
 app.listen(PORT, () => {
   console.log(`Server running on ${PORT}`);
