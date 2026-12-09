@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>پنل دایرکت</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+@font-face{font-family:Vazirmatn;font-weight:400;src:url(/dm/f/r.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Vazirmatn;font-weight:700;src:url(/dm/f/b.ttf) format("truetype");font-display:swap}
+:root{--bg:#eef4f4;--card:#fff;--ink:#14262d;--mute:#5c727a;--line:#d8e4e5;--teal:#0c8a82;--coral:#d9483c;--amber:#b87d00;--violet:#6d5bd0;--blue:#2273c4;--dot:#c6d8da}
+:root[data-theme=dark]{--bg:#0e191d;--card:#17262c;--ink:#e8f2f3;--mute:#92a9b0;--line:#2a3e46;--teal:#16a79c;--coral:#ff7b70;--amber:#f0b23c;--violet:#a495ff;--blue:#4b9ce8;--dot:#243a43}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;font-family:Vazirmatn,Vazir,Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding-bottom:100px;transition:background .3s,color .3s}
+main,header{max-width:560px;margin:auto;padding:12px 16px}
+header{display:flex;align-items:center;gap:8px}
+h1{font-size:20px;margin:0;flex:1}
+h2{font-size:16px;margin:4px 0 10px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:9px 14px;background:var(--teal);color:#fff;transition:transform .12s,opacity .2s}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.5}
+button.soft{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button.bad{background:transparent;color:var(--coral);border:1px solid var(--coral)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input:not([type=checkbox]),textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin-top:12px}
+label>input,label>textarea,label>select{color:var(--ink);font-size:16px;margin-top:2px}
+label.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
+label.check>input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--teal)}
+.ltr{direction:ltr;text-align:left}
+.hint{font-size:12px;color:var(--mute);margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.chip{display:inline-block;background:var(--bg);border-radius:99px;padding:1px 10px;font-size:12px}
+.view{animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+#alert,#alert2{padding:12px 16px;border-radius:14px;margin-bottom:12px;background:#fff0c2;color:#5c4300;font-weight:700}
+#alert.full,#alert2.full{background:var(--coral);color:#fff}
+
+.auto{border-right:5px solid var(--teal)}
+.auto.off{border-right-color:var(--line)}
+.auto h3{margin:0;font-size:16px;flex:1}
+.switch{flex:none;width:48px;height:28px;padding:0;border-radius:99px;background:var(--line);position:relative}
+.switch::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:right .25s}
+.switch[aria-checked=true]{background:var(--teal)}
+.switch[aria-checked=true]::after{right:23px}
+.auto .row button{padding:5px 11px;font-size:13px}
+
+#canvas{background-image:radial-gradient(var(--dot) 1.3px,transparent 1.3px);background-size:18px 18px;border-radius:22px;padding:18px 8px;margin:12px 0}
+.node{display:flex;gap:12px;align-items:center;width:100%;max-width:380px;margin:auto;text-align:right;background:var(--card);color:var(--ink);border:2px solid var(--c);border-radius:18px;padding:12px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 22%,transparent);animation:pop .4s backwards;animation-delay:calc(var(--i)*70ms)}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.node.off{border-style:dashed;box-shadow:none;opacity:.65}
+.ico{width:42px;height:42px;flex:none;border-radius:13px;background:var(--c);display:grid;place-items:center;font-size:20px}
+.node b,.node small{display:block}
+.node small{color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.node>span:last-child{min-width:0}
+.wire{width:4px;height:32px;margin:6px auto 0;background:repeating-linear-gradient(var(--teal) 0 7px,transparent 7px 13px);background-size:4px 13px;animation:flow .6s linear infinite}
+@keyframes flow{from{background-position:0 0}to{background-position:0 13px}}
+.add{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+
+nav{position:fixed;bottom:0;right:0;left:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:2}
+nav button{flex:1;max-width:130px;background:none;color:var(--mute);padding:4px;font-size:12px}
+nav button span{display:block;font-size:20px;transition:transform .25s}
+nav button[aria-current=true]{color:var(--teal);font-weight:700}
+nav button[aria-current=true] span{transform:translateY(-3px) scale(1.2)}
+
+#shade{position:fixed;inset:0;background:#0007;z-index:3;display:flex;align-items:flex-end;justify-content:center}
+#sheet{background:var(--bg);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:14px 16px 28px;animation:up .3s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes up{from{transform:translateY(100%)}}
+#toast{position:fixed;bottom:84px;right:16px;left:16px;max-width:528px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;z-index:5;white-space:pre-wrap;animation:rise .25s}
+
+.chat{display:flex;flex-direction:column;gap:8px}
+.bubble{align-self:flex-end;max-width:82%;background:var(--card);border-radius:18px 18px 18px 4px;padding:9px 13px;white-space:pre-wrap;overflow-wrap:anywhere;animation:pop .35s backwards;animation-delay:calc(var(--i)*300ms)}
+.bubble.me{align-self:flex-start;background:var(--blue);color:#fff;border-radius:18px 18px 4px 18px}
+.bubble i{display:block;font-style:normal;text-align:center;border:1px solid var(--line);border-radius:10px;margin-top:6px;padding:4px}
+.posts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.posts button{padding:0;aspect-ratio:1;overflow:hidden;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:11px}
+.posts img{width:100%;height:100%;object-fit:cover}
+.posts button{position:relative}
+.posts button[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal)}
+.posts em{position:absolute;right:0;left:0;bottom:0;background:#000b;color:#fff;font-style:normal;font-size:10px;padding:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tags button{padding:2px 12px;border-radius:99px;font-size:14px;animation:pop .25s}
+.pills{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 8px}
+.pills button{flex:none;border-radius:99px;font-size:13px}
+.pills button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+.ring{width:170px;height:170px;margin:6px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rc,var(--teal)) calc(var(--p)*1%),var(--line) 0);transition:--p 1.1s}
+.ring div{width:134px;height:134px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center;font-size:12px}
+.ring b{font-size:30px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.nums .box{margin:0}
+.nums b{display:block;font-size:26px;color:var(--teal)}
+.meter{height:9px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter div{height:100%;background:var(--teal);animation:grow .8s ease}
+@keyframes grow{from{width:0}}
+.confetti{position:fixed;top:-14px;width:9px;height:14px;z-index:6;pointer-events:none;animation:fall 1.5s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(700deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>پاسخ خودکار</h1>
+  <select id="account" aria-label="پیج" style="width:auto;max-width:45%" hidden></select>
+  <button class="soft" id="theme" aria-label="حالت شب">🌓</button>
+</header>
+<main>
+  <div id="alert" role="alert" hidden></div>
+  <div id="alert2" role="alert" hidden></div>
+  <div id="view"></div>
+</main>
+<nav id="nav"></nav>
+<div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fa = n => Number(n || 0).toLocaleString('fa-IR');
+const store = {
+  get(k){ try { return localStorage.getItem(k) } catch { return null } },
+  set(k,v){ try { localStorage.setItem(k,v) } catch {} },
+  del(k){ try { localStorage.removeItem(k) } catch {} }
+};
+/* همه متن‌ها به صورت متن ساده درج می‌شوند؛ داده بیرونی هیچ‌وقت HTML نمی‌شود */
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'style') el.style.cssText = v;
+    else if (k.includes('-') || k === 'role') el.setAttribute(k, v);
+    else el[k] = v;
+  }
+  el.append(...kids.flat(3).filter(k => k !== null && k !== undefined && k !== false));
+  return el;
+}
+let toastTimer;
+function toast(text, ms = 4500) {
+  clearTimeout(toastTimer);
+  $('toast').hidden = !text; $('toast').textContent = text || '';
+  if (text && ms) toastTimer = setTimeout(() => $('toast').hidden = true, ms);
+}
+function act(label, fn, cls = '') {
+  const b = h('button', { className: cls, type: 'button' }, label);
+  b.onclick = async () => {
+    b.disabled = true;
+    try { await fn(); } catch (e) { toast(e.message, 9000); }
+    b.disabled = false;
+  };
+  return b;
+}
+
+let key = store.get('zkey') || '', base = store.get('zbase') || 'https://zernio.com/api';
+let keys = []; try { keys = JSON.parse(store.get('zkeys')) || []; } catch {}
+if (!keys.length && key) keys = [{ k: key }];
+let events = []; try { events = JSON.parse(store.get('zlog')) || []; } catch {}
+let daily = null, failBase = null;
+/* همگام‌سازی کلیدها با سرور؛ فقط وقتی پنل از ادمین سایت یا لوموس (با توکن کوتاه‌مدت) باز شده. کلیدها رمزشده روی سرور می‌مونن تا روی همهٔ دستگاه‌ها یک بار وارد بشن */
+let TOK = '';
+try { TOK = new URL(location.href).searchParams.get('t') || sessionStorage.getItem('dmt') || ''; if (TOK) { sessionStorage.setItem('dmt', TOK); history.replaceState(null, '', location.pathname); } } catch {}
+let pushT;
+const srv = (method, body) => fetch('/api/dm/cfg', { method, headers: { 'X-Dm-Token': TOK, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
+function push() {
+  if (!TOK) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => { srv('PUT', { keys, key, base }).catch(() => {}); }, 600);
+}
+async function pull() {
+  if (!TOK) return;
+  try {
+    const r = await srv('GET');
+    if (r.status === 401) { TOK = ''; try { sessionStorage.removeItem('dmt'); } catch {} toast('نشست همگام‌سازی تمام شد؛ پنل رو دوباره از ادمین سایت یا لوموس باز کن.', 8000); return; }
+    const d = await r.json();
+    if (d.keys && d.keys.length) {
+      keys = d.keys; key = keys.some(x => x.k === d.key) ? d.key : keys[0].k;
+      if (d.base) base = d.base;
+      store.set('zkeys', JSON.stringify(keys)); store.set('zkey', key); store.set('zbase', base);
+    } else if (keys.length) push();
+  } catch {}
+}
+const saveKeys = () => { store.set('zkeys', JSON.stringify(keys)); push(); };
+const kname = x => x.n || x.k.slice(0, 6) + '…';
+const isFail = l => /fail|error|reject|block|denied/i.test(l.status || '') || !!l.error || !!l.mediaError;
+/* پیام به کاربر: بنر + اعلان مرورگر + ثبت در تنظیمات */
+function notify(text, bad) {
+  events = [{ t: Date.now(), text }, ...events].slice(0, 30); store.set('zlog', JSON.stringify(events));
+  const b = $('alert2'); b.hidden = false; b.className = bad ? 'full' : ''; b.textContent = text; b.onclick = () => { b.hidden = true; };
+  try { if (Notification.permission === 'granted') new Notification('پنل دایرکت', { body: text }); } catch {}
+  if (tab === 'settings') render();
+}
+/* خطای مخصوص کلید (۴۰۱/۴۰۲/۴۰۳/۴۲۹): کلید را کنار بگذار و برو سراغ بعدی */
+function failover(status, why) {
+  const cur = keys.find(x => x.k === key);
+  if (!cur || keys.length < 2) return false;
+  cur.bad = Date.now() + (status === 429 ? 15 : status === 402 ? 360 : 1440) * 6e4; cur.why = status + (why ? ': ' + why : ''); saveKeys();
+  const nx = keys.find(x => x !== cur && !(x.bad > Date.now()) && (!account || !x.ids || x.ids.includes(aid(account))));
+  if (!nx) { notify(`⛔ کلید «${kname(cur)}» خطای ${status} داد و کلید سالم دیگری نیست.`, true); return false; }
+  key = nx.k; store.set('zkey', key);
+  notify(`🔁 کلید «${kname(cur)}» خطای ${status} داد؛ خودکار روی «${kname(nx)}» سوییچ شد.`, true);
+  return true;
+}
+async function testKey(x) {
+  const r = await fetch(base.replace(/\/+$/, '') + '/v1/accounts?platform=instagram', { headers: { Authorization: 'Bearer ' + x.k } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { x.bad = Date.now() + 864e5; x.why = String(r.status); saveKeys(); throw new Error('این کلید خطا داد: ' + r.status); }
+  x.ids = (d.accounts || []).map(aid); x.bad = 0; x.why = ''; saveKeys();
+}
+let accounts = [], account = null, autos = [], dmFlows = [], tab = 'list', usage = null, search = '', filter = 'all';
+
+async function api(path, method = 'GET', body) {
+  const best = keys.find(x => !(x.bad > Date.now()));
+  if (best && best.k !== key && keys.length > 1) { key = best.k; store.set('zkey', key); notify('✅ برگشت به کلید «' + kname(best) + '».'); }
+  let res;
+  try {
+    res = await fetch(base.replace(/\/+$/, '') + path, {
+      method,
+      headers: { Authorization: 'Bearer ' + key, ...(body && { 'Content-Type': 'application/json' }) },
+      body: body && JSON.stringify(body)
+    });
+  } catch { throw new Error('ارتباط برقرار نشد. اینترنت یا VPN را بررسی کنید.'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok && [401, 402, 403, 429].includes(res.status) && failover(res.status, data.error)) return api(path, method, body);
+  if (!res.ok) throw new Error('خطا ' + res.status + ': ' + (data.error || res.statusText) + (data.param ? ' (' + data.param + ')' : ''));
+  return data;
+}
+const ids = () => {
+  if (!account) throw new Error('اول در تنظیمات به Zernio وصل شوید.');
+  return { accountId: account._id || account.id, profileId: account.profileId?._id || account.profileId };
+};
+const aid = x => x.id || x._id;
+const flowId = b => /^zernio:workflow:(.+)$/.exec(b.payload || '')?.[1];
+const flowOf = x => (x.buttons || []).map(flowId).find(Boolean);
+
+/* ---------- داده فرم ---------- */
+const uid = () => Math.random().toString(36).slice(2, 8);
+const KINDS = {
+  comment: ['💬', 'کامنت', 'وقتی کسی کامنت گذاشت'],
+  story_reply: ['📖', 'ریپلای استوری', 'وقتی کسی به استوری ریپلای کرد'],
+  story_mention: ['📣', 'منشن استوری', 'وقتی کسی شما را در استوری منشن کرد'],
+  dm: ['✉️', 'دایرکت', 'وقتی کسی دایرکت داد'],
+  live_comment: ['🔴', 'لایو', 'وقتی کسی در لایو کامنت گذاشت']
+};
+const blank = (type = 'comment') => ({
+  type, id: null, name: '', keywords: '', matchMode: 'contains', typo: false, posts: [],
+  replies: '', alsoDm: false, alwaysReply: true,
+  gate: { on: false, msg: 'برای ادامه ما را فالو کنید 🙏', btn: 'فالو کردم', no: 'هنوز فالو نشده. بعد از فالو دوباره دکمه را بزنید.' },
+  dm: '', variants: [], links: [], track: true,
+  media: { type: '', url: '', file: null, tap: type === 'comment', tapMsg: 'برای دریافت، دکمه زیر را بزنید 👇', tapBtn: 'دریافت' },
+  steps: [], nextLabel: 'ادامه', wfId: null, flowKey: '__panel_' + uid() + uid(), kept: []
+});
+let S = blank(), original = null, originalGraph = '';
+const reset = (type = S.type) => { S = blank(type); original = null; originalGraph = ''; };
+const lines = s => s.split('\n').map(v => v.trim()).filter(Boolean);
+const words = s => s.split(/[,،\n]/).map(v => v.trim()).filter(Boolean);
+const clone = s => ({ ...s, gate: { ...s.gate }, media: { ...s.media }, posts: s.posts.map(p => ({ ...p })), variants: s.variants.map(v => ({ ...v })), links: s.links.map(l => ({ ...l })), steps: s.steps.map(l => ({ ...l })), kept: [...s.kept] });
+
+/* بدون ضد اسپم: این فیلدها همیشه خاموش فرستاده می‌شوند */
+const OPEN_FIELDS = ['repeatPolicy', 'dmDelaySeconds', 'commentReplyDelaySeconds', 'dedupeSameTextHours', 'excludeKeywords'];
+function payload(s) {
+  const replies = lines(s.replies);
+  const buttons = [
+    ...s.links.map(l => ({ type: 'url', title: l.title.trim(), url: l.url.trim() })),
+    ...s.kept,
+    ...(s.wfId ? [{ type: 'postback', title: s.nextLabel.trim(), payload: 'zernio:workflow:' + s.wfId }] : [])
+  ];
+  const p = {
+    name: s.name.trim(), keywords: words(s.keywords), excludeKeywords: [], matchMode: s.matchMode,
+    typoTolerance: s.matchMode === 'word' && s.typo,
+    dmMessage: s.dm.trim(), dmMessageVariations: s.variants.map(v => v.text.trim()).filter(Boolean), buttons, linkTracking: s.track,
+    alsoMatchInDms: s.alsoDm, publicReplyPolicy: replies.length && s.alwaysReply ? 'always' : 'after_dm',
+    commentReply: replies[0] || '', commentReplyVariations: replies.slice(1),
+    repeatPolicy: { mode: 'every_comment', cooldownHours: 1 }, /* کمترین مقدار مجاز Zernio ۱ ساعت است؛ ۰ رد می‌شود */
+    dmDelaySeconds: 0, commentReplyDelaySeconds: 0, dedupeSameTextHours: null,
+    audience: { followerStatus: 'any', whenUnknown: 'send', tapToUnlock: false },
+    followGate: null,
+    dmMedia: s.media.type ? { type: s.media.type, url: s.media.url.trim() } : null
+  };
+  if (s.gate.on) {
+    p.audience = { followerStatus: 'follower', whenUnknown: 'verify' };
+    p.followGate = { message: s.gate.msg.trim(), buttonLabel: s.gate.btn.trim(), notFollowingMessage: s.gate.no.trim() };
+  } else if (s.media.type && s.media.tap) {
+    p.audience = { tapToUnlock: true };
+    p.followGate = { message: s.media.tapMsg.trim(), buttonLabel: s.media.tapBtn.trim() };
+  }
+  /* هر نوع فقط فیلدهای خودش را می‌فرستد */
+  if (s.type !== 'comment') for (const k of ['alsoMatchInDms', 'publicReplyPolicy', 'commentReply', 'commentReplyVariations', 'commentReplyDelaySeconds']) delete p[k];
+  if (s.type === 'story_mention') for (const k of ['keywords', 'excludeKeywords', 'matchMode', 'typoTolerance']) delete p[k];
+  return p;
+}
+
+/* دایرکت: خود پاسخ یک Workflow است. بقیه: مراحل بعدی با دکمه «ادامه» شروع می‌شود */
+function graph(s) {
+  const dm = s.type === 'dm';
+  const config = dm
+    ? { triggerType: 'inbound_message', keywords: words(s.keywords), matchType: s.matchMode === 'exact' ? 'exact' : 'contains' }
+    : { triggerType: 'inbound_message', keywords: [s.flowKey], matchType: 'exact' };
+  const nodes = [{ id: 'p_t', type: 'trigger', config }];
+  const edges = [];
+  let prev = 'p_t', handle = null;
+  const link = (source, target, sourceHandle) => edges.push({ id: `e_${source}_${target}_${sourceHandle || 'next'}`, source, target, sourceHandle });
+  const add = (node, h2 = null) => { nodes.push(node); link(prev, node.id, handle); prev = node.id; handle = h2; };
+  const url = l => ({ type: 'url', title: l.title.trim(), url: l.url.trim() });
+  const steps = dm ? [{ uid: 'main', kind: 'msg', text: s.dm, links: s.links }, ...s.steps] : s.steps;
+  for (const st of steps) {
+    const cfg = { messageType: 'text', text: st.text.trim() };
+    const buttons = st.links ? st.links.map(url) : st.kind === 'msg' && st.url.trim() ? [url({ title: st.btn, url: st.url })] : [];
+    if (buttons.length) cfg.buttons = buttons;
+    add({ id: 'p_s_' + st.uid, type: 'send_message', config: cfg });
+    if (st.kind === 'ask') {
+      const wait = 'p_w_' + st.uid;
+      add({ id: wait, type: 'wait_for_reply', label: st.label.trim(), config: { saveAs: 'q_' + st.uid, timeoutMinutes: 1440 } }, 'reply');
+      link(wait, 'p_end', 'timeout');
+    }
+  }
+  nodes.push({ id: 'p_end', type: 'end', config: {} });
+  link(prev, 'p_end', handle);
+  return { nodes, edges };
+}
+
+async function fromAutomation(x) {
+  const s = blank(x.trigger || 'comment'), a = x.audience || {}, g = x.followGate || {};
+  Object.assign(s, {
+    id: aid(x), name: x.name || '', keywords: (x.keywords || []).join('، '),
+    matchMode: x.matchMode || 'contains', typo: !!x.typoTolerance, dm: x.dmMessage || '', track: x.linkTracking !== false,
+    variants: (x.dmMessageVariations || []).map(text => ({ text })),
+    posts: x.platformPostId ? [{ id: x.platformPostId, title: x.postTitle || '' }] : [],
+    replies: [x.commentReply, ...(x.commentReplyVariations || [])].filter(Boolean).join('\n'),
+    alsoDm: !!x.alsoMatchInDms, alwaysReply: x.publicReplyPolicy === 'always'
+  });
+  if (a.followerStatus === 'follower') {
+    s.gate.on = true;
+    s.gate.msg = g.message || s.gate.msg; s.gate.btn = g.buttonLabel || s.gate.btn; s.gate.no = g.notFollowingMessage || s.gate.no;
+  }
+  s.media.tap = !!a.tapToUnlock;
+  if (a.tapToUnlock) { s.media.tapMsg = g.message || s.media.tapMsg; s.media.tapBtn = g.buttonLabel || s.media.tapBtn; }
+  if (x.dmMedia) Object.assign(s.media, { type: x.dmMedia.type, url: x.dmMedia.url });
+  for (const b of x.buttons || []) {
+    const wf = flowId(b);
+    if (b.type === 'url') s.links.push({ title: b.title, url: b.url });
+    else if (wf && !s.wfId && await loadFlow(s, wf).catch(() => false)) s.nextLabel = b.title;
+    else s.kept.push(b);
+  }
+  return s;
+}
+
+/* فقط فلوهایی که همین پنل ساخته قابل ویرایش‌اند؛ بقیه دست نمی‌خورند */
+async function loadFlow(s, id) {
+  const d = await api('/v1/workflows/' + id), w = d.workflow || d;
+  const nodes = w.nodes || [];
+  if (!nodes.length || !nodes.every(n => n.id.startsWith('p_'))) return false;
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+  const next = n => byId[(w.edges || []).find(e => e.source === n && e.sourceHandle !== 'timeout')?.target];
+  const t = byId.p_t?.config || {};
+  if (s.type === 'dm') {
+    s.keywords = (t.keywords || []).join('، '); s.matchMode = t.matchType === 'exact' ? 'exact' : 'contains';
+  } else s.flowKey = t.keywords?.[0] || s.flowKey;
+  for (let n = next('p_t'); n && n.type !== 'end'; n = next(n.id)) {
+    if (n.type !== 'send_message') continue;
+    const step = n.id.slice(4), wait = byId['p_w_' + step], b = n.config.buttons?.[0];
+    if (step === 'main') { s.dm = n.config.text || ''; s.links = (n.config.buttons || []).map(l => ({ title: l.title, url: l.url })); continue; }
+    s.steps.push({ uid: step, kind: wait ? 'ask' : 'msg', text: n.config.text || '', label: wait?.label || '', btn: b?.title || '', url: b?.url || '' });
+  }
+  s.wfId = id;
+  return true;
+}
+
+/* ---------- پنجره پایین ---------- */
+let onClose = null;
+function sheet(title, kids, after) {
+  onClose = after || null;
+  $('sheet').replaceChildren(h('div', { className: 'row', style: 'margin:0 0 8px' }, h('h2', { style: 'flex:1;margin:0' }, title), act('تمام', closeSheet)), ...kids.flat(3).filter(Boolean));
+  $('shade').hidden = false;
+}
+function closeSheet() { $('shade').hidden = true; const f = onClose; onClose = null; f?.(); }
+$('shade').onclick = e => { if (e.target === $('shade')) closeSheet(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('shade').hidden) closeSheet(); });
+
+function field(label, obj, prop, o = {}) {
+  let el;
+  if (o.options) el = h('select', {}, o.options.map(([v, t]) => h('option', { value: v }, t)));
+  else if (o.area) el = h('textarea', {});
+  else el = h('input', { type: o.type || 'text' });
+  if (o.max) el.maxLength = o.max;
+  if (o.ltr) el.className = 'ltr';
+  el.value = obj[prop] ?? '';
+  el.oninput = () => { obj[prop] = el.value; };
+  if (o.change) el.onchange = () => { obj[prop] = el.value; o.change(); };
+  return h('label', {}, label, el);
+}
+function check(label, obj, prop, change) {
+  const el = h('input', { type: 'checkbox', checked: !!obj[prop] });
+  el.onchange = () => { obj[prop] = el.checked; change?.(); };
+  return h('label', { className: 'check' }, el, label);
+}
+const hint = t => h('div', { className: 'hint' }, t);
+
+/* کلمه‌ها به صورت برچسب، با دکمه ➕ */
+function tags(label, prop, change) {
+  const list = h('div', { className: 'tags' });
+  const input = h('input', { type: 'text', placeholder: 'کلمه جدید…', 'aria-label': label });
+  const draw = () => list.replaceChildren(...words(S[prop]).map(w => h('button', {
+    type: 'button', className: 'soft', 'aria-label': 'حذف ' + w,
+    onclick: () => { S[prop] = words(S[prop]).filter(v => v !== w).join('، '); draw(); change?.(); }
+  }, w + ' ✕')));
+  const add = () => {
+    if (!input.value.trim()) return;
+    S[prop] = [...new Set([...words(S[prop]), ...words(input.value)])].join('، ');
+    input.value = ''; draw(); change?.();
+  };
+  input.onchange = add;
+  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
+  draw();
+  return h('div', { style: 'margin-top:12px' }, h('div', { className: 'hint' }, label), list,
+    h('div', { className: 'row', style: 'margin:0;flex-wrap:nowrap' }, input, h('button', { type: 'button', style: 'flex:none', onclick: add }, '➕ افزودن')));
+}
+
+const postsText = () => !S.posts.length ? 'همه پست‌ها و ریلزها' : S.posts.length === 1 ? S.posts[0].title || 'یک پست' : fa(S.posts.length) + ' پست انتخاب‌شده';
+function editTrigger() {
+  const [, name, when] = KINDS[S.type];
+  const matching = S.type !== 'story_mention' && [
+    field('دقت تشخیص کلمه', S, 'matchMode', { options: [['contains', 'متن شامل کلمه باشد'], ...(S.type === 'dm' ? [] : [['word', 'کلمه جدا نوشته شده باشد']]), ['exact', 'کل متن دقیقاً همان کلمه باشد']], change: editTrigger }),
+    S.type !== 'dm' && S.matchMode === 'word' && check('غلط تایپی کوچک هم قبول شود', S, 'typo')
+  ];
+  sheet('شروع: ' + name, S.type === 'comment' ? [
+    h('label', {}, 'روی کدام پست‌ها؟ ' + postsText()),
+    h('div', { className: 'row' }, act('انتخاب ریلز و پست', () => pickPosts(), 'soft'), S.posts.length > 0 && act('همه پست‌ها', () => { S.posts = []; editTrigger(); }, 'soft')),
+    hint('«همه» شامل پست‌های آینده هم می‌شود.'),
+    check('اگر کسی همین کلمه را دایرکت کرد هم جواب بده', S, 'alsoDm'),
+    matching
+  ] : [
+    hint(when + '.'),
+    S.type === 'story_reply' && hint('روی همه استوری‌ها اعمال می‌شود.'),
+    S.type === 'story_mention' && hint('منشن متن ندارد، پس کلمه کلیدی لازم نیست.'),
+    S.type === 'live_comment' && hint('پیام فقط تا وقتی لایو روشن است ارسال می‌شود.'),
+    S.type === 'dm' && hint('اگر همین کلمه در یک پاسخ کامنت هم برای دایرکت روشن باشد، مخاطب دو جواب می‌گیرد.'),
+    matching
+  ], render);
+}
+async function pickPosts() {
+  const accountId = ids().accountId;
+  let posts = [], cursor = null, reelsOnly = false;
+  const grid = h('div', { className: 'posts' }), more = h('div', { className: 'row' }), count = h('div', { className: 'hint' });
+  const isReel = p => /\/reel\//.test(p.permalink || '') || /reel|video/i.test(p.mediaType || '');
+  const owner = id => autos.find(x => x.platformPostId === id && x.isActive && aid(x) !== S.id);
+  const draw = () => {
+    grid.replaceChildren(...posts.filter(p => !reelsOnly || isReel(p)).map(p => {
+      const title = (p.message || '').slice(0, 60) || 'پست بدون متن', used = owner(p.id), on = S.posts.some(v => v.id === p.id);
+      return h('button', { type: 'button', title, 'aria-pressed': String(on), onclick: () => {
+        if (used) return toast(`این پست پاسخ فعال دارد: «${used.name}». هر پست فقط یک پاسخ اختصاصی فعال می‌گیرد.`);
+        if (on) S.posts = S.posts.filter(v => v.id !== p.id);
+        else S.posts = S.id ? [{ id: p.id, title }] : [...S.posts, { id: p.id, title }];
+        draw();
+      } }, /^https:/.test(p.picture || '') ? h('img', { src: p.picture, alt: title, loading: 'lazy' }) : title,
+        used ? h('em', {}, '🔒 ' + used.name) : on ? h('em', {}, '✓ انتخاب شد') : null);
+    }));
+    count.textContent = S.posts.length ? fa(S.posts.length) + ' انتخاب شده' : 'چیزی انتخاب نشده = همه پست‌ها';
+  };
+  const load = async () => {
+    const d = await api(`/v1/accounts/${accountId}/posts?limit=30` + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
+    posts.push(...(d.posts || []));
+    cursor = d.pagination?.hasMore ? d.pagination.nextCursor : null;
+    more.replaceChildren(...(cursor ? [act('پست‌های قدیمی‌تر', load, 'soft')] : []));
+    draw();
+  };
+  await load();
+  sheet('کدام ریلز یا پست؟', [
+    h('div', { className: 'row' },
+      act('فقط ریلزها را نشان بده', () => { reelsOnly = !reelsOnly; draw(); }, 'soft'),
+      !S.id && act('انتخاب همه ریلزهای فهرست', () => {
+        const add = posts.filter(p => isReel(p) && !owner(p.id) && !S.posts.some(v => v.id === p.id));
+        S.posts.push(...add.map(p => ({ id: p.id, title: (p.message || '').slice(0, 60) || 'ریلز' }))); draw();
+      }, 'soft'),
+      act('پاک کردن انتخاب', () => { S.posts = []; draw(); }, 'soft')),
+    count, grid, more,
+    S.id ? hint('هنگام ویرایش فقط یک پست انتخاب می‌شود. برای چند پست از «کپی» استفاده کنید.') : hint('برای هر پست انتخابی یک پاسخ جدا ساخته می‌شود.'),
+    hint('ریلز آزمایشی (Trial) ممکن است در این فهرست نیاید. در آن صورت «همه پست‌ها» را انتخاب کنید و با یک کامنت امتحانش کنید.')
+  ], render);
+}
+
+const editReply = () => sheet('پاسخ عمومی زیر کامنت', [
+  field('هر خط یک متن؛ تصادفی انتخاب می‌شود (حداکثر ۶)', S, 'replies', { area: true }), hint('خالی بماند یعنی پاسخ عمومی ندارد.'),
+  check('حتی اگر دایرکت نرسید، این پاسخ را بگذار', S, 'alwaysReply'),
+  hint('اگر روشن است، ننویسید «ارسال شد». مثلاً بنویسید: «اگر پیام نرسید، همین کلمه را دایرکت کنید».')], render);
+const editGate = () => sheet('شرط فالو', [
+  check('فقط به فالوورها پیام اصلی را بفرست', S.gate, 'on', editGate),
+  S.gate.on && [field('پیام درخواست فالو', S.gate, 'msg', { area: true, max: 640 }), field('متن دکمه', S.gate, 'btn', { max: 20 }), field('اگر هنوز فالو نکرده بود', S.gate, 'no', { area: true, max: 640 })]
+], render);
+
+function editDm() {
+  const dm = S.type === 'dm';
+  sheet('پیام دایرکت', [
+    field('متن (حداکثر ۶۴۰ حرف)', S, 'dm', { area: true, max: 640 }),
+    !dm && S.variants.map((v, i) => h('div', {}, field('متن جایگزین ' + fa(i + 1), v, 'text', { area: true, max: 640 }),
+      h('div', { className: 'row' }, act('حذف این متن', () => { S.variants.splice(i, 1); editDm(); }, 'bad')))),
+    !dm && S.variants.length < 5 && h('div', { className: 'row' }, act('➕ متن جایگزین (تصادفی ارسال می‌شود)', () => { S.variants.push({ text: '' }); editDm(); }, 'soft'))
+  ], render);
+}
+function editLinks() {
+  const dm = S.type === 'dm';
+  const room = 3 - S.links.length - S.kept.length - (!dm && S.steps.length ? 1 : 0);
+  sheet('دکمه لینک', [
+    hint('دکمه‌ها زیر متن پیام دایرکت دیده می‌شوند (حداکثر ۳ تا).'),
+    S.links.map((l, i) => h('div', { className: 'box', style: 'margin:12px 0 0' },
+      field('عنوان دکمه', l, 'title', { max: 20 }), field('لینک (با https)', l, 'url', { ltr: true }),
+      h('div', { className: 'row' }, act('حذف دکمه', () => { S.links.splice(i, 1); editLinks(); }, 'bad')))),
+    room > 0 ? h('div', { className: 'row' }, act('➕ دکمه لینک جدید', () => { S.links.push({ title: '', url: '' }); editLinks(); }))
+      : hint('جای دکمه دیگری نیست.' + (!dm && S.steps.length ? ' دکمه «ادامه» هم یکی حساب می‌شود.' : '')),
+    S.kept.length > 0 && hint('دکمه‌هایی که خارج از این پنل ساخته‌اید حفظ می‌شوند.'),
+    !dm && S.links.length > 0 && check('کلیک روی لینک‌ها شمرده شود (لینک از واسطه Zernio رد می‌شود)', S, 'track')
+  ], render);
+}
+function editMedia() {
+  const m = S.media, file = h('input', { type: 'file' });
+  file.onchange = () => { m.file = file.files[0] || null; if (m.file) { m.url = ''; editMedia(); } };
+  sheet('پیوست', [
+    field('نوع', m, 'type', { options: [['', 'ندارد'], ['image', 'تصویر'], ['video', 'ویدیو'], ['audio', 'صدا']], change: () => { m.url = ''; m.file = null; if (m.type) m.tap = S.type === 'comment'; editMedia(); } }),
+    m.type && [
+      field('لینک مستقیم و دائمی', m, 'url', { ltr: true }),
+      h('label', {}, m.file ? 'انتخاب‌شده: ' + m.file.name : 'یا انتخاب از گوشی', file),
+      hint('JPG/PNG تا ۸ مگ، MP4/MOV تا ۲۵ مگ، M4A/AAC/WAV تا ۲۵ مگ. فایل آپلودی ممکن است بعد از ۷ روز پاک شود.'),
+      !S.gate.on && check('اول یک دکمه بفرست، بعد پیوست (پیشنهادی)', m, 'tap', editMedia),
+      !S.gate.on && m.tap && [field('متن پیام اول', m, 'tapMsg', { max: 640 }), field('متن دکمه', m, 'tapBtn', { max: 20 })]
+    ]
+  ], render);
+}
+function addStep(kind) {
+  if (S.type !== 'dm' && !S.steps.length && S.links.length + S.kept.length >= 3) return toast('برای دکمه «ادامه» جا نیست؛ یکی از دکمه‌ها را حذف کنید.');
+  S.steps.push({ uid: uid(), kind, text: '', label: '', btn: '', url: '' });
+  render();
+  editStep(S.steps.length - 1);
+}
+function editStep(i) {
+  const st = S.steps[i], ask = st.kind === 'ask';
+  const move = d => { [S.steps[i], S.steps[i + d]] = [S.steps[i + d], S.steps[i]]; closeSheet(); };
+  sheet(ask ? 'پرسیدن سؤال' : 'پیام بعدی', [
+    i === 0 && S.type !== 'dm' && field('متن دکمه‌ای که مراحل بعد را شروع می‌کند', S, 'nextLabel', { max: 20 }),
+    S.wfId && autos.filter(x => flowOf(x) === S.wfId).length > 1 && hint('⚠️ این مراحل بین چند پاسخ مشترک است و تغییرشان روی همه اثر دارد.'),
+    field(ask ? 'متن سؤال' : 'متن پیام', st, 'text', { area: true, max: 640 }),
+    ask && field('نام این اطلاعات (مثلاً «شهر»)', st, 'label', { max: 30 }),
+    ask && hint('در متن سؤال بگویید جواب برای چه کاری ذخیره می‌شود. رمز، کد تأیید یا اطلاعات بانکی نپرسید.'),
+    !ask && [field('عنوان دکمه لینک (اختیاری)', st, 'btn', { max: 20 }), field('لینک', st, 'url', { ltr: true })],
+    h('div', { className: 'row' }, i > 0 && act('بالا ببر', () => move(-1), 'soft'), i < S.steps.length - 1 && act('پایین ببر', () => move(1), 'soft'),
+      act('حذف مرحله', () => { S.steps.splice(i, 1); closeSheet(); }, 'bad'))
+  ], render);
+}
+
+function preview() {
+  let i = 0;
+  const say = (text, buttons = [], me = false) => h('div', { className: 'bubble' + (me ? ' me' : ''), style: '--i:' + i++ }, text || '…', buttons.map(b => h('i', {}, b || '…')));
+  const kids = [say(S.type === 'story_mention' ? 'منشن در استوری' : words(S.keywords)[0] || 'کلمه کلیدی', [], true)];
+  const next = S.type !== 'dm' && S.steps.length;
+  if (S.type === 'comment' && lines(S.replies)[0]) kids.push(say('پاسخ زیر کامنت: ' + lines(S.replies)[0]));
+  if (S.gate.on) kids.push(say(S.gate.msg, [S.gate.btn]), say(S.gate.btn, [], true));
+  else if (S.media.type && S.media.tap) kids.push(say(S.media.tapMsg, [S.media.tapBtn]), say(S.media.tapBtn, [], true));
+  kids.push(say(S.dm, [...S.links.map(l => l.title), ...S.kept.map(b => b.title), ...(next ? [S.nextLabel] : [])]));
+  if (S.media.type) kids.push(say({ image: '🖼 تصویر', video: '🎬 ویدیو', audio: '🎙 صدا' }[S.media.type]));
+  if (next) kids.push(say(S.nextLabel, [], true));
+  for (const st of S.steps) {
+    kids.push(say(st.text, st.url ? [st.btn] : []));
+    if (st.kind === 'ask') kids.push(say('جواب مخاطب…', [], true));
+  }
+  sheet('پیش‌نمایش دایرکت', [h('div', { className: 'chat' }, kids), hint('ظاهر تقریبی است.')]);
+}
+
+/* ---------- ذخیره ---------- */
+const TYPES = {
+  image: { max: 8, ext: { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' } },
+  video: { max: 25, ext: { mp4: 'video/mp4', mov: 'video/quicktime' } },
+  audio: { max: 25, ext: { m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav' } }
+};
+async function upload(m) {
+  const file = m.file, rule = TYPES[m.type], contentType = rule.ext[file.name.split('.').pop().toLowerCase()];
+  if (!contentType) throw new Error('فرمت‌های مجاز: ' + Object.keys(rule.ext).join(', '));
+  if (file.size > rule.max * 1048576) throw new Error('حجم فایل بیشتر از ' + fa(rule.max) + ' مگابایت است.');
+  toast('در حال آپلود…', 0);
+  const slot = await api('/v1/media/presign', 'POST', { filename: file.name, contentType, size: file.size });
+  const res = await fetch(slot.uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: file }).catch(() => null);
+  if (!res?.ok) throw new Error('آپلود ناموفق بود. به جای آن لینک فایل را بدهید.');
+  m.url = slot.publicUrl; m.file = null;
+}
+function validate() {
+  const bad = m => { throw new Error(m); };
+  const web = u => /^https?:\/\/\S+$/.test(u.trim());
+  const dm = S.type === 'dm';
+  if (!S.name.trim()) bad('عنوان را بنویسید.');
+  if (S.type !== 'story_mention' && !words(S.keywords).length) bad('حداقل یک کلمه کلیدی اضافه کنید (دکمه ➕).');
+  if (!S.dm.trim()) bad('گره «پیام دایرکت»: متن را بنویسید.');
+  if (S.links.some(l => !l.title.trim() || !web(l.url))) bad('هر دکمه عنوان و لینک https لازم دارد.');
+  if (S.links.length + S.kept.length + (!dm && S.steps.length ? 1 : 0) > 3) bad('پیام اصلی حداکثر ۳ دکمه دارد.');
+  if (S.type === 'comment' && lines(S.replies).length > 6) bad('حداکثر ۶ پاسخ عمومی.');
+  if (!dm && S.gate.on && (!S.gate.msg.trim() || !S.gate.btn.trim())) bad('متن‌های شرط فالو را کامل کنید.');
+  if (!dm && S.media.type && !S.media.file && !web(S.media.url)) bad('پیوست: لینک بدهید یا فایل انتخاب کنید.');
+  if (!dm && S.steps.length && !S.nextLabel.trim()) bad('متن دکمه ادامه را بنویسید.');
+  for (const st of S.steps) {
+    if (!st.text.trim()) bad('متن همه مراحل را بنویسید.');
+    if (st.kind === 'ask' && !st.label.trim()) bad('برای هر سؤال یک نام بگذارید.');
+    if (st.kind === 'msg' && (!!st.btn.trim() !== !!st.url.trim() || (st.url.trim() && !web(st.url)))) bad('دکمه مرحله: عنوان و لینک https را با هم پر کنید.');
+  }
+}
+async function createFlow(name) {
+  const d = await api('/v1/workflows', 'POST', { ...ids(), platform: 'instagram', name, ...graph(S) });
+  const id = (d.workflow || d).id;
+  try { await api(`/v1/workflows/${id}/activate`, 'POST'); }
+  catch (e) { await api('/v1/workflows/' + id, 'DELETE').catch(() => {}); throw e; }
+  return id;
+}
+/* اگر Zernio ویرایش فلوی روشن را نپذیرد: توقف، ذخیره، روشن کردن دوباره */
+async function updateFlow(id, body) {
+  const path = '/v1/workflows/' + id;
+  try { return await api(path, 'PATCH', body); }
+  catch (e) {
+    const d = await api(path), active = (d.workflow || d).status === 'active';
+    if (!active) throw e;
+    await api(path + '/pause', 'POST');
+    try { await api(path, 'PATCH', body); }
+    finally { await api(path + '/activate', 'POST'); }
+  }
+}
+function finished(text) {
+  reset();
+  party(); toast(text, 7000);
+  go('list'); return loadList();
+}
+async function save() {
+  validate();
+  const who = ids();
+  if (S.type === 'dm') {
+    const name = 'دایرکت: ' + S.name.trim(), edited = !!S.id;
+    if (edited) await updateFlow(S.id, { name, ...graph(S) });
+    else await createFlow(name);
+    return finished(edited ? 'ذخیره شد ✅' : 'منتشر شد 🎉');
+  }
+  if (S.media.file) await upload(S.media);
+  let created = null;
+  if (S.steps.length) {
+    if (!S.wfId) S.wfId = created = await createFlow('پنل: ' + S.name.trim());
+    else if (JSON.stringify(graph(S)) !== originalGraph) await updateFlow(S.wfId, graph(S));
+  } else S.wfId = null;
+  const undo = async () => { if (created) { await api('/v1/workflows/' + created, 'DELETE').catch(() => {}); S.wfId = null; } };
+
+  const next = payload(S);
+  if (S.id) {
+    /* فقط چیزهایی که تغییر کرده فرستاده می‌شود تا تنظیمات دیگر دست نخورد */
+    const before = payload(original), body = {};
+    for (const [k, v] of Object.entries(next)) if (JSON.stringify(v) !== JSON.stringify(before[k])) body[k] = v;
+    if (body.followGate === null) delete body.followGate;
+    for (const k of OPEN_FIELDS) if (k in next) body[k] = next[k]; /* محدودیت‌های قدیمی سمت سرور هم پاک شود */
+    if (body.followGate && !body.audience) body.audience = next.audience;
+    const post = S.posts[0];
+    if ((post?.id || null) !== (original.posts[0]?.id || null))
+      Object.assign(body, { postId: null, platformPostId: post?.id || null, postTitle: post?.title || null });
+    try { if (Object.keys(body).length) await api('/v1/comment-automations/' + S.id, 'PATCH', body); }
+    catch (e) { await undo(); throw e; }
+    return finished('ذخیره شد ✅');
+  }
+
+  const body = { ...who, ...Object.fromEntries(Object.entries(next).filter(([, v]) => v !== null && v !== '' && v !== 0 && !(Array.isArray(v) && !v.length))) };
+  if (!next.followGate) delete body.audience;
+  if (!body.typoTolerance) delete body.typoTolerance;
+  for (const k of ['dmDelaySeconds', 'commentReplyDelaySeconds']) if (k in next) body[k] = 0;
+  if (S.type !== 'comment') body.trigger = S.type;
+  const targets = S.type === 'comment' && S.posts.length ? S.posts : [null];
+  if (targets.length > 5 && !confirm(`برای ${fa(targets.length)} پست، ${fa(targets.length)} پاسخ جدا ساخته می‌شود. ادامه؟`)) return undo();
+  const failed = [];
+  let done = 0, error;
+  for (const [i, post] of targets.entries()) {
+    try {
+      await api('/v1/comment-automations', 'POST', { ...body, ...(post && { platformPostId: post.id, postTitle: post.title }), ...(targets.length > 1 && { name: `${body.name} (${fa(i + 1)})` }) });
+      done++;
+    } catch (e) { error = e; if (post) failed.push(post); }
+  }
+  if (!done) { await undo(); throw error; }
+  if (failed.length) {
+    S.posts = failed; await loadList(); render();
+    throw new Error(`${fa(done)} پاسخ ساخته شد و ${fa(failed.length)} پست ناموفق بود. فقط ناموفق‌ها انتخاب مانده‌اند.\n${error.message}`);
+  }
+  return finished('منتشر شد 🎉 با اکانت دیگری امتحان کنید.');
+}
+function party() {
+  for (let i = 0; i < 36; i++) {
+    const c = h('div', { className: 'confetti', style: `left:${Math.random() * 97}%;background:var(--${['teal', 'coral', 'amber', 'violet'][i % 4]});animation-delay:${Math.random() * .4}s` });
+    document.body.append(c); setTimeout(() => c.remove(), 2200);
+  }
+}
+
+/* ---------- عملیات فهرست ---------- */
+async function loadList() {
+  const { accountId, profileId } = ids();
+  const q = 'profileId=' + encodeURIComponent(profileId);
+  const mine = x => !x.accountId || (x.accountId._id || x.accountId) === accountId;
+  const d = await api('/v1/comment-automations?' + q);
+  autos = (d.automations || []).filter(mine);
+  try {
+    const w = await api('/v1/workflows?limit=100&' + q);
+    dmFlows = (w.workflows || []).filter(f => mine(f) && (f.name || '').startsWith('دایرکت: '));
+  } catch { dmFlows = []; toast('فهرست پاسخ‌های دایرکت بارگذاری نشد.'); }
+  if (tab !== 'build') render();
+}
+async function openAuto(x, copy) {
+  toast('در حال باز کردن…', 0);
+  const d = await api('/v1/comment-automations/' + aid(x));
+  const s = await fromAutomation(d.automation || d);
+  original = clone(s);
+  originalGraph = s.wfId ? JSON.stringify(graph(s)) : '';
+  if (copy) {
+    Object.assign(s, { id: null, wfId: null, posts: [], name: s.name + ' (کپی)', flowKey: blank().flowKey });
+    original = null; originalGraph = '';
+  }
+  S = s; toast(''); go('build');
+}
+async function openDm(f, copy) {
+  toast('در حال باز کردن…', 0);
+  const s = blank('dm');
+  s.name = f.name.replace('دایرکت: ', '') + (copy ? ' (کپی)' : '');
+  if (!await loadFlow(s, f.id)) throw new Error('این فلو خارج از پنل تغییر کرده و اینجا قابل ویرایش نیست.');
+  s.id = copy ? null : f.id; s.wfId = null;
+  S = s; original = null; toast(''); go('build');
+}
+async function showLogs(x) {
+  const d = await api(`/v1/comment-automations/${aid(x)}/logs?limit=20`);
+  sheet('گزارش: ' + x.name, [(d.logs || []).map(l => h('div', { className: 'box' },
+    h('b', {}, l.commenterUsername || l.commenterName || 'ناشناس'), ' ', h('span', { className: 'chip' }, l.status),
+    hint(new Date(l.createdAt).toLocaleString('fa-IR')),
+    l.error && h('div', {}, 'خطا: ' + l.error), l.mediaError && h('div', {}, 'خطای پیوست: ' + l.mediaError))),
+    !d.logs?.length && hint('هنوز ارسالی ثبت نشده.')]);
+}
+async function runs(id) {
+  const all = [];
+  for (let skip = 0; skip < 5000; skip += 100) {
+    const d = await api(`/v1/workflows/${id}/executions?limit=100&skip=${skip}`);
+    all.push(...(d.executions || d.runs || []));
+    if (!d.pagination?.hasMore) break;
+  }
+  return all;
+}
+async function showAnswers(id, name) {
+  const d = await api('/v1/workflows/' + id), nodes = (d.workflow || d).nodes || [];
+  const cols = nodes.filter(n => n.type === 'wait_for_reply').map(n => [n.config.saveAs, n.label || n.config.saveAs]);
+  const rows = (await runs(id)).map(r => [new Date(r.startedAt || r.createdAt).toLocaleString('fa-IR'), ...cols.map(([k]) => String(r.variables?.[k] ?? ''))])
+    .filter(r => r.slice(1).some(Boolean));
+  const csv = () => {
+    /* علامت ' جلوی فرمول‌ها تا جواب کسی در اکسل اجرا نشود */
+    const cell = v => '"' + (/^[=+\-@\t\r]/.test(v) ? "'" + v : v).replace(/"/g, '""') + '"';
+    const text = '﻿' + [['زمان', ...cols.map(c => c[1])], ...rows].map(r => r.map(cell).join(',')).join('\n');
+    const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: 'answers.csv' });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  sheet('جواب‌ها: ' + name, [
+    rows.length ? h('div', { className: 'row' }, act('دانلود اکسل (CSV)', csv)) : hint(cols.length ? 'هنوز جوابی ثبت نشده.' : 'این فلو سؤالی ندارد.'),
+    rows.map(r => h('div', { className: 'box' }, hint(r[0]), cols.map((c, i) => h('div', {}, h('b', {}, c[1] + ': '), r[i + 1] || '—'))))
+  ]);
+}
+
+/* ---------- عیب‌یاب ---------- */
+async function diagnose(x) {
+  const [d, l] = await Promise.all([api('/v1/comment-automations/' + aid(x)), api(`/v1/comment-automations/${aid(x)}/logs?limit=100`)]);
+  const a = d.automation || d, logs = l.logs || [], r = a.repeatPolicy || {}, t = a.trigger || 'comment', bad = [], info = [], fix = {};
+  if (a.isActive === false) bad.push('خاموش است؛ از کلید روی کارت روشنش کنید.');
+  if (t !== 'story_mention' && !(a.keywords || []).length) bad.push('کلمه کلیدی ندارد.');
+  if (r.mode === 'once') { bad.push('«فقط یک بار برای هر نفر»: کامنت دوم همان نفر جواب نمی‌گیرد.'); fix.repeatPolicy = { mode: 'every_comment' }; }
+  else if (r.cooldownHours > 1) { bad.push(`کول‌داون ${fa(r.cooldownHours)} ساعته: تا آن موقع به همان نفر جواب نمی‌دهد.`); fix.repeatPolicy = { mode: 'every_comment', cooldownHours: 1 }; }
+  if (a.dedupeSameTextHours) { bad.push(`متن تکراری تا ${fa(a.dedupeSameTextHours)} ساعت رد می‌شود.`); fix.dedupeSameTextHours = null; }
+  if (a.dmDelaySeconds > 0) { bad.push('تأخیر قبل از دایرکت فعال است.'); fix.dmDelaySeconds = 0; }
+  if ((a.excludeKeywords || []).length) { bad.push('کلمه ممنوع دارد: ' + a.excludeKeywords.join('، ')); fix.excludeKeywords = []; }
+  if (t === 'comment') {
+    if (a.commentReplyDelaySeconds > 0) { bad.push('تأخیر قبل از پاسخ زیر کامنت فعال است.'); fix.commentReplyDelaySeconds = 0; }
+    if (a.commentReply && a.publicReplyPolicy !== 'always') { bad.push('پاسخ عمومی فقط بعد از رسیدن دایرکت گذاشته می‌شود.'); fix.publicReplyPolicy = 'always'; }
+  }
+  const cd = logs.find(g => /cooldown/i.test(g.error || ''));
+  if (cd && r.mode !== 'once' && !(r.cooldownHours <= 1)) { bad.push('آخرین بار ' + new Date(cd.createdAt).toLocaleString('fa-IR') + ' سرور به‌خاطر کول‌داون جواب نداد، ولی در تنظیمات کول‌داونی نیست؛ احتمالاً Zernio وقتی cooldownHours نمی‌فرستیم خودش ۲۴ ساعت می‌گذارد. «رفع خودکار» آن را روی کمترین مقدار (۱ ساعت) می‌گذارد.'); fix.repeatPolicy = { mode: 'every_comment', cooldownHours: 1 }; }
+  info.push('repeatPolicy در سرور: ' + JSON.stringify(a.repeatPolicy ?? null) + ' | dedupe: ' + (a.dedupeSameTextHours ?? 'خاموش'));
+  if (a.matchMode && a.matchMode !== 'contains') info.push('حالت تطبیق سخت‌گیرانه است (' + a.matchMode + '): نوشتن کمی متفاوت جواب نمی‌گیرد.');
+  if (a.platformPostId) info.push('فقط روی یک پست کار می‌کند: ' + (a.postTitle || ''));
+  const by = {}, errs = {}; for (const g of logs) { by[g.status] = (by[g.status] || 0) + 1; if (isFail(g)) { const e = g.error || g.mediaError || g.status; errs[e] = (errs[e] || 0) + 1; } }
+  const top = Object.entries(errs).sort((p, q) => q[1] - p[1]).slice(0, 4);
+  sheet('عیب‌یابی: ' + x.name, [
+    h('div', { className: 'box' }, h('h2', {}, bad.length ? '⚠️ دلیل‌های احتمالی' : '✅ تنظیمات مشکلی ندارد'), bad.map(v => h('div', {}, '• ' + v)), info.map(v => hint(v)),
+      Object.keys(fix).length > 0 && act('رفع خودکار همین موارد', async () => {
+        await api('/v1/comment-automations/' + aid(x), 'PATCH', fix);
+        closeSheet(); await loadList(); toast('اصلاح شد.'); })),
+    h('div', { className: 'box' }, h('h2', {}, '۱۰۰ اجرای آخر'), logs.length ? [Object.entries(by).map(([k, v]) => h('span', { className: 'chip' }, k + ': ' + fa(v))), top.map(([e, n]) => h('div', {}, `❌ ${fa(n)}× ${e}`)),
+      hint('آخرین اجرا: ' + new Date(logs[0].createdAt).toLocaleString('fa-IR'))] : hint('هیچ اجرایی ثبت نشده؛ یعنی کامنت‌ها اصلاً به این پاسخ نرسیده یا کلمه نخورده است.'))
+  ]);
+}
+/* ---------- هشدار خرابی: هر ۲ دقیقه، تا وقتی پنل باز است ---------- */
+async function watchFails() {
+  const { accountId, profileId } = ids();
+  const d = await api('/v1/comment-automations?profileId=' + encodeURIComponent(profileId)), cur = {};
+  for (const x of d.automations || []) if (!x.accountId || (x.accountId._id || x.accountId) === accountId) cur[aid(x)] = [x.name, x.stats?.dmsFailed || 0];
+  if (failBase) {
+    const up = Object.entries(cur).filter(([i, [, f]]) => failBase[i] && f > failBase[i][1]), n = up.reduce((t, [i, [, f]]) => t + f - failBase[i][1], 0);
+    if (n >= (Number(store.get('zfailn')) || 1)) notify(`⚠️ ${fa(n)} ارسال ناموفق جدید در: ${up.map(([, [nm]]) => nm).join('، ')}. با «🩺 عیب‌یابی» بررسی کنید.`, true);
+  }
+  failBase = cur;
+}
+setInterval(() => { if (account && !document.hidden) watchFails().catch(() => {}); }, 120000);
+async function loadDaily() {
+  const days = [...Array(14)].map((_, i) => { const t = new Date(Date.now() - (13 - i) * 864e5); return { d: t.toLocaleDateString('fa-IR', { month: 'numeric', day: 'numeric' }), k: t.toDateString(), ok: 0, bad: 0 }; });
+  for (const x of autos.slice(0, 25)) for (const g of (await api(`/v1/comment-automations/${aid(x)}/logs?limit=100`)).logs || []) { const e = days.find(v => v.k === new Date(g.createdAt).toDateString()); if (e) e[isFail(g) ? 'bad' : 'ok']++; }
+  daily = { days, max: Math.max(1, ...days.map(v => v.ok + v.bad)) };
+}
+
+/* ---------- کامنت‌های زنده و دلیل بی‌جواب ماندن ---------- */
+let feed = null, feedErr = '', feedAt = 0;
+const norm = s => (s || '').toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\u200f\u064b-\u065f]/g, ' ')
+  .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const hit = (a, text) => { const t = norm(text); return (a.keywords || []).map(norm).filter(Boolean).some(k => a.matchMode === 'exact' ? t === k : a.matchMode === 'word' ? (' ' + t + ' ').includes(' ' + k + ' ') : t.includes(k)); };
+function explain(c, act, logs) {
+  const age = (Date.now() - Date.parse(c.createdTime)) / 6e4, u = (c.from?.username || '').toLowerCase(), t0 = Date.parse(c.createdTime) - 6e4;
+  const byUser = x => (logs[aid(x)] || []).filter(g => (g.commenterUsername || '').toLowerCase() === u);
+  for (const x of act) { const l = (logs[aid(x)] || []).find(g => g.commentId === c.id) || byUser(x).find(g => Date.parse(g.createdAt) >= t0);
+    if (l) return isFail(l) ? ['❌', `«${x.name}» اجرا شد ولی ناموفق بود: ${l.error || l.status}`] : ['✅', `«${x.name}»: ${l.status}`]; }
+  const mine = act.filter(x => !x.platformPostId || x.platformPostId === c.post.id);
+  if (!mine.length) return ['🚫', 'اتوماسیون فعالی برای این پست (یا «همه پست‌ها») پیدا نشد.'];
+  const m = mine.filter(x => hit(x, c.message));
+  if (!m.length) return ['🔎', 'کلمه کلیدی در متن نبود. کلیدها: ' + [...new Set(mine.flatMap(x => x.keywords || []))].join('، ')];
+  const ex = m.find(x => (x.excludeKeywords || []).some(k => norm(c.message).includes(norm(k))));
+  if (ex) return ['🚫', `کلمه ممنوعِ «${ex.name}» در متن بود.`];
+  if (m.some(x => byUser(x).length)) return ['⏸', 'قبلاً به همین نفر جواب داده شده؛ کول‌داون یا «فقط یک بار» جلوی دوباره را گرفته. با «🩺 عیب‌یابی» باز کن.'];
+  if (age < 12) return ['⏳', 'کلمه خورده و منتظر اجراست. Zernio کامنت‌های جاافتاده را هر ۱۰ دقیقه می‌خواند.'];
+  return ['❓', 'کلمه خورده ولی هیچ لاگی نیست: احتمالاً کامنت به Zernio نرسیده یا اینستاگرام دایرکت را نپذیرفته. «🩺 عیب‌یابی» را بزن.'];
+}
+async function loadFeed() {
+  const { accountId } = ids(); feedAt = Date.now(); feedErr = '';
+  try {
+    if (!autos.length) await loadList();
+    const d = await api(`/v1/inbox/comments?accountId=${encodeURIComponent(accountId)}&platform=instagram&limit=6`), all = [];
+    for (const p of (d.data || []).slice(0, 6)) {
+      const r = await api(`/v1/inbox/comments/${encodeURIComponent(p.id)}?accountId=${encodeURIComponent(accountId)}&limit=15&view=summary`).catch(() => null);
+      for (const c of r?.comments || []) if (!c.from?.isOwner) all.push({ ...c, post: p });
+    }
+    all.sort((a, b) => Date.parse(b.createdTime) - Date.parse(a.createdTime));
+    const act = autos.filter(x => x.isActive && (x.trigger || 'comment') === 'comment').slice(0, 10), logs = {};
+    for (const x of act) logs[aid(x)] = (await api(`/v1/comment-automations/${aid(x)}/logs?limit=100`)).logs || [];
+    feed = { items: all.slice(0, 30).map(c => ({ c, why: explain(c, act, logs) })), at: Date.now() };
+  } catch (e) { feedErr = e.message; }
+  if (tab === 'comments') render();
+}
+setInterval(() => { if (tab === 'comments' && account && !document.hidden) loadFeed(); }, 120000);
+function commentsView() {
+  if (account && Date.now() - feedAt > 120000) loadFeed();
+  return [h('div', { className: 'row' }, h('b', { style: 'flex:1' }, 'آخرین کامنت‌های پیج'), act('⟳ تازه‌سازی', loadFeed, 'soft')),
+    hint('Zernio فهرست کامنت‌ها را تا ۱۰ دقیقه کش می‌کند، پس ممکن است تا ۱۰ دقیقه عقب باشد. هر ۲ دقیقه خودکار تازه می‌شود. دلیل‌هایی که با 🔎 و ❓ و ⏸ نشان داده می‌شوند، حدس پنل از روی تنظیمات هستند.'),
+    feedErr && hint('خطا: ' + feedErr),
+    !feed ? hint(feedErr ? '' : 'در حال بارگذاری…') : !feed.items.length ? hint('کامنتی پیدا نشد.') :
+      feed.items.map(({ c, why }) => h('div', { className: 'box' }, h('b', {}, '@' + (c.from?.username || c.from?.name || '؟')), ' ', hint(new Date(c.createdTime).toLocaleString('fa-IR')),
+        h('div', {}, c.message || ''), h('div', {}, why[0] + ' ' + why[1])))];
+}
+
+/* ---------- مصرف ---------- */
+async function checkUsage() {
+  ids();
+  const now = new Date(), start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+  let used = 0, partial = false;
+  for (const profile of new Set(accounts.map(a => a.profileId?._id || a.profileId))) {
+    const q = 'profileId=' + encodeURIComponent(profile);
+    const d = await api('/v1/comment-automations?' + q);
+    for (const x of d.automations || []) {
+      for (let skip = 0; skip < 10000; skip += 100) {
+        const p = await api(`/v1/comment-automations/${aid(x)}/logs?limit=100&skip=${skip}`);
+        used += (p.logs || []).filter(l => Date.parse(l.createdAt) >= start).length;
+        if (!p.pagination?.hasMore) break;
+      }
+    }
+    try {
+      const w = await api('/v1/workflows?limit=100&' + q);
+      for (const f of w.workflows || []) used += (await runs(f.id)).filter(r => Date.parse(r.startedAt || r.createdAt) >= start).length;
+    } catch { partial = true; }
+  }
+  usage = { used, partial };
+  const box = $('alert'), left = Math.max(0, 2000 - used);
+  box.hidden = used < 1600;
+  box.className = used >= 2000 ? 'full' : '';
+  box.textContent = used >= 2000 ? '⛔ سقف رایگان این ماه تمام شده. بدون کارت ثبت‌شده، پاسخ‌ها تا ماه بعد متوقف می‌شوند.'
+    : `⚠️ به سقف ماهانه نزدیک شده‌اید؛ حدود ${fa(left)} اجرا مانده.`;
+  if (tab === 'stats') render();
+}
+const autoCheck = () => checkUsage().catch(() => toast('مصرف محاسبه نشد؛ از تب آمار دوباره امتحان کنید.'));
+
+/* ---------- صفحه‌ها ---------- */
+function card(x) {
+  const sw = h('button', { className: 'switch', type: 'button', role: 'switch', 'aria-checked': String(!!x.isActive), 'aria-label': 'فعال بودن ' + x.name });
+  sw.onclick = async () => {
+    sw.disabled = true;
+    try { await api('/v1/comment-automations/' + aid(x), 'PATCH', { isActive: !x.isActive }); x.isActive = !x.isActive; render(); }
+    catch (e) { toast(e.message); sw.disabled = false; }
+  };
+  return h('div', { className: 'box auto' + (x.isActive ? '' : ' off') },
+    h('div', { className: 'row', style: 'margin:0' }, h('h3', {}, x.name), sw),
+    h('div', { className: 'row' }, h('span', { className: 'chip' }, KINDS[x.trigger || 'comment']?.[0] + ' ' + (x.platformPostId ? x.postTitle || 'یک پست' : (x.trigger || 'comment') === 'comment' ? 'همه پست‌ها' : KINDS[x.trigger]?.[1])), (x.keywords || []).map(k => h('span', { className: 'chip' }, k)), h('span', { className: 'hint', style: 'margin:0' }, `ارسال: ${fa(x.stats?.dmsSent)}`)),
+    h('div', { className: 'row' },
+      act('ویرایش', () => openAuto(x), 'soft'), act('کپی', () => openAuto(x, true), 'soft'), act('گزارش', () => showLogs(x), 'soft'), act('🩺 عیب‌یابی', () => diagnose(x), 'soft'),
+      flowOf(x) && act('جواب‌ها', () => showAnswers(flowOf(x), x.name), 'soft'),
+      act('حذف', async () => {
+        if (!confirm(`«${x.name}» حذف شود؟` + (flowOf(x) ? ' جواب‌های جمع‌شده دیگر در پنل دیده نمی‌شوند؛ قبلش دانلودشان کنید.' : ''))) return;
+        await api('/v1/comment-automations/' + aid(x), 'DELETE'); await loadList(); toast('حذف شد.');
+      }, 'bad')));
+}
+function dmCard(f) {
+  const on = f.status === 'active', name = f.name.replace('دایرکت: ', '');
+  const sw = h('button', { className: 'switch', type: 'button', role: 'switch', 'aria-checked': String(on), 'aria-label': 'فعال بودن ' + name });
+  sw.onclick = async () => {
+    sw.disabled = true;
+    try { await api(`/v1/workflows/${f.id}/${on ? 'pause' : 'activate'}`, 'POST'); f.status = on ? 'paused' : 'active'; render(); }
+    catch (e) { toast(e.message); sw.disabled = false; }
+  };
+  return h('div', { className: 'box auto' + (on ? '' : ' off') },
+    h('div', { className: 'row', style: 'margin:0' }, h('h3', {}, name), sw),
+    h('div', { className: 'row' }, h('span', { className: 'chip' }, '✉️ دایرکت'), h('span', { className: 'hint', style: 'margin:0' }, `اجرا: ${fa(f.totalStarted)}`)),
+    h('div', { className: 'row' }, act('ویرایش', () => openDm(f), 'soft'), act('کپی', () => openDm(f, true), 'soft'), act('جواب‌ها', () => showAnswers(f.id, name), 'soft'),
+      act('حذف', async () => {
+        if (!confirm(`«${name}» حذف شود؟`)) return;
+        await api('/v1/workflows/' + f.id, 'DELETE'); await loadList(); toast('حذف شد.');
+      }, 'bad')));
+}
+const pills = (items, current, set) => h('div', { className: 'pills' }, items.map(([id, text]) =>
+  h('button', { type: 'button', className: 'soft', 'aria-pressed': String(id === current), onclick: () => set(id) }, text)));
+function listView() {
+  if (!account) return settingsView();
+  const holder = h('div', {});
+  const fill = () => {
+    const all = [...autos.map(x => ({ kind: x.trigger || 'comment', text: x.name + ' ' + (x.keywords || []).join(' '), draw: () => card(x) })),
+      ...dmFlows.map(f => ({ kind: 'dm', text: f.name, draw: () => dmCard(f) }))];
+    const found = all.filter(x => (filter === 'all' || x.kind === filter) && x.text.includes(search));
+    holder.replaceChildren(...(found.length ? found.map(x => x.draw()) : [h('div', { className: 'box' }, all.length ? 'چیزی پیدا نشد.' : 'هنوز پاسخی ندارید. از تب «ساخت» اولین فلو را بچینید.')]));
+  };
+  const q = h('input', { type: 'search', placeholder: 'جستجوی پاسخ‌ها…', value: search });
+  q.oninput = () => { search = q.value; fill(); };
+  fill();
+  return [h('div', { className: 'row', style: 'margin:0 0 8px;flex-wrap:nowrap' }, q, act('⟳', loadList, 'soft')),
+    pills([['all', 'همه'], ...Object.entries(KINDS).map(([k, v]) => [k, v[0] + ' ' + v[1]])], filter, v => { filter = v; render(); }), holder];
+}
+function node(i, color, icon, title, text, onclick, off) {
+  return h('button', { type: 'button', className: 'node' + (off ? ' off' : ''), style: `--c:var(--${color});--i:${i}`, onclick },
+    h('span', { className: 'ico' }, icon), h('span', {}, h('b', {}, title), h('small', {}, text)));
+}
+function buildView() {
+  const [icon, , when] = KINDS[S.type], dm = S.type === 'dm';
+  const triggerText = () => (S.type === 'story_mention' ? 'هر منشن' : words(S.keywords).join('، ') || 'کلمه کلیدی اضافه کنید') + (S.type === 'comment' ? ' (' + postsText() + ')' : '');
+  const start = node(0, 'coral', icon, when, triggerText(), editTrigger);
+  const defs = [
+    S.type === 'comment' && ['blue', '↩️', 'پاسخ زیر کامنت', lines(S.replies)[0] || 'خاموش', editReply, !lines(S.replies).length],
+    !dm && ['amber', '👤', 'شرط فالو', S.gate.on ? S.gate.msg : 'خاموش', editGate, !S.gate.on],
+    ['teal', '✉️', 'پیام دایرکت', S.dm || 'متن را بنویسید', editDm],
+    ['coral', '🔗', 'دکمه لینک', S.links.map(l => l.title || 'بدون عنوان').join('، ') || '➕ برای افزودن لینک بزنید', editLinks],
+    !dm && ['blue', '📎', 'تصویر، ویدیو، صدا', { image: 'تصویر', video: 'ویدیو', audio: 'صدا' }[S.media.type] || 'ندارد', editMedia, !S.media.type],
+    ...S.steps.map((st, i) => [st.kind === 'ask' ? 'violet' : 'teal', st.kind === 'ask' ? '❓' : '✉️', st.kind === 'ask' ? 'سؤال: ' + (st.label || '…') : 'پیام بعدی', st.text || 'متن را بنویسید', () => editStep(i)])
+  ].filter(Boolean);
+  const n = [start, ...defs.map((d, i) => node(i + 1, ...d))];
+  return [
+    S.id ? h('h2', {}, 'ویرایش: ' + KINDS[S.type][1]) : pills(Object.entries(KINDS).map(([k, v]) => [k, v[0] + ' ' + v[1]]), S.type, type => {
+      /* با عوض کردن نوع، متن‌های نوشته‌شده حفظ می‌شود */
+      S = Object.assign(blank(type), { name: S.name, keywords: S.keywords, dm: S.dm, links: S.links, steps: S.steps, matchMode: type === 'dm' && S.matchMode === 'word' ? 'contains' : S.matchMode });
+      render();
+    }),
+    field('عنوان پاسخ', S, 'name'),
+    S.type !== 'story_mention' && tags('کلمات کلیدی', 'keywords', () => { start.querySelector('small').textContent = triggerText(); }),
+    h('div', { id: 'canvas' }, n.map((el, i) => i ? [h('div', { className: 'wire' }), el] : el), h('div', { className: 'wire' }),
+      h('div', { className: 'add' }, act('➕ پیام بعدی', () => addStep('msg'), 'soft'), act('➕ سؤال', () => addStep('ask'), 'soft'))),
+    h('div', { className: 'row' }, act(S.id ? 'ذخیره تغییرات' : 'انتشار', save), act('پیش‌نمایش', preview, 'soft'),
+      act('فرم خالی', () => { if (confirm('تغییرات ذخیره‌نشده پاک شود؟')) { reset(); render(); } }, 'soft'))
+  ];
+}
+function statsView() {
+  const sum = k => autos.reduce((t, x) => t + (x.stats?.[k] || 0), 0);
+  const used = usage?.used || 0, top = Math.max(1, ...autos.map(x => x.stats?.dmsSent || 0));
+  const ring = h('div', { className: 'ring', style: used >= 1600 ? '--rc:var(--coral)' : '' },
+    h('div', {}, h('b', {}, usage ? fa(Math.max(0, 2000 - used)) : '؟'), h('span', {}, 'اجرای باقی‌مانده')));
+  setTimeout(() => ring.style.setProperty('--p', Math.min(100, used / 20)), 50);
+  return [
+    h('div', { className: 'box' }, h('h2', {}, 'سهمیه این ماه'), ring,
+      hint(usage ? `حدود ${fa(used)} از ۲۰۰۰ مصرف شده (تخمینی${usage.partial ? '؛ مراحل بعدی شمرده نشد' : ''}). عدد دقیق در داشبورد Zernio است.` : 'هنوز محاسبه نشده.'),
+      h('div', { className: 'row' }, act('محاسبه دوباره', checkUsage, 'soft'))),
+    h('div', { className: 'nums' }, [['ارسال موفق', 'dmsSent'], ['ارسال ناموفق', 'dmsFailed'], ['مخاطب یکتا', 'uniqueContacts'], ['کلیک لینک', 'linkClicks']]
+      .map(([t, k]) => h('div', { className: 'box' }, h('b', {}, fa(sum(k))), t))),
+    h('div', { className: 'box' }, h('h2', {}, 'نمودار ۱۴ روز اخیر'),
+      hint(`نرخ موفقیت: ${fa(Math.round(sum('dmsSent') / Math.max(1, sum('dmsSent') + sum('dmsFailed')) * 100))}٪`),
+      daily ? daily.days.map(v => h('div', {}, `${v.d}: ${fa(v.ok)} موفق، ${fa(v.bad)} ناموفق`, h('div', { className: 'meter' }, h('div', { style: `width:${v.ok / daily.max * 100}%` })), v.bad > 0 && h('div', { className: 'meter' }, h('div', { style: `width:${v.bad / daily.max * 100}%;background:var(--coral)` })))) : hint('هنوز بارگذاری نشده.'),
+      hint('از ۱۰۰ لاگ آخر هر پاسخ حساب می‌شود.'), h('div', { className: 'row' }, act('بارگذاری نمودار', async () => { await loadDaily(); render(); }, 'soft'))),
+    h('div', { className: 'box' }, h('h2', {}, 'ارسال هر پاسخ'), autos.map(x => h('div', {}, `${x.name}: ${fa(x.stats?.dmsSent)}`,
+      h('div', { className: 'meter' }, h('div', { style: `width:${(x.stats?.dmsSent || 0) / top * 100}%` })))), !autos.length && hint('هنوز داده‌ای نیست.'))
+  ];
+}
+function settingsView() {
+  const form = { n: '', k: '', base, fn: store.get('zfailn') || '1' };
+  const now = Date.now();
+  return [h('div', { className: 'box' }, h('h2', {}, 'کلیدهای API (به ترتیب اولویت)'),
+    keys.map((x, i) => h('div', { className: 'row' }, h('b', {}, (i + 1) + '. ' + kname(x)),
+      h('span', { className: 'chip' }, x.bad > now ? '❌ ' + (x.why || 'خطا') : x.k === key ? '✅ فعال' : 'آماده'),
+      i > 0 && act('⬆️', async () => { [keys[i - 1], keys[i]] = [keys[i], keys[i - 1]]; saveKeys(); render(); }, 'soft'),
+      act('تست', async () => { await testKey(x); toast('کلید سالم است.', 2500); render(); }, 'soft'),
+      act('حذف', async () => { keys.splice(i, 1); saveKeys(); if (x.k === key) { key = keys[0]?.k || ''; store.set('zkey', key); } render(); }, 'bad'))),
+    !keys.length && hint('هنوز کلیدی اضافه نشده.'),
+    field('برچسب کلید (اختیاری)', form, 'n'), field('کلید API از Zernio', form, 'k', { ltr: true, type: 'password' }), field('آدرس API', form, 'base', { ltr: true }),
+    hint('اگر کلید فعال خطای ۴۰۱، ۴۰۲، ۴۰۳ یا ۴۲۹ بدهد، پنل خودکار به کلید بعدی می‌رود و پیام می‌دهد. ' + (TOK ? 'کلیدها رمزشده روی سرور خودت ذخیره می‌شوند و در ادمین سایت و لوموس یکسان‌اند. ' : 'کلیدها فقط در همین مرورگر ذخیره می‌شوند. ') + 'این کار فقط پنل را سرپا نگه می‌دارد؛ ارسال خودِ پاسخ‌ها را Zernio انجام می‌دهد.'),
+    h('div', { className: 'row' },
+      act('افزودن کلید', async () => { const k = form.k.trim(); if (!k) throw new Error('کلید را وارد کنید.'); if (keys.some(v => v.k === k)) throw new Error('این کلید قبلاً اضافه شده.'); const x = { k, n: form.n.trim() }; base = form.base.trim(); await testKey(x); keys.push(x); saveKeys(); if (!key) key = k; render(); toast('کلید اضافه شد.', 2500); }),
+      act('اتصال', async () => { base = form.base.trim(); key = (keys.find(x => !(x.bad > Date.now())) || keys[0])?.k || ''; await connect(); go('list'); }),
+      act('خروج و پاک کردن کلیدها', () => { store.del('zkey'); store.del('zkeys'); keys = []; key = ''; push(); failBase = null; daily = null; feed = null; feedAt = 0; account = null; accounts = []; autos = []; dmFlows = []; usage = null; reset('comment'); $('account').hidden = true; $('alert').hidden = true; $('alert2').hidden = true; render(); }, 'bad'))),
+  h('div', { className: 'box' }, h('h2', {}, 'هشدار خرابی'),
+    field('حداقل تعداد ارسال ناموفق جدید برای هشدار', form, 'fn', { type: 'number' }),
+    hint('هر ۲ دقیقه، فقط وقتی پنل باز است، بررسی می‌شود.'),
+    h('div', { className: 'row' }, act('ذخیره', async () => { store.set('zfailn', String(Math.max(1, Number(form.fn) || 1))); toast('ذخیره شد.', 2000); }, 'soft'),
+      act('فعال کردن اعلان مرورگر', async () => { toast((await Notification.requestPermission()) === 'granted' ? 'اعلان فعال شد.' : 'اجازه داده نشد.', 3000); }, 'soft')),
+    events.slice(0, 10).map(e => hint(new Date(e.t).toLocaleString('fa-IR') + ' — ' + e.text)))];
+}
+const VIEWS = { list: ['📋', 'پاسخ‌ها', listView], comments: ['💬', 'کامنت‌ها', commentsView], build: ['🧩', 'ساخت', buildView], stats: ['📊', 'آمار', statsView], settings: ['⚙️', 'تنظیمات', settingsView] };
+function render() {
+  $('view').replaceChildren(...[VIEWS[tab][2]()].flat(3));
+  $('nav').replaceChildren(...Object.entries(VIEWS).map(([id, [icon, name]]) =>
+    h('button', { type: 'button', 'aria-current': String(id === tab), onclick: () => go(id) }, h('span', {}, icon), name)));
+}
+function go(t) {
+  tab = t; render(); scrollTo(0, 0);
+  $('view').classList.remove('view'); void $('view').offsetWidth; $('view').classList.add('view');
+}
+
+async function connect() {
+  if (!key) throw new Error('کلید API را وارد کنید.');
+  toast('در حال اتصال…', 0);
+  const d = await api('/v1/accounts?platform=instagram');
+  accounts = (d.accounts || []).filter(a => a.platform === 'instagram');
+  if (!accounts.length) throw new Error('پیجی پیدا نشد. اول پیج را در داشبورد Zernio وصل کنید.');
+  account = accounts[0];
+  store.set('zkey', key); store.set('zbase', base); push();
+  $('account').replaceChildren(...accounts.map(a => h('option', {}, a.username || a.displayName || aid(a))));
+  $('account').hidden = false;
+  await loadList(); toast('وصل شد.', 2000);
+  autoCheck(); watchFails().catch(() => {});
+}
+$('account').onchange = () => { account = accounts[$('account').selectedIndex]; feed = null; feedAt = 0; reset('comment'); go('list'); loadList().catch(e => toast(e.message)); };
+document.documentElement.dataset.theme = store.get('ztheme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; store.set('ztheme', t);
+};
+setInterval(() => { if (account && !document.hidden) autoCheck(); }, 600000);
+render();
+(async () => { await pull(); render(); if (key) connect().catch(e => { toast(e.message, 9000); go('settings'); }); })();
+</script>
+</body>
+</html>

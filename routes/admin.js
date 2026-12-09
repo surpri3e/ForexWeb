@@ -7,6 +7,7 @@ import { getRates, ratesStatus, getManualUsd, getRatesConfig, CATALOG, FIAT_LIST
 import { aiStatus, getAiConfig, setAiConfig, verifyKey, pingModel, keyKind, envNameFor } from '../lib/aicore.js';
 import { setEnv, renderConfigured } from '../lib/envsync.js';
 import * as GV from '../lib/gv.js';
+import * as DM from '../lib/dm.js';
 
 if (process.env.ADMIN_KEY && process.env.ADMIN_KEY.length < 24) console.warn('ADMIN_KEY is short; use 32+ random characters');
 const router = express.Router();
@@ -362,6 +363,8 @@ async function gvAdminView() {
   const [site, wn, tm, count] = await Promise.all([GV.getSite(), GV.getWinners(), GV.getTimer(), GV.countEntries().catch(() => 0)]);
   return { site, winners: { list: wn.list, pub: wn.pub }, timer: { startAt: tm.startAt || 0 }, count, def: GV.SITE_DEF };
 }
+// توکن کوتاه‌مدت برای باز کردن پنل دایرکت داخل ادمین سایت
+router.post('/dm/ticket', (req, res) => { const t = DM.sign(); if (!t) return res.status(503).json({ error: 'admin_disabled' }); res.set('Cache-Control', 'no-store'); res.json({ t }); });
 router.get('/gv', async (req, res) => {
   try { res.json(await gvAdminView()); } catch (e) { console.error('admin gv:', e && e.message); res.status(500).json({ error: 'server_error' }); }
 });

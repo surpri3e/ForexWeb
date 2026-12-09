@@ -16,6 +16,7 @@ import syncRoutes from './routes/sync.js';
 import newsRoutes, { startNewsRefresh } from './routes/news.js';
 import adsRoutes from './routes/ads.js';
 import gvRoutes from './routes/gv.js';
+import dmRoutes from './routes/dm.js';
 import ratesRoutes from './routes/rates.js';
 import forexRoutes from './routes/forex.js';
 import statementRoutes from './routes/statement.js';
@@ -136,6 +137,7 @@ app.use('/api/news', newsRoutes);
 app.use('/api/rates', ratesRoutes);
 app.use('/api/forex', forexRoutes);
 app.use('/api/gv', gvRoutes); // بخش قرعه‌کشی سایت
+app.use('/api/dm', dmRoutes); // تنظیمات پنل دایرکت (فقط مدیر، با توکن کوتاه‌مدت)
 app.use('/api', adsRoutes); // نوار تبلیغات و شمارندهٔ آنلاین
 app.use('/api/ai', express.json({ limit: '60kb' }), aiRoutes);
 app.use('/api/statement', express.json({ limit: '3mb' }), statementRoutes); // تحلیل استیتمنت از عکس
@@ -151,6 +153,20 @@ app.use('/icons', express.static(path.join(__dirname, 'icons'), { maxAge: '7d' }
 app.get('/healthz', (req, res) => res.json({ ok: true, db: dbState.active === 'p' ? 'main' : 'standby', standby: dbx.s ? (dbState.seeded ? 'ready' : 'syncing') : 'off' }));
 // صفحهٔ تستی روزشمار و رولت سه‌بعدی قرعه‌کشی (لینک‌دار نیست و ایندکس نمی‌شه)
 app.get('/gv3d.js', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.type('application/javascript').sendFile(path.join(__dirname, 'gv3d.js')); });
+// پنل دایرکت اینستاگرام (فقط مدیر): خود صفحه چیز محرمانه‌ای نداره؛ کلیدها فقط با توکن کوتاه‌مدت از سرور می‌آن.
+// این صفحه به‌خاطر اتصال به Zernio سیاست محتوای جدا داره و فقط همین‌جا به بیرون وصل می‌شه.
+const DM_CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "font-src 'self'", "img-src 'self' data: blob: https:", "media-src 'self' blob: https:", "connect-src 'self' https:", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org https://t.me"].join('; ');
+app.get('/dm', (req, res) => {
+  res.removeHeader('Content-Security-Policy-Report-Only');
+  res.set({ 'Content-Security-Policy': DM_CSP, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
+  res.sendFile(path.join(__dirname, 'dm-panel.html'));
+});
+app.get('/dm/f/:n', (req, res) => {
+  const f = { 'r.ttf': 'Vazirmatn-Regular.ttf', 'b.ttf': 'Vazirmatn-Bold.ttf' }[req.params.n];
+  if (!f) return res.sendStatus(404);
+  res.set('Cache-Control', 'public, max-age=604800');
+  res.type('font/ttf').sendFile(path.join(__dirname, 'assets', 'fonts', f));
+});
 app.get('/draw-test', (req, res) => { res.set('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'draw3d.html')); });
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/index.html', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
