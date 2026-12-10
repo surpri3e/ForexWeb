@@ -3670,7 +3670,29 @@ function toast(t){var d=document.createElement('div');d.className='v3-toast';d.t
 var IC={back:'<path d="M9 6l6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',chev:'<path d="M15 6l-6 6 6 6"/>'};
 function ic(n,s){s=s||20;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
 var TABS=[['ov','نمای کلی'],['us','کاربران'],['tk','تیکت‌ها'],['ms','پیام‌ها'],['nw','اخبار'],['bt','ربات'],['gv','قرعه‌کشی'],['dm','دایرکت']];
-var root=null,tab='ov',cache={};var DMU='';
+var root=null,tab='ov',cache={};
+/* پنل دایرکت: داخل خود ادمین سایت (ریشهٔ جدا برای استایل، ولی همون اسکرول و رنگ‌های سایت)؛ یک بار ساخته می‌شه و دوباره سر جاش گذاشته می‌شه */
+var DMH=null,DMP=null;
+function dmKey(){try{return localStorage.getItem('sfx_admin')||''}catch(e){return ''}}
+function dmTheme(){if(!DMH)return;var cs=getComputedStyle(root||document.body),g=function(n,d){var v=cs.getPropertyValue(n).trim();return v||d};
+  var bg=g('--bg0','#f4f6fb'),m=/^#?([0-9a-f]{6})$/i.exec(bg.replace('#','')),dark=false;
+  if(m){var n=parseInt(m[1],16);dark=((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)<110}
+  var P=dark?{'--coral':'#ff7b70','--amber':'#f0b23c','--violet':'#a495ff','--blue':'#4b9ce8','--dot':'#243a43'}:{'--coral':'#d9483c','--amber':'#b87d00','--violet':'#6d5bd0','--blue':'#2273c4','--dot':'#c6d8da'};
+  P['--bg']=bg;P['--card']=g('--card',dark?'#17262c':'#fff');P['--ink']=g('--text',dark?'#e8f2f3':'#14262d');P['--mute']=g('--muted',dark?'#92a9b0':'#5c727a');P['--line']=g('--line',dark?'#2a3e46':'#d8e4e5');P['--teal']=g('--ac','#0c8a82');P['--onteal']=g('--onac','#fff');
+  for(var k in P)DMH.style.setProperty(k,P[k])}
+function dmMount(b){
+  b.innerHTML='<p class="a5-mu">در حال بارگذاری…</p>';
+  var put=function(){b.innerHTML='';b.appendChild(DMH);dmTheme()};
+  if(DMH){put();return Promise.resolve()}
+  if(!DMP)DMP=new Promise(function(ok,no){var sc=document.createElement('script');sc.src='/dm-embed.js';sc.onload=ok;sc.onerror=function(){DMP=null;no(new Error('load'))};document.head.appendChild(sc)});
+  return DMP.then(function(){
+    DMH=document.createElement('div');DMH.setAttribute('dir','rtl');DMH.style.cssText='display:block;margin:0 0 24px';
+    var sr=DMH.attachShadow({mode:'open'});try{sr.adoptedStyleSheets=[]}catch(e){}
+    sr.innerHTML='<style>'+window.DMEmbed.css+'</style>'+window.DMEmbed.html;
+    put();
+    try{new MutationObserver(dmTheme).observe(document.documentElement,{attributes:true});new MutationObserver(dmTheme).observe(document.body,{attributes:true})}catch(e){}
+    window.DMEmbed({root:sr,adminKey:dmKey,top:function(){var s=$('#a5b',root);if(s)s.scrollTop=0}});
+  }).catch(function(){b.innerHTML='<p class="a5-mu in">پنل بارگذاری نشد؛ دوباره امتحان کن.</p>'})}
 function open(){
   if(root){root.remove();root=null}
   document.body.classList.add('admin','sfx-adm-on');
@@ -3722,8 +3744,7 @@ var VIEW={
   nw:function(b){return api('/news/status').then(function(s){
     b.innerHTML='<div class="a5-card pad"><div class="a5-kv"><span>رویدادها</span><b dir="ltr">'+s.count+'</b></div><div class="a5-kv"><span>آخرین به‌روزرسانی</span><b>'+ago(s.updatedAt)+'</b></div><div class="a5-kv"><span>منبع</span><b dir="ltr">'+esc(s.source||'—')+'</b></div><div class="a5-kv"><span>وضعیت</span><b class="'+(s.stale?'am':'gn')+'">'+(s.stale?'قدیمی':'تازه')+'</b></div>'+(s.lastError?'<div class="a5-kv"><span>آخرین خطا</span><b dir="ltr" class="rd">'+esc(String(s.lastError).slice(0,80))+'</b></div>':'')+'<button class="a5-btn" data-a5="newsr">بازخوانی اخبار</button></div>'+
     '<h4 class="a5-h">ایمپورت دستی</h4><div class="a5-card pad"><p class="a5-mu" style="margin:0 0 8px">اگه منبع خودکار قطع بود، فید JSON رو اینجا بچسبون.</p><textarea class="v3-in" id="a5fd" rows="5" dir="ltr" style="height:auto"></textarea><button class="a5-btn g" data-a5="newsi">ایمپورت</button></div>'})},
-  dm:function(b){return api('/dm/ticket',{method:'POST',body:{}}).then(function(r){DMU='/dm?t='+encodeURIComponent(r.t);
-    b.innerHTML='<div class="a5-acts" style="margin-bottom:8px"><button data-a5="dmfull">باز کردن تمام‌صفحه</button></div><iframe src="'+DMU+'" title="پنل دایرکت" referrerpolicy="no-referrer" allow="clipboard-write" style="display:block;width:100%;height:calc(100dvh - 190px);min-height:420px;border:1px solid var(--line);border-radius:16px;background:var(--card)"></iframe>'})},
+  dm:function(b){return dmMount(b)},
   gv:function(b){return api('/gv').then(function(r){GVA=r;b.innerHTML=gvHtml(r)})}
 };
 /* ---- قرعه‌کشی سایت ---- */
@@ -3857,7 +3878,6 @@ function onClick(e){var t;
   if(t=e.target.closest('[data-a5tk]')){ticket(t.getAttribute('data-a5tk'));return}
   t=e.target.closest('[data-a5]');if(!t)return;var k=t.getAttribute('data-a5'),id=t.getAttribute('data-id');
   var done=function(msg,fn){return function(){toast(msg);fn&&fn()}},fail=function(){toast('انجام نشد')};
-  if(k==='dmfull'){if(DMU)window.open(DMU,'_blank');return}
   if(k.indexOf('gv')===0&&gvClick(k,t,id))return;
   if(k==='close')close();
   else if(k==='out'){try{localStorage.removeItem('sfx_admin')}catch(x){}close();document.body.classList.remove('admin');toast('از حالت مدیریت خارج شدی')}

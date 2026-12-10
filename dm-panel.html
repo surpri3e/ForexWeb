@@ -122,7 +122,10 @@ nav button[aria-current=true] span{transform:translateY(-3px) scale(1.2)}
 
 <script>
 'use strict';
-const $ = id => document.getElementById(id);
+/* وقتی داخل ادمین سایت نشسته (نه صفحهٔ جدا)، سایت یک شیء __EMB می‌ده: ریشهٔ نمایش، کلید ادمین و تابع بالا رفتن. اتصال به Zernio هم از طریق سرور خودمونه */
+const EMB = typeof __EMB !== 'undefined' ? __EMB : null;
+const alive = () => !EMB || EMB.root.host.isConnected;
+const $ = id => (EMB ? EMB.root : document).getElementById(id);
 const fa = n => Number(n || 0).toLocaleString('fa-IR');
 const store = {
   get(k){ try { return localStorage.getItem(k) } catch { return null } },
@@ -164,16 +167,34 @@ let events = []; try { events = JSON.parse(store.get('zlog')) || []; } catch {}
 let daily = null, failBase = null;
 /* همگام‌سازی کلیدها با سرور؛ فقط وقتی پنل از ادمین سایت یا لوموس (با توکن کوتاه‌مدت) باز شده. کلیدها رمزشده روی سرور می‌مونن تا روی همهٔ دستگاه‌ها یک بار وارد بشن */
 let TOK = '';
-try { TOK = new URL(location.href).searchParams.get('t') || sessionStorage.getItem('dmt') || ''; if (TOK) { sessionStorage.setItem('dmt', TOK); history.replaceState(null, '', location.pathname); } } catch {}
+try { if (!EMB) TOK = new URL(location.href).searchParams.get('t') || sessionStorage.getItem('dmt') || ''; if (TOK) { sessionStorage.setItem('dmt', TOK); history.replaceState(null, '', location.pathname); } } catch {}
 let pushT;
-const srv = (method, body) => fetch('/api/dm/cfg', { method, headers: { 'X-Dm-Token': TOK, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
+const srv = (method, body) => fetch('/api/dm/cfg', { method, headers: { ...(EMB ? { 'X-Admin-Key': EMB.adminKey() } : { 'X-Dm-Token': TOK }), ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
+/* همهٔ تماس‌های Zernio از اینجا رد می‌شن: صفحهٔ جدا مستقیم، ادمین سایت از راه سرور (چون سیاست امنیتی سایت اتصال مستقیم رو نمی‌ده) */
+async function zf(url, init = {}) {
+  if (!EMB) return fetch(url, init);
+  let r;
+  try { r = await fetch('/api/dm/z', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': EMB.adminKey() }, body: JSON.stringify({ url, method: init.method || 'GET', auth: (init.headers || {}).Authorization || '', body: init.body || null }) }); }
+  catch { throw new TypeError('net'); }
+  if (!r.ok) throw new TypeError('proxy ' + r.status);
+  const e = await r.json();
+  return new Response([204, 205, 304].includes(e.s) ? null : e.b, { status: e.s, headers: { 'Content-Type': e.c || 'application/json' } });
+}
+async function putFile(url, contentType, file) {
+  if (!EMB) return fetch(url, { method: 'PUT', headers: { 'Content-Type': contentType }, body: file }).catch(() => null);
+  try {
+    const r = await fetch('/api/dm/up?u=' + encodeURIComponent(url) + '&ct=' + encodeURIComponent(contentType), { method: 'POST', headers: { 'X-Admin-Key': EMB.adminKey(), 'Content-Type': 'application/octet-stream' }, body: file });
+    const e = await r.json();
+    return { ok: r.ok && e.s >= 200 && e.s < 300 };
+  } catch { return null; }
+}
 function push() {
-  if (!TOK) return;
+  if (!TOK && !EMB) return;
   clearTimeout(pushT);
   pushT = setTimeout(() => { srv('PUT', { keys, key, base }).catch(() => {}); }, 600);
 }
 async function pull() {
-  if (!TOK) return;
+  if (!TOK && !EMB) return;
   try {
     const r = await srv('GET');
     if (r.status === 401) { TOK = ''; try { sessionStorage.removeItem('dmt'); } catch {} toast('نشست همگام‌سازی تمام شد؛ پنل رو دوباره از ادمین سایت یا لوموس باز کن.', 8000); return; }
@@ -207,7 +228,7 @@ function failover(status, why) {
   return true;
 }
 async function testKey(x) {
-  const r = await fetch(base.replace(/\/+$/, '') + '/v1/accounts?platform=instagram', { headers: { Authorization: 'Bearer ' + x.k } });
+  const r = await zf(base.replace(/\/+$/, '') + '/v1/accounts?platform=instagram', { headers: { Authorization: 'Bearer ' + x.k } });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) { x.bad = Date.now() + 864e5; x.why = String(r.status); saveKeys(); throw new Error('این کلید خطا داد: ' + r.status); }
   x.ids = (d.accounts || []).map(aid); x.bad = 0; x.why = ''; saveKeys();
@@ -219,7 +240,7 @@ async function api(path, method = 'GET', body) {
   if (best && best.k !== key && keys.length > 1) { key = best.k; store.set('zkey', key); notify('✅ برگشت به کلید «' + kname(best) + '».'); }
   let res;
   try {
-    res = await fetch(base.replace(/\/+$/, '') + path, {
+    res = await zf(base.replace(/\/+$/, '') + path, {
       method,
       headers: { Authorization: 'Bearer ' + key, ...(body && { 'Content-Type': 'application/json' }) },
       body: body && JSON.stringify(body)
@@ -581,7 +602,7 @@ async function upload(m) {
   if (file.size > rule.max * 1048576) throw new Error('حجم فایل بیشتر از ' + fa(rule.max) + ' مگابایت است.');
   toast('در حال آپلود…', 0);
   const slot = await api('/v1/media/presign', 'POST', { filename: file.name, contentType, size: file.size });
-  const res = await fetch(slot.uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: file }).catch(() => null);
+  const res = await putFile(slot.uploadUrl, contentType, file);
   if (!res?.ok) throw new Error('آپلود ناموفق بود. به جای آن لینک فایل را بدهید.');
   m.url = slot.publicUrl; m.file = null;
 }
@@ -686,7 +707,7 @@ async function save() {
 function party() {
   for (let i = 0; i < 36; i++) {
     const c = h('div', { className: 'confetti', style: `left:${Math.random() * 97}%;background:var(--${['teal', 'coral', 'amber', 'violet'][i % 4]});animation-delay:${Math.random() * .4}s` });
-    document.body.append(c); setTimeout(() => c.remove(), 2200);
+    (EMB ? EMB.root : document.body).append(c); setTimeout(() => c.remove(), 2200);
   }
 }
 
@@ -800,7 +821,7 @@ async function watchFails() {
   }
   failBase = cur;
 }
-setInterval(() => { if (account && !document.hidden) watchFails().catch(() => {}); }, 120000);
+setInterval(() => { if (account && !document.hidden && alive()) watchFails().catch(() => {}); }, 120000);
 async function loadDaily() {
   const days = [...Array(14)].map((_, i) => { const t = new Date(Date.now() - (13 - i) * 864e5); return { d: t.toLocaleDateString('fa-IR', { month: 'numeric', day: 'numeric' }), k: t.toDateString(), ok: 0, bad: 0 }; });
   for (const x of autos.slice(0, 25)) for (const g of (await api(`/v1/comment-automations/${aid(x)}/logs?limit=100`)).logs || []) { const e = days.find(v => v.k === new Date(g.createdAt).toDateString()); if (e) e[isFail(g) ? 'bad' : 'ok']++; }
@@ -843,7 +864,7 @@ async function loadFeed() {
   } catch (e) { feedErr = e.message; }
   if (tab === 'comments') render();
 }
-setInterval(() => { if (tab === 'comments' && account && !document.hidden) loadFeed(); }, 120000);
+setInterval(() => { if (tab === 'comments' && account && !document.hidden && alive()) loadFeed(); }, 120000);
 function commentsView() {
   if (account && Date.now() - feedAt > 120000) loadFeed();
   return [h('div', { className: 'row' }, h('b', { style: 'flex:1' }, 'آخرین کامنت‌های پیج'), act('⟳ تازه‌سازی', loadFeed, 'soft')),
@@ -999,10 +1020,10 @@ function settingsView() {
       act('حذف', async () => { keys.splice(i, 1); saveKeys(); if (x.k === key) { key = keys[0]?.k || ''; store.set('zkey', key); } render(); }, 'bad'))),
     !keys.length && hint('هنوز کلیدی اضافه نشده.'),
     field('برچسب کلید (اختیاری)', form, 'n'), field('کلید API از Zernio', form, 'k', { ltr: true, type: 'password' }), field('آدرس API', form, 'base', { ltr: true }),
-    hint('اگر کلید فعال خطای ۴۰۱، ۴۰۲، ۴۰۳ یا ۴۲۹ بدهد، پنل خودکار به کلید بعدی می‌رود و پیام می‌دهد. ' + (TOK ? 'کلیدها رمزشده روی سرور خودت ذخیره می‌شوند و در ادمین سایت و لوموس یکسان‌اند. ' : 'کلیدها فقط در همین مرورگر ذخیره می‌شوند. ') + 'این کار فقط پنل را سرپا نگه می‌دارد؛ ارسال خودِ پاسخ‌ها را Zernio انجام می‌دهد.'),
+    hint('اگر کلید فعال خطای ۴۰۱، ۴۰۲، ۴۰۳ یا ۴۲۹ بدهد، پنل خودکار به کلید بعدی می‌رود و پیام می‌دهد. ' + ((TOK || EMB) ? 'کلیدها رمزشده روی سرور خودت ذخیره می‌شوند و در ادمین سایت و لوموس یکسان‌اند. ' : 'کلیدها فقط در همین مرورگر ذخیره می‌شوند. ') + 'این کار فقط پنل را سرپا نگه می‌دارد؛ ارسال خودِ پاسخ‌ها را Zernio انجام می‌دهد.'),
     h('div', { className: 'row' },
       act('افزودن کلید', async () => { const k = form.k.trim(); if (!k) throw new Error('کلید را وارد کنید.'); if (keys.some(v => v.k === k)) throw new Error('این کلید قبلاً اضافه شده.'); const x = { k, n: form.n.trim() }; base = form.base.trim(); await testKey(x); keys.push(x); saveKeys(); if (!key) key = k; render(); toast('کلید اضافه شد.', 2500); }),
-      act('اتصال', async () => { base = form.base.trim(); key = (keys.find(x => !(x.bad > Date.now())) || keys[0])?.k || ''; await connect(); go('list'); }),
+      act('اتصال', async () => { base = form.base.trim(); const nk = form.k.trim(); if (nk && !keys.some(v => v.k === nk)) { const x = { k: nk, n: form.n.trim() }; await testKey(x); keys.push(x); saveKeys(); } key = nk && keys.some(v => v.k === nk && !(v.bad > Date.now())) ? nk : (keys.find(x => !(x.bad > Date.now())) || keys[0])?.k || ''; await connect(); go('list'); }),
       act('خروج و پاک کردن کلیدها', () => { store.del('zkey'); store.del('zkeys'); keys = []; key = ''; push(); failBase = null; daily = null; feed = null; feedAt = 0; account = null; accounts = []; autos = []; dmFlows = []; usage = null; reset('comment'); $('account').hidden = true; $('alert').hidden = true; $('alert2').hidden = true; render(); }, 'bad'))),
   h('div', { className: 'box' }, h('h2', {}, 'هشدار خرابی'),
     field('حداقل تعداد ارسال ناموفق جدید برای هشدار', form, 'fn', { type: 'number' }),
@@ -1018,7 +1039,7 @@ function render() {
     h('button', { type: 'button', 'aria-current': String(id === tab), onclick: () => go(id) }, h('span', {}, icon), name)));
 }
 function go(t) {
-  tab = t; render(); scrollTo(0, 0);
+  tab = t; render(); if (EMB) EMB.top && EMB.top(); else scrollTo(0, 0);
   $('view').classList.remove('view'); void $('view').offsetWidth; $('view').classList.add('view');
 }
 
@@ -1036,12 +1057,13 @@ async function connect() {
   autoCheck(); watchFails().catch(() => {});
 }
 $('account').onchange = () => { account = accounts[$('account').selectedIndex]; feed = null; feedAt = 0; reset('comment'); go('list'); loadList().catch(e => toast(e.message)); };
-document.documentElement.dataset.theme = store.get('ztheme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+if (!EMB) document.documentElement.dataset.theme = store.get('ztheme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+if (EMB) $('theme').hidden = true;
 $('theme').onclick = () => {
   const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = t; store.set('ztheme', t);
 };
-setInterval(() => { if (account && !document.hidden) autoCheck(); }, 600000);
+setInterval(() => { if (account && !document.hidden && alive()) autoCheck(); }, 600000);
 render();
 (async () => { await pull(); render(); if (key) connect().catch(e => { toast(e.message, 9000); go('settings'); }); })();
 </script>

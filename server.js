@@ -17,6 +17,7 @@ import newsRoutes, { startNewsRefresh } from './routes/news.js';
 import adsRoutes from './routes/ads.js';
 import gvRoutes from './routes/gv.js';
 import dmRoutes from './routes/dm.js';
+import { build as dmBuild } from './lib/dmembed.js';
 import ratesRoutes from './routes/rates.js';
 import forexRoutes from './routes/forex.js';
 import statementRoutes from './routes/statement.js';
@@ -160,6 +161,10 @@ app.get('/dm', (req, res) => {
   res.removeHeader('Content-Security-Policy-Report-Only');
   res.set({ 'Content-Security-Policy': DM_CSP, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
   res.sendFile(path.join(__dirname, 'dm-panel.html'));
+});
+app.get('/dm-embed.js', (req, res) => { // نسخهٔ داخل سایت (ادمین)؛ خودش چیز محرمانه‌ای نداره
+  try { const c = dmBuild(path.join(__dirname, 'dm-panel.html')); res.set({ 'Cache-Control': 'no-cache', ETag: c.etag }); if (req.get('If-None-Match') === c.etag) return res.sendStatus(304); res.type('application/javascript').send(c.js); }
+  catch (e) { console.error('dm-embed:', e && e.message); res.sendStatus(500); }
 });
 app.get('/dm/f/:n', (req, res) => {
   const f = { 'r.ttf': 'Vazirmatn-Regular.ttf', 'b.ttf': 'Vazirmatn-Bold.ttf' }[req.params.n];
