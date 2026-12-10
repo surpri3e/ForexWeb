@@ -963,6 +963,40 @@ function node(i, color, icon, title, text, onclick, off) {
   return h('button', { type: 'button', className: 'node' + (off ? ' off' : ''), style: `--c:var(--${color});--i:${i}`, onclick },
     h('span', { className: 'ico' }, icon), h('span', {}, h('b', {}, title), h('small', {}, text)));
 }
+
+/* ---------- قالب‌های آماده ---------- */
+const stp = (kind, text, label = '') => ({ uid: uid(), kind, text, label, btn: '', url: '' });
+const TPLS = [
+  { title: 'ارسال لینک زیر کامنت', desc: 'کسی «لینک» کامنت کرد، لینک را دایرکت می‌گیرد و زیر کامنتش هم جواب داده می‌شود.', type: 'comment', kw: ['لینک', 'link'], link: true,
+    make: (s, kw, url) => Object.assign(s, { name: 'ارسال لینک', keywords: kw.join('، '), replies: 'ارسال شد، دایرکتت را چک کن 🙌\nبرات فرستادم 📩', dm: 'سلام! این لینکی است که خواستی 👇', links: [{ title: 'باز کردن لینک', url }] }) },
+  { title: 'جایزه برای فالوورها', desc: 'پیام اصلی فقط بعد از فالو کردن پیج فرستاده می‌شود.', type: 'comment', kw: ['می‌خوام', 'میخوام'], link: true,
+    make: (s, kw, url) => { Object.assign(s, { name: 'شرط فالو', keywords: kw.join('، '), replies: 'دایرکتت را چک کن 📩', dm: 'ممنون که فالو کردی! این هم همانی که خواستی 👇', links: [{ title: 'دریافت', url }] }); s.gate.on = true; return s; } },
+  { title: 'پاسخ قیمت در دایرکت', desc: 'کسی در دایرکت «قیمت» نوشت، متن قیمت و جزئیات خودکار جواب داده می‌شود (متن را بعداً ویرایش کن).', type: 'dm', kw: ['قیمت', 'price'], link: false,
+    make: (s, kw) => Object.assign(s, { name: 'پاسخ قیمت', keywords: kw.join('، '), dm: 'سلام! قیمت و جزئیات را اینجا می‌نویسم: (متن را ویرایش کن)' }) },
+  { title: 'جمع‌آوری شماره و ایمیل', desc: 'کسی «ثبت‌نام» نوشت، شماره و ایمیلش پرسیده می‌شود و جواب‌ها ذخیره می‌شود.', type: 'dm', kw: ['ثبت‌نام', 'ثبت نام'], link: false,
+    make: (s, kw) => Object.assign(s, { name: 'ثبت‌نام', keywords: kw.join('، '), dm: 'سلام! برای ثبت‌نام دو سؤال کوتاه دارم 🌱', steps: [stp('ask', 'شماره تماست چند است؟', 'شماره'), stp('ask', 'ایمیلت را بنویس:', 'ایمیل'), stp('msg', 'ثبت شد، ممنون! به‌زودی باهات تماس می‌گیریم ✅')] }) },
+  { title: 'ریپلای استوری با لینک', desc: 'کسی به استوری ریپلای کرد، لینک را برایش می‌فرستد.', type: 'story_reply', kw: ['لینک', 'قیمت'], link: true,
+    make: (s, kw, url) => Object.assign(s, { name: 'ریپلای استوری', keywords: kw.join('، '), dm: 'ممنون از پیامت! این هم لینک 👇', links: [{ title: 'باز کردن', url }] }) },
+  { title: 'تشکر از منشن استوری', desc: 'کسی در استوری منشنت کرد، تشکر خودکار می‌فرستد.', type: 'story_mention', kw: [], link: false,
+    make: s => Object.assign(s, { name: 'تشکر از منشن', dm: 'ممنون که منو توی استوریت منشن کردی ❤️' }) }
+];
+function askTpl(t) {
+  const f = { kw: t.kw.join('، '), url: '' };
+  sheet(t.title, [
+    hint(t.desc),
+    t.type !== 'story_mention' && field('کلمات کلیدی (با ویرگول جدا کن)', f, 'kw'),
+    t.link && field('لینک (با https)', f, 'url', { ltr: true }),
+    h('div', { className: 'row' }, act('ساخت از قالب', async () => {
+      if (t.link && !/^https?:\/\/\S+$/.test(f.url.trim())) throw new Error('لینک کامل با https بنویس.');
+      const kw = words(f.kw);
+      if (t.type !== 'story_mention' && !kw.length) throw new Error('حداقل یک کلمه بنویس.');
+      S = t.make(blank(t.type), kw, f.url.trim()); original = null; originalGraph = '';
+      closeSheet(); toast('قالب پر شد؛ مرورش کن و «انتشار» را بزن.', 5000);
+    }))
+  ], render);
+}
+const pickTpl = () => sheet('قالب‌های آماده', TPLS.map(t => h('div', { className: 'box' }, h('b', {}, t.title), hint(t.desc), h('div', { className: 'row' }, act('استفاده', () => askTpl(t))))));
+
 function buildView() {
   const [icon, , when] = KINDS[S.type], dm = S.type === 'dm';
   const triggerText = () => (S.type === 'story_mention' ? 'هر منشن' : words(S.keywords).join('، ') || 'کلمه کلیدی اضافه کنید') + (S.type === 'comment' ? ' (' + postsText() + ')' : '');
@@ -982,6 +1016,7 @@ function buildView() {
       S = Object.assign(blank(type), { name: S.name, keywords: S.keywords, dm: S.dm, links: S.links, steps: S.steps, matchMode: type === 'dm' && S.matchMode === 'word' ? 'contains' : S.matchMode });
       render();
     }),
+    !S.id && h('div', { className: 'row', style: 'margin:0 0 4px' }, act('📑 قالب‌های آماده', pickTpl, 'soft')),
     field('عنوان پاسخ', S, 'name'),
     S.type !== 'story_mention' && tags('کلمات کلیدی', 'keywords', () => { start.querySelector('small').textContent = triggerText(); }),
     h('div', { id: 'canvas' }, n.map((el, i) => i ? [h('div', { className: 'wire' }), el] : el), h('div', { className: 'wire' }),
