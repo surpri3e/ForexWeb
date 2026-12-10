@@ -233,7 +233,7 @@ async function testKey(x) {
   if (!r.ok) { x.bad = Date.now() + 864e5; x.why = String(r.status); saveKeys(); throw new Error('این کلید خطا داد: ' + r.status); }
   x.ids = (d.accounts || []).map(aid); x.bad = 0; x.why = ''; saveKeys();
 }
-let accounts = [], account = null, autos = [], dmFlows = [], tab = 'list', usage = null, search = '', filter = 'all';
+let accounts = [], account = null, autos = [], dmFlows = [], otherFlows = [], tab = 'list', usage = null, search = '', filter = 'all';
 
 async function api(path, method = 'GET', body) {
   const best = keys.find(x => !(x.bad > Date.now()));
@@ -277,7 +277,21 @@ const blank = (type = 'comment') => ({
   steps: [], nextLabel: 'ادامه', wfId: null, flowKey: '__panel_' + uid() + uid(), kept: []
 });
 let S = blank(), original = null, originalGraph = '';
-const reset = (type = S.type) => { S = blank(type); original = null; originalGraph = ''; };
+const reset = (type = S.type) => { S = blank(type); original = null; originalGraph = ''; store.del('zdraft'); };
+/* پیش‌نویس روی همین دستگاه نگه داشته می‌شود تا با برگشت یا بستن پنل نپرد */
+let draftT;
+let restored = false;
+function persistDraft() {
+  clearTimeout(draftT);
+  draftT = setTimeout(() => { try { if (S.name || S.dm || (S.keywords && S.keywords.length)) store.set('zdraft', JSON.stringify({ S: { ...S, media: { ...S.media, file: null } }, original, originalGraph })); } catch {} }, 400);
+}
+function restoreDraft() {
+  try {
+    const d = JSON.parse(store.get('zdraft') || 'null');
+    if (d && d.S && d.S.gate && d.S.media && (d.S.name || d.S.dm || (d.S.keywords && d.S.keywords.length))) { S = d.S; original = d.original || null; originalGraph = d.originalGraph || ''; return true; }
+  } catch {}
+  return false;
+}
 const lines = s => s.split('\n').map(v => v.trim()).filter(Boolean);
 const words = s => s.split(/[,،\n]/).map(v => v.trim()).filter(Boolean);
 const clone = s => ({ ...s, gate: { ...s.gate }, media: { ...s.media }, posts: s.posts.map(p => ({ ...p })), variants: s.variants.map(v => ({ ...v })), links: s.links.map(l => ({ ...l })), steps: s.steps.map(l => ({ ...l })), kept: [...s.kept] });
@@ -411,8 +425,8 @@ function field(label, obj, prop, o = {}) {
   if (o.max) el.maxLength = o.max;
   if (o.ltr) el.className = 'ltr';
   el.value = obj[prop] ?? '';
-  el.oninput = () => { obj[prop] = el.value; };
-  if (o.change) el.onchange = () => { obj[prop] = el.value; o.change(); };
+  el.oninput = () => { obj[prop] = el.value; persistDraft(); };
+  if (o.change) el.onchange = () => { obj[prop] = el.value; persistDraft(); o.change(); };
   return h('label', {}, label, el);
 }
 function check(label, obj, prop, change) {
@@ -713,15 +727,18 @@ function party() {
 
 /* ---------- عملیات فهرست ---------- */
 async function loadList() {
-  const { accountId, profileId } = ids();
+  const { profileId } = ids();
   const q = 'profileId=' + encodeURIComponent(profileId);
-  const mine = x => !x.accountId || (x.accountId._id || x.accountId) === accountId;
+  const accSet = new Set([account._id, account.id].filter(Boolean).map(String));
+  const mine = x => { const a = x.accountId && (x.accountId._id || x.accountId.id || x.accountId); return !a || accSet.has(String(a)); };
   const d = await api('/v1/comment-automations?' + q);
   autos = (d.automations || []).filter(mine);
   try {
-    const w = await api('/v1/workflows?limit=100&' + q);
-    dmFlows = (w.workflows || []).filter(f => mine(f) && (f.name || '').startsWith('دایرکت: '));
-  } catch { dmFlows = []; toast('فهرست پاسخ‌های دایرکت بارگذاری نشد.'); }
+    const w = (await api('/v1/workflows?limit=100&' + q)).workflows || [];
+    dmFlows = w.filter(f => mine(f) && (f.name || '').startsWith('دایرکت: '));
+    /* فلوهایی که خارج از پنل ساخته شده‌اند هم دیده می‌شوند (فقط روشن/خاموش و حذف) */
+    otherFlows = w.filter(f => mine(f) && !(f.name || '').startsWith('دایرکت: ') && !(f.name || '').startsWith('پنل: '));
+  } catch { dmFlows = []; otherFlows = []; toast('فهرست پاسخ‌های دایرکت بارگذاری نشد.'); }
   if (tab !== 'build') render();
 }
 async function openAuto(x, copy) {
@@ -942,6 +959,23 @@ function dmCard(f) {
         await api('/v1/workflows/' + f.id, 'DELETE'); await loadList(); toast('حذف شد.');
       }, 'bad')));
 }
+function extCard(f) {
+  const on = f.status === 'active';
+  const sw = h('button', { className: 'switch', type: 'button', role: 'switch', 'aria-checked': String(on), 'aria-label': 'فعال بودن ' + f.name });
+  sw.onclick = async () => {
+    sw.disabled = true;
+    try { await api(`/v1/workflows/${f.id}/${on ? 'pause' : 'activate'}`, 'POST'); f.status = on ? 'paused' : 'active'; render(); }
+    catch (e) { toast(e.message); sw.disabled = false; }
+  };
+  return h('div', { className: 'box auto' + (on ? '' : ' off') },
+    h('div', { className: 'row', style: 'margin:0' }, h('h3', {}, f.name), sw),
+    h('div', { className: 'row' }, h('span', { className: 'chip' }, 'خارج از پنل'), h('span', { className: 'hint', style: 'margin:0' }, `اجرا: ${fa(f.totalStarted)}`)),
+    h('div', { className: 'row' }, act('جواب‌ها', () => showAnswers(f.id, f.name), 'soft'),
+      act('حذف', async () => {
+        if (!confirm(`«${f.name}» حذف شود؟`)) return;
+        await api('/v1/workflows/' + f.id, 'DELETE'); await loadList(); toast('حذف شد.');
+      }, 'bad')));
+}
 const pills = (items, current, set) => h('div', { className: 'pills' }, items.map(([id, text]) =>
   h('button', { type: 'button', className: 'soft', 'aria-pressed': String(id === current), onclick: () => set(id) }, text)));
 function listView() {
@@ -949,8 +983,9 @@ function listView() {
   const holder = h('div', {});
   const fill = () => {
     const all = [...autos.map(x => ({ kind: x.trigger || 'comment', text: x.name + ' ' + (x.keywords || []).join(' '), draw: () => card(x) })),
-      ...dmFlows.map(f => ({ kind: 'dm', text: f.name, draw: () => dmCard(f) }))];
-    const found = all.filter(x => (filter === 'all' || x.kind === filter) && norm(x.text).includes(norm(search)));
+      ...dmFlows.map(f => ({ kind: 'dm', text: f.name, draw: () => dmCard(f) })),
+      ...otherFlows.map(f => ({ kind: 'ext', text: f.name, draw: () => extCard(f) }))];
+    const found = all.filter(x => (filter === 'all' || x.kind === filter || (filter === 'dm' && x.kind === 'ext')) && norm(x.text).includes(norm(search)));
     holder.replaceChildren(...(found.length ? found.map(x => x.draw()) : [h('div', { className: 'box' }, all.length ? 'چیزی پیدا نشد.' : 'هنوز پاسخی ندارید. از تب «ساخت» اولین فلو را بچینید.')]));
   };
   const q = h('input', { type: 'search', placeholder: 'جستجوی پاسخ‌ها…', value: search });
@@ -1070,6 +1105,7 @@ function settingsView() {
 }
 const VIEWS = { list: ['📋', 'پاسخ‌ها', listView], comments: ['💬', 'کامنت‌ها', commentsView], build: ['🧩', 'ساخت', buildView], stats: ['📊', 'آمار', statsView], settings: ['⚙️', 'تنظیمات', settingsView] };
 function render() {
+  persistDraft();
   $('view').replaceChildren(...[VIEWS[tab][2]()].flat(3));
   $('nav').replaceChildren(...Object.entries(VIEWS).map(([id, [icon, name]]) =>
     h('button', { type: 'button', 'aria-current': String(id === tab), onclick: () => go(id) }, h('span', {}, icon), name)));
@@ -1089,7 +1125,7 @@ async function connect() {
   store.set('zkey', key); store.set('zbase', base); push();
   $('account').replaceChildren(...accounts.map(a => h('option', {}, a.username || a.displayName || aid(a))));
   $('account').hidden = false;
-  await loadList(); toast('وصل شد.', 2000);
+  await loadList(); if (!restored) toast('وصل شد.', 2000);
   autoCheck(); watchFails().catch(() => {});
 }
 $('account').onchange = () => { account = accounts[$('account').selectedIndex]; feed = null; feedAt = 0; reset('comment'); go('list'); loadList().catch(e => toast(e.message)); };
@@ -1101,7 +1137,7 @@ $('theme').onclick = () => {
 };
 setInterval(() => { if (account && !document.hidden && alive()) autoCheck(); }, 1800000);
 render();
-(async () => { await pull(); render(); if (key) connect().catch(e => { toast(e.message, 9000); go('settings'); }); })();
+(async () => { await pull(); if (restoreDraft()) { restored = true; tab = 'build'; toast('پیش‌نویس قبلی برگردانده شد؛ ادامه بده.', 6000); } render(); if (key) connect().catch(e => { toast(e.message, 9000); go('settings'); }); })();
 </script>
 </body>
 </html>
