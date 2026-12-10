@@ -895,7 +895,7 @@ async function checkUsage() {
       for (const f of w.workflows || []) used += (await runs(f.id)).filter(r => Date.parse(r.startedAt || r.createdAt) >= start).length;
     } catch { partial = true; }
   }
-  usage = { used, partial };
+  usage = { used, partial }; usageAt = Date.now();
   const box = $('alert'), left = Math.max(0, 2000 - used);
   box.hidden = used < 1600;
   box.className = used >= 2000 ? 'full' : '';
@@ -903,7 +903,8 @@ async function checkUsage() {
     : `⚠️ به سقف ماهانه نزدیک شده‌اید؛ حدود ${fa(left)} اجرا مانده.`;
   if (tab === 'stats') render();
 }
-const autoCheck = () => checkUsage().catch(() => toast('مصرف محاسبه نشد؛ از تب آمار دوباره امتحان کنید.'));
+let usageAt = 0;
+const autoCheck = () => (usage && Date.now() - usageAt < 900000 ? Promise.resolve() : checkUsage()).catch(() => toast('مصرف محاسبه نشد؛ از تب آمار دوباره امتحان کنید.'));
 
 /* ---------- صفحه‌ها ---------- */
 function card(x) {
@@ -949,7 +950,7 @@ function listView() {
   const fill = () => {
     const all = [...autos.map(x => ({ kind: x.trigger || 'comment', text: x.name + ' ' + (x.keywords || []).join(' '), draw: () => card(x) })),
       ...dmFlows.map(f => ({ kind: 'dm', text: f.name, draw: () => dmCard(f) }))];
-    const found = all.filter(x => (filter === 'all' || x.kind === filter) && x.text.includes(search));
+    const found = all.filter(x => (filter === 'all' || x.kind === filter) && norm(x.text).includes(norm(search)));
     holder.replaceChildren(...(found.length ? found.map(x => x.draw()) : [h('div', { className: 'box' }, all.length ? 'چیزی پیدا نشد.' : 'هنوز پاسخی ندارید. از تب «ساخت» اولین فلو را بچینید.')]));
   };
   const q = h('input', { type: 'search', placeholder: 'جستجوی پاسخ‌ها…', value: search });
@@ -1005,8 +1006,8 @@ function statsView() {
       hint(`نرخ موفقیت: ${fa(Math.round(sum('dmsSent') / Math.max(1, sum('dmsSent') + sum('dmsFailed')) * 100))}٪`),
       daily ? daily.days.map(v => h('div', {}, `${v.d}: ${fa(v.ok)} موفق، ${fa(v.bad)} ناموفق`, h('div', { className: 'meter' }, h('div', { style: `width:${v.ok / daily.max * 100}%` })), v.bad > 0 && h('div', { className: 'meter' }, h('div', { style: `width:${v.bad / daily.max * 100}%;background:var(--coral)` })))) : hint('هنوز بارگذاری نشده.'),
       hint('از ۱۰۰ لاگ آخر هر پاسخ حساب می‌شود.'), h('div', { className: 'row' }, act('بارگذاری نمودار', async () => { await loadDaily(); render(); }, 'soft'))),
-    h('div', { className: 'box' }, h('h2', {}, 'ارسال هر پاسخ'), autos.map(x => h('div', {}, `${x.name}: ${fa(x.stats?.dmsSent)}`,
-      h('div', { className: 'meter' }, h('div', { style: `width:${(x.stats?.dmsSent || 0) / top * 100}%` })))), !autos.length && hint('هنوز داده‌ای نیست.'))
+    h('div', { className: 'box' }, h('h2', {}, 'ارسال هر پاسخ'), dmFlows.map(f => h('div', {}, `✉️ ${f.name.replace('دایرکت: ', '')}: ${fa(f.totalStarted)} اجرا`)), autos.map(x => h('div', {}, `${x.name}: ${fa(x.stats?.dmsSent)}`,
+      h('div', { className: 'meter' }, h('div', { style: `width:${(x.stats?.dmsSent || 0) / top * 100}%` })))), !autos.length && !dmFlows.length && hint('هنوز داده‌ای نیست.'))
   ];
 }
 function settingsView() {
@@ -1063,7 +1064,7 @@ $('theme').onclick = () => {
   const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = t; store.set('ztheme', t);
 };
-setInterval(() => { if (account && !document.hidden && alive()) autoCheck(); }, 600000);
+setInterval(() => { if (account && !document.hidden && alive()) autoCheck(); }, 1800000);
 render();
 (async () => { await pull(); render(); if (key) connect().catch(e => { toast(e.message, 9000); go('settings'); }); })();
 </script>
