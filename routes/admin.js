@@ -4,7 +4,7 @@ import { sql } from '../lib/db.js';
 import { newsStatus, refresh as refreshNews, importFeed } from './news.js';
 import { groupsSvc, tgApi } from './telegram.js';
 import { getRates, ratesStatus, getManualUsd, getRatesConfig, CATALOG, FIAT_LIST, GOLD_LIST } from '../lib/rates.js';
-import { aiStatus, getAiConfig, setAiConfig, verifyKey, pingModel, keyKind, keyProvider, envNameFor } from '../lib/aicore.js';
+import { aiStatus, getAiConfig, setAiConfig, verifyKey, detectKey, pingModel, keyKind, keyProvider, envNameFor } from '../lib/aicore.js';
 import { setEnv, renderConfigured } from '../lib/envsync.js';
 import * as GV from '../lib/gv.js';
 import * as DM from '../lib/dm.js';
@@ -425,9 +425,9 @@ router.post('/ai/key', async (req, res) => {
     const key = String((req.body || {}).key || '').trim().replace(/\s+/g, '');
     if (!key) { const r = await setEnv('GROQ_API_KEY', ''); await setEnv('GEMINI_API_KEY', ''); return res.json(Object.assign(aiView(), { persisted: r.persisted })); }
     if (!/^[A-Za-z0-9._~+\/=-]{20,300}$/.test(key)) return res.status(400).json({ error: 'bad_key' });
-    const v = await verifyKey(key);
-    if (!v.ok) return res.status(400).json({ error: 'key_rejected', status: v.status || 0 });
-    const r = await setEnv(envNameFor(keyProvider(key)), key);
+    const det = await detectKey(key);
+    if (!det.kind) return res.status(400).json({ error: 'key_rejected', status: (det.v && det.v.status) || 0 });
+    const r = await setEnv(envNameFor(det.kind), key);
     res.json(Object.assign(aiView(), { persisted: r.persisted, reason: r.reason || '' }));
   } catch (e) { res.status(500).json({ error: 'server' }); }
 });
