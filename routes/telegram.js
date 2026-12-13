@@ -28,7 +28,7 @@ import { newsEvents, newsStatus, refresh as refreshNews } from './news.js';
 
 const router = express.Router();
 const token = () => process.env.TELEGRAM_BOT_TOKEN || '';
-const baseUrl = () => String(process.env.PUBLIC_URL || 'https://forexweb.onrender.com').replace(/\/+$/, '');
+const baseUrl = () => String(process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || 'https://forexweb.onrender.com').replace(/\/+$/, '');
 const secret = () => crypto.createHash('sha256').update('wh:' + token()).digest('hex').slice(0, 32);
 let BOT_USER = process.env.TELEGRAM_BOT_USERNAME || '';
 export const botUsername = () => BOT_USER;
