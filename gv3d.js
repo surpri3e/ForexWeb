@@ -149,6 +149,15 @@
     });
     while (people.length < 12) { people.push('—'); }
     var N = people.length, total = +o.total > 0 ? +o.total : N, W = wins.length;
+    // شمارهٔ توپ‌ها: تصادفی و یکتا بین ۱ تا تعداد شرکت‌کننده‌ها (برای همهٔ بیننده‌ها و هر بار پخش یکسانه، چون از اسم برنده‌ها ساخته می‌شه)
+    var NUM = (function () {
+      var M = Math.max(total, N), a = [], h = 2166136261, str = wins.map(function (w) { return w.name; }).join('|') + '#' + M;
+      for (var c = 0; c < str.length; c++) { h ^= str.charCodeAt(c); h = Math.imul(h, 16777619); }
+      function rnd() { h |= 0; h = h + 0x6D2B79F5 | 0; var t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+      for (var q = 1; q <= M; q++) a.push(q);
+      for (var q2 = M - 1; q2 > 0; q2--) { var r = Math.floor(rnd() * (q2 + 1)), tmp = a[q2]; a[q2] = a[r]; a[r] = tmp; }
+      return a;
+    })();
     var root = document.createElement('div'); root.className = 'g3-ov'; theme(root, o.accent);
     root.innerHTML = '<canvas class="g3-cv"></canvas><div class="g3-big"></div><div class="g3-top"><small></small><b></b></div><div class="g3-win"><small></small><b></b></div><div class="g3-rack"></div><div class="g3-res"></div>' +
       (forced ? '' : '<button class="g3-x" type="button" aria-label="بستن">✕</button>') + (o.allowSkip ? '<button class="g3-skip" type="button">رد کردن و دیدن نتیجه</button>' : '');
@@ -160,7 +169,7 @@
     var cam = { yaw: .9, pitch: .95, D: 13, tx: 0, ty: -.3, tz: 0 }, camT = { yaw: 0, pitch: .16, D: 4.7, tx: 0, ty: -.12, tz: 0 }, shotName = 'over', T0 = performance.now(), camRight = { x: 1, y: 0, z: 0 }, camUp = { x: 0, y: 1, z: 0 }, camFwd = { x: 0, y: 0, z: -1 }, camPos = { x: 0, y: 0, z: 5 };
     var parts = [], rackN = 0, onOut = null, grid = new Map(), SPR = sprites();
     function sleep(ms) { return new Promise(function (r) { timers.push(setTimeout(r, ms * SP)); }); }
-    function nb(i) { var a = rs() * 6.28, d = Math.pow(rs(), .5) * .7, b = { n: i + 1, i: i, x: Math.cos(a) * d, y: -.2 + (rs() - .5) * .9, z: Math.sin(a) * d, vx: 0, vy: 0, vz: 0, px: rs() - .5, py: rs() - .5, pz: rs() - .5, c: i % PAL.length, st: 'in', sc: -(i / N) * 2.2, t: 0 }; var l = Math.hypot(b.px, b.py, b.pz) || 1; b.px /= l; b.py /= l; b.pz /= l; return b; }
+    function nb(i) { var a = rs() * 6.28, d = Math.pow(rs(), .5) * .7, b = { n: NUM[i], i: i, x: Math.cos(a) * d, y: -.2 + (rs() - .5) * .9, z: Math.sin(a) * d, vx: 0, vy: 0, vz: 0, px: rs() - .5, py: rs() - .5, pz: rs() - .5, c: i % PAL.length, st: 'in', sc: -(i / N) * 2.2, t: 0 }; var l = Math.hypot(b.px, b.py, b.pz) || 1; b.px /= l; b.py /= l; b.pz /= l; return b; }
     for (var bi = 0; bi < N; bi++) balls.push(nb(bi));
     function shot(n) { shotName = n; if (n === 'over') { camT.pitch = .16; camT.D = 4.7; camT.ty = -.12; } else if (n === 'exit') { camT.pitch = .08; camT.D = 3.9; camT.ty = -.62; } }
     function camUpdate(dt, t) {
@@ -272,7 +281,7 @@
     }
     function showResults() {
       var h = '<h2>برندگان قرعه‌کشی</h2><p>' + esc(o.title || '') + '</p>' + (total > 1 ? '<p>از ' + fa(total) + ' شرکت‌کننده</p>' : '');
-      winIdx.forEach(function (i, k) { h += '<div class="g3-li" style="--i:' + k + ';--c:' + PAL[i % PAL.length][0] + '"><span class="n">' + fa(i + 1) + '</span><div><b>' + esc(wins[k].name) + '</b>' + (wins[k].phone ? '<small>' + esc(wins[k].phone) + '</small>' : '') + '</div><span class="r">برندهٔ ' + fa(k + 1) + '</span></div>'; });
+      winIdx.forEach(function (i, k) { h += '<div class="g3-li" style="--i:' + k + ';--c:' + PAL[i % PAL.length][0] + '"><span class="n">' + fa(NUM[i]) + '</span><div><b>' + esc(wins[k].name) + '</b>' + (wins[k].phone ? '<small>' + esc(wins[k].phone) + '</small>' : '') + '</div><span class="r">برندهٔ ' + fa(k + 1) + '</span></div>'; });
       h += '<button class="g3-btn" type="button" data-c>بستن</button>'; var rr = $('.g3-res'); rr.innerHTML = h; rr.classList.add('on'); rr.querySelector('[data-c]').onclick = close;
       var sk = $('.g3-skip'); if (sk) sk.hidden = true;
       if (o.onDone) try { o.onDone(); } catch (e) { /* ignore */ }
